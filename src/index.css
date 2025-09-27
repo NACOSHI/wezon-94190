@@ -1,0 +1,310 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 248 100% 99%;
+    --foreground: 230 15% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 230 15% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 15% 15%;
+
+    --primary: 22 92% 60%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 22 100% 70%;
+    --primary-deep: 18 85% 45%;
+
+    --secondary: 230 15% 15%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 240 8% 97%;
+    --muted-foreground: 230 10% 55%;
+
+    --accent: 43 96% 58%;
+    --accent-foreground: 230 15% 15%;
+    --accent-light: 43 100% 85%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 230 15% 92%;
+    --input: 230 15% 94%;
+    --ring: 22 92% 60%;
+
+    --radius: 16px;
+
+    /* Premium Luxury Design System */
+    --gradient-primary: linear-gradient(135deg, hsl(22 92% 60%) 0%, hsl(22 100% 70%) 50%, hsl(43 96% 58%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(230 15% 15%) 0%, hsl(240 20% 25%) 100%);
+    --gradient-luxury: linear-gradient(135deg, hsl(22 92% 60%) 0%, hsl(43 96% 58%) 50%, hsl(280 70% 65%) 100%);
+    --gradient-subtle: linear-gradient(145deg, hsl(248 100% 99%) 0%, hsl(240 8% 97%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(240 8% 98%) 50%, hsl(248 100% 99%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(22 92% 60%) 0%, hsl(43 96% 58%) 25%, hsl(280 70% 65%) 50%, hsl(200 85% 60%) 75%, hsl(22 92% 60%) 100%);
+    --gradient-glass: linear-gradient(145deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+    
+    --shadow-luxury: 0 32px 64px -12px hsl(22 92% 60% / 0.2);
+    --shadow-elegant: 0 16px 40px -8px hsl(230 15% 15% / 0.12);
+    --shadow-soft: 0 8px 25px -5px hsl(230 15% 15% / 0.08);
+    --shadow-glow: 0 0 60px hsl(22 100% 70% / 0.4);
+    --shadow-hero: 0 50px 100px -20px hsl(22 92% 60% / 0.3);
+    --shadow-floating: 0 20px 60px -10px hsl(22 92% 60% / 0.15);
+    
+    --blur-soft: blur(8px);
+    --blur-medium: blur(12px);
+    --blur-strong: blur(20px);
+    
+    --spacing-luxury: 3rem;
+    --spacing-comfortable: 2rem;
+    --spacing-compact: 1.5rem;
+    
+    --transition-luxury: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-quick: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 98%;
+
+    --card: 240 8% 6%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 240 8% 6%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 22 92% 60%;
+    --primary-foreground: 240 10% 4%;
+    --primary-glow: 22 100% 65%;
+
+    --secondary: 240 6% 10%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 240 6% 12%;
+    --muted-foreground: 240 5% 65%;
+
+    --accent: 43 96% 56%;
+    --accent-foreground: 240 10% 4%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 6% 12%;
+    --input: 240 6% 12%;
+    --ring: 22 92% 60%;
+
+    /* Dark Mode Luxury Tokens */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-luxury: linear-gradient(135deg, hsl(22 92% 60%), hsl(43 96% 56%));
+    --gradient-subtle: linear-gradient(180deg, hsl(240 10% 4%), hsl(240 8% 6%));
+    --gradient-card: linear-gradient(145deg, hsl(240 8% 6%), hsl(240 6% 8%));
+    
+    --shadow-luxury: 0 25px 50px -12px hsl(var(--primary) / 0.25);
+    --shadow-elegant: 0 10px 30px -10px hsl(0 0% 0% / 0.5);
+    --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
+    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.4);
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    background: var(--gradient-subtle);
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
+  }
+
+  /* Mobile optimizations */
+  input, textarea, select {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+
+  /* Mobile-friendly touch targets */
+  button, a, input, select, textarea {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Smooth scrolling for mobile */
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Safe area handling for mobile */
+  @supports (padding: max(0px)) {
+    .safe-top {
+      padding-top: max(1rem, env(safe-area-inset-top));
+    }
+    
+    .safe-bottom {
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Premium Luxury Components */
+  .luxury-card {
+    @apply backdrop-blur-md border border-border/30 rounded-2xl relative overflow-hidden;
+    background: var(--gradient-card);
+    box-shadow: var(--shadow-elegant);
+    transition: var(--transition-luxury);
+  }
+
+  .luxury-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.5), transparent);
+    opacity: 0;
+    transition: var(--transition-smooth);
+  }
+
+  .luxury-card:hover {
+    box-shadow: var(--shadow-luxury);
+    transform: translateY(-4px) scale(1.02);
+    border-color: hsl(var(--primary) / 0.3);
+  }
+
+  .luxury-card:hover::before {
+    opacity: 1;
+  }
+
+  .luxury-button {
+    @apply relative overflow-hidden rounded-xl font-semibold;
+    background: var(--gradient-primary);
+    box-shadow: var(--shadow-soft);
+    transition: var(--transition-luxury);
+  }
+
+  .luxury-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: var(--transition-smooth);
+  }
+
+  .luxury-button:hover {
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-2px);
+  }
+
+  .luxury-button:hover::before {
+    left: 100%;
+  }
+
+  .glass-effect {
+    @apply backdrop-blur-lg border border-white/30 rounded-2xl;
+    background: var(--gradient-glass);
+    box-shadow: var(--shadow-floating);
+  }
+
+  .hero-card {
+    @apply relative overflow-hidden rounded-3xl;
+    background: var(--gradient-hero);
+    box-shadow: var(--shadow-hero);
+    transition: var(--transition-luxury);
+  }
+
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    pointer-events: none;
+  }
+
+  .floating-card {
+    @apply relative;
+    animation: luxury-float 4s ease-in-out infinite;
+  }
+
+  .shimmer-effect {
+    @apply relative overflow-hidden;
+  }
+
+  .shimmer-effect::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    animation: shimmer 3s infinite;
+  }
+
+  .text-gradient {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-luxury {
+    @apply text-2xl font-bold tracking-tight;
+    background: var(--gradient-luxury);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .compact-spacing {
+    @apply space-y-6 p-6;
+  }
+
+  .luxury-spacing {
+    @apply space-y-8 p-8;
+  }
+
+  .comfortable-spacing {
+    @apply space-y-6 p-6;
+  }
+}

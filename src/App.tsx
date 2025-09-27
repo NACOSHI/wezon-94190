@@ -1,0 +1,195 @@
+import React, { useEffect, useState } from "react";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { ThemeProvider } from "next-themes";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { ServiceWorkerProvider } from "@/components/optimization/ServiceWorker";
+import { SOSButton } from "@/components/SOSButton";
+import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import { supabase } from "@/integrations/supabase/client";
+import { LanguageProvider } from "./components/MultiLanguageSupport";
+import Index from "./pages/Index";
+import Properties from "./pages/Properties";
+import Restaurants from "./pages/Restaurants";
+import Experiences from "./pages/Experiences";
+import Auth from "./pages/Auth";
+import AuthGuard from "./components/AuthGuard";
+import NotFound from "./pages/NotFound";
+import BookingDashboard from "./pages/BookingDashboard";
+import CleaningServicesPage from "./pages/CleaningServicesPage";
+import RatingsPage from "./pages/RatingsPage";
+import HostImageUpload from "./components/HostImageUpload";
+import AvailabilityCheckSystem from "./components/AvailabilityCheckSystem";
+import WestAfricanPaymentTracking from "./components/WestAfricanPaymentTracking";
+import LovableAIAssistant from "./components/LovableAIAssistant";
+import EnhancedAppDashboard from "./components/EnhancedAppDashboard";
+import SmartSearchRecommendation from "./components/SmartSearchRecommendation";
+import AdvancedBookingSystem from "./components/AdvancedBookingSystem";
+import InvestorDashboard from "./components/InvestorDashboard";
+import CompetitiveAdvantageFeatures from "./components/CompetitiveAdvantageFeatures";
+import CarRentalServices from "./components/CarRentalServices";
+import WezonServicesOverview from "./components/WezonServicesOverview";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes
+      refetchOnWindowFocus: false,
+      retry: (failureCount, error: any) => {
+        if (error?.status === 404) return false;
+        return failureCount < 3;
+      }
+    }
+  }
+});
+
+const SOSWrapper = () => {
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setCurrentUser(session?.user || null);
+    });
+    
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (!currentUser) return null;
+  
+  return <SOSButton userId={currentUser.id} />;
+};
+
+const App = () => (
+  <ServiceWorkerProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <LanguageProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/" element={
+                <AuthGuard>
+                  <Index />
+                </AuthGuard>
+              } />
+              <Route path="/properties" element={
+                <AuthGuard>
+                  <Properties />
+                </AuthGuard>
+              } />
+              <Route path="/restaurants" element={
+                <AuthGuard>
+                  <Restaurants />
+                </AuthGuard>
+              } />
+              <Route path="/experiences" element={
+                <AuthGuard>
+                  <Experiences />
+                </AuthGuard>
+              } />
+              <Route path="/bookings" element={
+                <AuthGuard>
+                  <BookingDashboard />
+                </AuthGuard>
+              } />
+              <Route path="/cleaning-services" element={
+                <AuthGuard>
+                  <CleaningServicesPage />
+                </AuthGuard>
+              } />
+              <Route path="/ratings" element={
+                <AuthGuard>
+                  <RatingsPage />
+                </AuthGuard>
+              } />
+              <Route path="/host/images" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <HostImageUpload listingId="listing_001" listingType="accommodation" />
+                  </div>
+                </AuthGuard>
+              } />
+              <Route path="/admin/availability-check" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <AvailabilityCheckSystem isAdminView={true} />
+                  </div>
+                </AuthGuard>
+              } />
+              <Route path="/admin/payment-tracking" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <WestAfricanPaymentTracking isAdminView={true} />
+                  </div>
+                </AuthGuard>
+              } />
+              <Route path="/enhanced-dashboard" element={
+                <AuthGuard>
+                  <EnhancedAppDashboard />
+                </AuthGuard>
+              } />
+              <Route path="/smart-search" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <SmartSearchRecommendation />
+                  </div>
+                </AuthGuard>
+              } />
+              <Route path="/advanced-booking" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <AdvancedBookingSystem />
+                  </div>
+                </AuthGuard>
+              } />
+              <Route path="/investor-dashboard" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <InvestorDashboard />
+                  </div>
+                </AuthGuard>
+              } />
+              <Route path="/competitive-features" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <CompetitiveAdvantageFeatures />
+                  </div>
+                </AuthGuard>
+              } />
+              <Route path="/car-rental" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <CarRentalServices />
+                  </div>
+                </AuthGuard>
+              } />
+              <Route path="/services-overview" element={
+                <AuthGuard>
+                  <div className="container mx-auto p-6">
+                    <WezonServicesOverview />
+                  </div>
+                </AuthGuard>
+              } />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+            <SOSWrapper />
+            <ScrollToTopButton />
+            <LovableAIAssistant />
+          </BrowserRouter>
+        </LanguageProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  </ServiceWorkerProvider>
+);
+
+export default App;
