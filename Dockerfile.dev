@@ -1,0 +1,39 @@
+# WEZON Development Docker Configuration
+# Development environment with hot reloading
+
+FROM node:22-alpine
+
+# Install additional development tools
+RUN apk add --no-cache git
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+COPY bun.lockb ./
+
+# Install all dependencies (including dev dependencies)
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Expose development port
+EXPOSE 5173
+
+# Create development user
+RUN addgroup -g 1001 -S wezon && \
+    adduser -S wezon -u 1001
+
+# Change ownership
+RUN chown -R wezon:wezon /app
+USER wezon
+
+# Start development server
+CMD ["npm", "run", "dev", "--", "--host"]
+
+# Labels
+LABEL maintainer="WEZON Development Team"
+LABEL version="2.0.0-dev"
+LABEL description="WEZON Development Environment"

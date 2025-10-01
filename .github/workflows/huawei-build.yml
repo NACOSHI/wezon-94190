@@ -1,0 +1,180 @@
+name: Huawei AppGallery Build and Release
+
+on:
+  push:
+    branches: [ main, develop ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type (debug/release)'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+        - debug
+        - release
+
+jobs:
+  build-huawei:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+        
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+      
+    - name: Install Dependencies
+      run: npm ci
+      
+    - name: Build Web Assets
+      run: npm run build
+      
+    - name: Setup Huawei Keystore
+      env:
+        HUAWEI_KEYSTORE_BASE64: ${{ secrets.HUAWEI_KEYSTORE_BASE64 }}
+        HUAWEI_KEYSTORE_PASSWORD: ${{ secrets.HUAWEI_KEYSTORE_PASSWORD }}
+        HUAWEI_KEY_ALIAS: ${{ secrets.HUAWEI_KEY_ALIAS }}
+        HUAWEI_KEY_PASSWORD: ${{ secrets.HUAWEI_KEY_PASSWORD }}
+      run: |
+        # Create keystore from base64
+        echo "$HUAWEI_KEYSTORE_BASE64" | base64 --decode > android/app/huawei-release-key.keystore
+        
+        # Create huawei keystore.properties
+        echo "storePassword=$HUAWEI_KEYSTORE_PASSWORD" > android/app/huawei-keystore.properties
+        echo "keyPassword=$HUAWEI_KEY_PASSWORD" >> android/app/huawei-keystore.properties
+        echo "keyAlias=$HUAWEI_KEY_ALIAS" >> android/app/huawei-keystore.properties
+        echo "storeFile=huawei-release-key.keystore" >> android/app/huawei-keystore.properties
+        
+    - name: Setup HMS Core SDK
+      run: |
+        # Add HMS Maven repository to android/build.gradle
+        sed -i 's|google()|google()\n        maven { url "https://developer.huawei.com/repo/" }|g' android/build.gradle
+        
+        # Add HMS Core dependencies to android/app/build.gradle
+        echo "    implementation 'com.huawei.hms:hianalytics:6.11.0.301'" >> android/app/build.gradle
+        echo "    implementation 'com.huawei.hms:push:6.11.0.300'" >> android/app/build.gradle
+        echo "    implementation 'com.huawei.agconnect:agconnect-core:1.9.1.300'" >> android/app/build.gradle
+        
+    - name: Create Huawei agconnect-services.json
+      env:
+        HUAWEI_AGCONNECT_SERVICES: ${{ secrets.HUAWEI_AGCONNECT_SERVICES }}
+      run: |
+        echo "$HUAWEI_AGCONNECT_SERVICES" > android/app/src/main/assets/agconnect-services.json
+        
+    - name: Sync Capacitor Android
+      run: npx cap sync android
+      
+    - name: Build Huawei Debug APK
+      if: github.event.inputs.build_type == 'debug' || github.ref != 'refs/heads/main'
+      run: |
+        cd android
+        ./gradlew assembleDebug -PhuaweiKeystore=true
+        
+    - name: Build Huawei Release APK
+      if: github.event.inputs.build_type == 'release' || github.ref == 'refs/heads/main'
+      run: |
+        cd android
+        ./gradlew assembleRelease -PhuaweiKeystore=true -x lint
+        
+    - name: Build Huawei App Bundle (AAB)
+      if: startsWith(github.ref, 'refs/tags/v')
+      run: |
+        cd android
+        ./gradlew bundleRelease -PhuaweiKeystore=true -x lint
+        
+    - name: Upload Debug APK
+      if: github.event.inputs.build_type == 'debug' || github.ref != 'refs/heads/main'
+      uses: actions/upload-artifact@v4
+      with:
+        name: WEZON-Huawei-Debug-${{ github.sha }}
+        path: android/app/build/outputs/apk/debug/app-debug.apk
+        retention-days: 7
+        
+    - name: Upload Release APK
+      if: github.event.inputs.build_type == 'release' || github.ref == 'refs/heads/main'
+      uses: actions/upload-artifact@v4
+      with:
+        name: WEZON-Huawei-Release-${{ github.sha }}
+        path: android/app/build/outputs/apk/release/app-release.apk
+        retention-days: 30
+        
+    - name: Upload App Bundle (AAB)
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: actions/upload-artifact@v4
+      with:
+        name: WEZON-Huawei-Bundle-${{ github.sha }}
+        path: android/app/build/outputs/bundle/release/app-release.aab
+        retention-days: 90
+        
+    - name: Setup AppGallery Connect CLI
+      if: startsWith(github.ref, 'refs/tags/v')
+      run: |
+        # Install AppGallery Connect CLI
+        npm install -g @agconnect/cli
+        
+    - name: Upload to Huawei AppGallery (on tag)
+      if: startsWith(github.ref, 'refs/tags/v')
+      env:
+        HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+        HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+        HUAWEI_APP_ID: ${{ secrets.HUAWEI_APP_ID }}
+      run: |
+        # Authenticate with AppGallery Connect
+        agc auth --clientId "$HUAWEI_CLIENT_ID" --clientSecret "$HUAWEI_CLIENT_SECRET"
+        
+        # Upload AAB to AppGallery Connect
+        agc publish app-bundle \
+          --appId "$HUAWEI_APP_ID" \
+          --bundleFile "android/app/build/outputs/bundle/release/app-release.aab" \
+          --releaseType "4" \
+          --releaseNote "WEZON v${{ github.ref_name }} - Enhanced multilingual hospitality platform with 13 languages and comprehensive services"
+        
+    - name: Create Huawei Release Notes
+      if: startsWith(github.ref, 'refs/tags/v')
+      run: |
+        echo "## 📱 WEZON Huawei Release ${{ github.ref_name }}" >> huawei_release_notes.md
+        echo "" >> huawei_release_notes.md
+        echo "### 🔧 Built with:" >> huawei_release_notes.md
+        echo "- Node.js $(node --version)" >> huawei_release_notes.md
+        echo "- Capacitor $(npx cap --version)" >> huawei_release_notes.md
+        echo "- HMS Core SDK integration" >> huawei_release_notes.md
+        echo "- Built on $(date)" >> huawei_release_notes.md
+        echo "" >> huawei_release_notes.md
+        echo "### 📦 Huawei Artifacts:" >> huawei_release_notes.md
+        echo "- Huawei APK: $(ls -lh android/app/build/outputs/apk/release/app-release.apk | awk '{print $5}')" >> huawei_release_notes.md
+        echo "- Huawei AAB: $(ls -lh android/app/build/outputs/bundle/release/app-release.aab | awk '{print $5}')" >> huawei_release_notes.md
+        echo "" >> huawei_release_notes.md
+        echo "### 🌍 WEZON Features:" >> huawei_release_notes.md
+        echo "- 13 Languages Support (6 International + 7 West African)" >> huawei_release_notes.md
+        echo "- 11 Major Service Categories" >> huawei_release_notes.md
+        echo "- Car Rental with 200+ vehicles" >> huawei_release_notes.md
+        echo "- Professional Cleaning Services" >> huawei_release_notes.md
+        echo "- AI-Powered Lovable Assistant" >> huawei_release_notes.md
+        echo "- IoT Integration & Smart Features" >> huawei_release_notes.md
+        echo "- Blockchain Verification System" >> huawei_release_notes.md
+        
+    - name: Upload Huawei Release Notes
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: actions/upload-artifact@v4
+      with:
+        name: Huawei-Release-Notes-${{ github.sha }}
+        path: huawei_release_notes.md
+        retention-days: 90

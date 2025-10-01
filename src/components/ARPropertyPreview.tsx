@@ -16,7 +16,9 @@ import {
   Volume2,
   VolumeX,
   Compass,
-  Map
+  Map,
+  Settings,
+  MapPin
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -59,6 +61,43 @@ interface ARHotspot {
   type: 'info' | 'room' | 'amenity';
   icon: React.ComponentType<any>;
 }
+
+const sampleProperties: Property[] = [
+  {
+    id: '1',
+    title: 'Villa Moderne Lomé',
+    location: 'Lomé, Togo',
+    price: 85000,
+    images: ['/api/placeholder/400/300'],
+    amenities: ['Piscine', 'WiFi', 'Parking', 'Climatisation'],
+    description: 'Belle villa moderne avec vue sur mer',
+    rating: 4.8,
+    virtualTourAvailable: true,
+    tour360Available: true,
+    floorPlan: ['/api/placeholder/600/400'],
+    roomTypes: [
+      { id: '1', name: 'Salon', type: 'living', size: '45m²', features: ['Grande fenêtre', 'Cheminée'], image360: '/api/placeholder/300/200' },
+      { id: '2', name: 'Chambre principale', type: 'bedroom', size: '25m²', features: ['Balcon', 'Dressing'], image360: '/api/placeholder/300/200' }
+    ]
+  },
+  {
+    id: '2',
+    title: 'Appartement Centre-ville',
+    location: 'Kara, Togo',
+    price: 45000,
+    images: ['/api/placeholder/400/300'],
+    amenities: ['WiFi', 'Parking', 'Sécurité'],
+    description: 'Appartement confortable en centre-ville',
+    rating: 4.5,
+    virtualTourAvailable: true,
+    tour360Available: false,
+    floorPlan: ['/api/placeholder/600/400'],
+    roomTypes: [
+      { id: '3', name: 'Salon', type: 'living', size: '30m²', features: ['TV', 'Climatisation'], image360: '/api/placeholder/300/200' },
+      { id: '4', name: 'Chambre', type: 'bedroom', size: '20m²', features: ['Placard', 'Fenêtre'], image360: '/api/placeholder/300/200' }
+    ]
+  }
+];
 
 const ARPropertyPreview = () => {
   const [isARActive, setIsARActive] = useState(false);
@@ -615,7 +654,7 @@ const ARPropertyPreview = () => {
           <Card key={property.id} className="overflow-hidden group hover:shadow-lg transition-shadow">
             <div className="relative">
               <img
-                src={property.image}
+                src={property.images[0]}
                 alt={property.title}
                 className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
               />

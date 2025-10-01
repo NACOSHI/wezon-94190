@@ -1,0 +1,110 @@
+# WEZON v2.0.0 - Docker Compose Configuration
+# Complete development and production environment setup
+
+version: '3.8'
+
+services:
+  # Development Service
+  wezon-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: wezon-development
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - VITE_APP_NAME=WEZON
+      - VITE_APP_VERSION=2.0.0
+    restart: unless-stopped
+    networks:
+      - wezon-network
+    profiles:
+      - development
+
+  # Production Service
+  wezon-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wezon-production
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - wezon-network
+    profiles:
+      - production
+
+  # Supabase Local Development (Optional)
+  supabase-db:
+    image: supabase/postgres:15.1.0.117
+    container_name: wezon-supabase-db
+    ports:
+      - "54322:5432"
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: your-super-secret-and-long-postgres-password
+      POSTGRES_PASSWORD: your-super-secret-and-long-postgres-password
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      PGUSER: supabase_admin
+      POSTGRES_USER: supabase_admin
+      POSTGRES_INITDB_ARGS: --auth-local=trust --auth-host=md5
+    volumes:
+      - wezon-db-data:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d/migrations:ro
+    restart: unless-stopped
+    networks:
+      - wezon-network
+    profiles:
+      - development
+
+  # Nginx Reverse Proxy (Production)
+  nginx:
+    image: nginx:alpine
+    container_name: wezon-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - wezon-prod
+    restart: unless-stopped
+    networks:
+      - wezon-network
+    profiles:
+      - production
+
+  # Redis Cache (Optional)
+  redis:
+    image: redis:7-alpine
+    container_name: wezon-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - wezon-redis-data:/data
+    restart: unless-stopped
+    networks:
+      - wezon-network
+    profiles:
+      - production
+
+networks:
+  wezon-network:
+    driver: bridge
+
+volumes:
+  wezon-db-data:
+    driver: local
+  wezon-redis-data:
+    driver: local
