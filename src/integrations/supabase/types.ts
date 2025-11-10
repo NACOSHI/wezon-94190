@@ -69,13 +69,6 @@ export type Database = {
             foreignKeyName: "agent_bookings_agent_id_fkey"
             columns: ["agent_id"]
             isOneToOne: false
-            referencedRelation: "agent_locations_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "agent_bookings_agent_id_fkey"
-            columns: ["agent_id"]
-            isOneToOne: false
             referencedRelation: "agent_locations_safe"
             referencedColumns: ["id"]
           },
@@ -192,6 +185,96 @@ export type Database = {
         }
         Relationships: []
       }
+      automatic_cleaning_requests: {
+        Row: {
+          actual_cost: number | null
+          assigned_cleaner_id: string | null
+          booking_id: string
+          booking_type: string
+          cleaning_service_id: string | null
+          completed_at: string | null
+          created_at: string
+          estimated_cost: number | null
+          guest_id: string
+          host_id: string
+          id: string
+          is_big_city: boolean
+          location: string
+          request_status: string
+          requested_at: string
+          scheduled_for: string | null
+          updated_at: string
+        }
+        Insert: {
+          actual_cost?: number | null
+          assigned_cleaner_id?: string | null
+          booking_id: string
+          booking_type: string
+          cleaning_service_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          estimated_cost?: number | null
+          guest_id: string
+          host_id: string
+          id?: string
+          is_big_city?: boolean
+          location: string
+          request_status?: string
+          requested_at?: string
+          scheduled_for?: string | null
+          updated_at?: string
+        }
+        Update: {
+          actual_cost?: number | null
+          assigned_cleaner_id?: string | null
+          booking_id?: string
+          booking_type?: string
+          cleaning_service_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          estimated_cost?: number | null
+          guest_id?: string
+          host_id?: string
+          id?: string
+          is_big_city?: boolean
+          location?: string
+          request_status?: string
+          requested_at?: string
+          scheduled_for?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      big_cities_config: {
+        Row: {
+          city_name: string
+          cleaning_fee_percentage: number | null
+          country: string
+          created_at: string
+          id: string
+          minimum_cleaning_fee: number | null
+          requires_automatic_cleaning: boolean | null
+        }
+        Insert: {
+          city_name: string
+          cleaning_fee_percentage?: number | null
+          country: string
+          created_at?: string
+          id?: string
+          minimum_cleaning_fee?: number | null
+          requires_automatic_cleaning?: boolean | null
+        }
+        Update: {
+          city_name?: string
+          cleaning_fee_percentage?: number | null
+          country?: string
+          created_at?: string
+          id?: string
+          minimum_cleaning_fee?: number | null
+          requires_automatic_cleaning?: boolean | null
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           check_in: string
@@ -253,6 +336,141 @@ export type Database = {
           },
         ]
       }
+      car_rental_bookings: {
+        Row: {
+          created_at: string | null
+          customer_id: string
+          driver_license_verified: boolean | null
+          host_id: string
+          id: string
+          pickup_date: string
+          pickup_location: string
+          rental_id: string
+          return_date: string
+          return_location: string | null
+          special_requests: string | null
+          status: Database["public"]["Enums"]["booking_status"] | null
+          total_amount: number
+          updated_at: string | null
+          with_chauffeur: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          customer_id: string
+          driver_license_verified?: boolean | null
+          host_id: string
+          id?: string
+          pickup_date: string
+          pickup_location: string
+          rental_id: string
+          return_date: string
+          return_location?: string | null
+          special_requests?: string | null
+          status?: Database["public"]["Enums"]["booking_status"] | null
+          total_amount: number
+          updated_at?: string | null
+          with_chauffeur?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          customer_id?: string
+          driver_license_verified?: boolean | null
+          host_id?: string
+          id?: string
+          pickup_date?: string
+          pickup_location?: string
+          rental_id?: string
+          return_date?: string
+          return_location?: string | null
+          special_requests?: string | null
+          status?: Database["public"]["Enums"]["booking_status"] | null
+          total_amount?: number
+          updated_at?: string | null
+          with_chauffeur?: boolean | null
+        }
+        Relationships: []
+      }
+      car_rentals: {
+        Row: {
+          car_make: string
+          car_model: string
+          car_year: number
+          chauffeur_price_per_day: number | null
+          created_at: string | null
+          features: string[] | null
+          fuel_type: string | null
+          host_id: string
+          host_permit_countries: string[]
+          id: string
+          images: string[] | null
+          insurance_included: boolean | null
+          is_active: boolean | null
+          license_plate: string
+          location: string
+          minimum_rental_days: number | null
+          price_per_day: number
+          seats: number | null
+          transmission: string | null
+          updated_at: string | null
+          verification_status:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+          with_chauffeur: boolean | null
+        }
+        Insert: {
+          car_make: string
+          car_model: string
+          car_year: number
+          chauffeur_price_per_day?: number | null
+          created_at?: string | null
+          features?: string[] | null
+          fuel_type?: string | null
+          host_id: string
+          host_permit_countries: string[]
+          id?: string
+          images?: string[] | null
+          insurance_included?: boolean | null
+          is_active?: boolean | null
+          license_plate: string
+          location: string
+          minimum_rental_days?: number | null
+          price_per_day: number
+          seats?: number | null
+          transmission?: string | null
+          updated_at?: string | null
+          verification_status?:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+          with_chauffeur?: boolean | null
+        }
+        Update: {
+          car_make?: string
+          car_model?: string
+          car_year?: number
+          chauffeur_price_per_day?: number | null
+          created_at?: string | null
+          features?: string[] | null
+          fuel_type?: string | null
+          host_id?: string
+          host_permit_countries?: string[]
+          id?: string
+          images?: string[] | null
+          insurance_included?: boolean | null
+          is_active?: boolean | null
+          license_plate?: string
+          location?: string
+          minimum_rental_days?: number | null
+          price_per_day?: number
+          seats?: number | null
+          transmission?: string | null
+          updated_at?: string | null
+          verification_status?:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+          with_chauffeur?: boolean | null
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string
@@ -290,6 +508,164 @@ export type Database = {
             columns: ["conversation_id"]
             isOneToOne: false
             referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cleaning_bookings: {
+        Row: {
+          booking_date: string
+          created_at: string | null
+          customer_id: string
+          host_id: string
+          hours: number
+          id: string
+          service_id: string
+          special_requests: string | null
+          start_time: string
+          status: Database["public"]["Enums"]["booking_status"] | null
+          team_size: number | null
+          total_amount: number
+          updated_at: string | null
+        }
+        Insert: {
+          booking_date: string
+          created_at?: string | null
+          customer_id: string
+          host_id: string
+          hours: number
+          id?: string
+          service_id: string
+          special_requests?: string | null
+          start_time: string
+          status?: Database["public"]["Enums"]["booking_status"] | null
+          team_size?: number | null
+          total_amount: number
+          updated_at?: string | null
+        }
+        Update: {
+          booking_date?: string
+          created_at?: string | null
+          customer_id?: string
+          host_id?: string
+          hours?: number
+          id?: string
+          service_id?: string
+          special_requests?: string | null
+          start_time?: string
+          status?: Database["public"]["Enums"]["booking_status"] | null
+          team_size?: number | null
+          total_amount?: number
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      cleaning_services: {
+        Row: {
+          available_days: string[] | null
+          created_at: string | null
+          description: string | null
+          equipment_included: boolean | null
+          host_id: string
+          id: string
+          images: string[] | null
+          is_active: boolean | null
+          location: string
+          max_team_size: number | null
+          minimum_hours: number | null
+          operating_hours: Json | null
+          price_per_hour: number
+          service_type: string
+          title: string
+          updated_at: string | null
+          verification_status:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+        }
+        Insert: {
+          available_days?: string[] | null
+          created_at?: string | null
+          description?: string | null
+          equipment_included?: boolean | null
+          host_id: string
+          id?: string
+          images?: string[] | null
+          is_active?: boolean | null
+          location: string
+          max_team_size?: number | null
+          minimum_hours?: number | null
+          operating_hours?: Json | null
+          price_per_hour: number
+          service_type: string
+          title: string
+          updated_at?: string | null
+          verification_status?:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+        }
+        Update: {
+          available_days?: string[] | null
+          created_at?: string | null
+          description?: string | null
+          equipment_included?: boolean | null
+          host_id?: string
+          id?: string
+          images?: string[] | null
+          is_active?: boolean | null
+          location?: string
+          max_team_size?: number | null
+          minimum_hours?: number | null
+          operating_hours?: Json | null
+          price_per_hour?: number
+          service_type?: string
+          title?: string
+          updated_at?: string | null
+          verification_status?:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+        }
+        Relationships: []
+      }
+      cleaning_verification_photos: {
+        Row: {
+          cleaner_id: string
+          cleaning_request_id: string
+          created_at: string
+          id: string
+          is_verified: boolean | null
+          location_data: Json | null
+          photo_type: string
+          photo_url: string
+          taken_at: string
+        }
+        Insert: {
+          cleaner_id: string
+          cleaning_request_id: string
+          created_at?: string
+          id?: string
+          is_verified?: boolean | null
+          location_data?: Json | null
+          photo_type: string
+          photo_url: string
+          taken_at?: string
+        }
+        Update: {
+          cleaner_id?: string
+          cleaning_request_id?: string
+          created_at?: string
+          id?: string
+          is_verified?: boolean | null
+          location_data?: Json | null
+          photo_type?: string
+          photo_url?: string
+          taken_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cleaning_verification_photos_cleaning_request_id_fkey"
+            columns: ["cleaning_request_id"]
+            isOneToOne: false
+            referencedRelation: "automatic_cleaning_requests"
             referencedColumns: ["id"]
           },
         ]
@@ -454,6 +830,57 @@ export type Database = {
           priority?: number | null
           region?: string | null
           title?: string
+        }
+        Relationships: []
+      }
+      driver_license_verifications: {
+        Row: {
+          created_at: string | null
+          document_url: string
+          expiry_date: string
+          id: string
+          issue_date: string
+          license_class: string
+          license_country: string
+          license_number: string
+          rejection_reason: string | null
+          updated_at: string | null
+          user_id: string
+          verification_status: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          document_url: string
+          expiry_date: string
+          id?: string
+          issue_date: string
+          license_class: string
+          license_country: string
+          license_number: string
+          rejection_reason?: string | null
+          updated_at?: string | null
+          user_id: string
+          verification_status?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          document_url?: string
+          expiry_date?: string
+          id?: string
+          issue_date?: string
+          license_class?: string
+          license_country?: string
+          license_number?: string
+          rejection_reason?: string | null
+          updated_at?: string | null
+          user_id?: string
+          verification_status?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Relationships: []
       }
@@ -745,6 +1172,45 @@ export type Database = {
         }
         Relationships: []
       }
+      membership_plans: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          monthly_fee: number | null
+          plan_type: string
+          started_at: string | null
+          transaction_fee_percentage: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          monthly_fee?: number | null
+          plan_type: string
+          started_at?: string | null
+          transaction_fee_percentage?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          monthly_fee?: number | null
+          plan_type?: string
+          started_at?: string | null
+          transaction_fee_percentage?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           booking_id: string
@@ -911,7 +1377,6 @@ export type Database = {
           id_verified: boolean | null
           is_verified: boolean | null
           phone: string | null
-          role: Database["public"]["Enums"]["user_role"] | null
           updated_at: string | null
           verification_level: string | null
           verification_status:
@@ -926,7 +1391,6 @@ export type Database = {
           id_verified?: boolean | null
           is_verified?: boolean | null
           phone?: string | null
-          role?: Database["public"]["Enums"]["user_role"] | null
           updated_at?: string | null
           verification_level?: string | null
           verification_status?:
@@ -941,7 +1405,6 @@ export type Database = {
           id_verified?: boolean | null
           is_verified?: boolean | null
           phone?: string | null
-          role?: Database["public"]["Enums"]["user_role"] | null
           updated_at?: string | null
           verification_level?: string | null
           verification_status?:
@@ -1219,7 +1682,7 @@ export type Database = {
           event_data: Json | null
           event_type: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           risk_level: string | null
           user_agent: string | null
           user_id: string | null
@@ -1229,7 +1692,7 @@ export type Database = {
           event_data?: Json | null
           event_type: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           risk_level?: string | null
           user_agent?: string | null
           user_id?: string | null
@@ -1239,7 +1702,7 @@ export type Database = {
           event_data?: Json | null
           event_type?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           risk_level?: string | null
           user_agent?: string | null
           user_id?: string | null
@@ -1279,6 +1742,63 @@ export type Database = {
         }
         Relationships: []
       }
+      service_ratings: {
+        Row: {
+          booking_id: string | null
+          cleanliness_rating: number | null
+          communication_rating: number | null
+          created_at: string
+          host_id: string
+          id: string
+          photos: string[] | null
+          rating: number
+          review_comment: string | null
+          review_title: string | null
+          reviewer_id: string
+          service_id: string
+          service_type: string
+          updated_at: string
+          value_rating: number | null
+          would_recommend: boolean | null
+        }
+        Insert: {
+          booking_id?: string | null
+          cleanliness_rating?: number | null
+          communication_rating?: number | null
+          created_at?: string
+          host_id: string
+          id?: string
+          photos?: string[] | null
+          rating: number
+          review_comment?: string | null
+          review_title?: string | null
+          reviewer_id: string
+          service_id: string
+          service_type: string
+          updated_at?: string
+          value_rating?: number | null
+          would_recommend?: boolean | null
+        }
+        Update: {
+          booking_id?: string | null
+          cleanliness_rating?: number | null
+          communication_rating?: number | null
+          created_at?: string
+          host_id?: string
+          id?: string
+          photos?: string[] | null
+          rating?: number
+          review_comment?: string | null
+          review_title?: string | null
+          reviewer_id?: string
+          service_id?: string
+          service_type?: string
+          updated_at?: string
+          value_rating?: number | null
+          would_recommend?: boolean | null
+        }
+        Relationships: []
+      }
       sms_bookings: {
         Row: {
           booking_details: Json | null
@@ -1309,13 +1829,207 @@ export type Database = {
         }
         Relationships: []
       }
+      task_activity_log: {
+        Row: {
+          action: string
+          changes: Json | null
+          created_at: string
+          id: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          changes?: Json | null
+          created_at?: string
+          id?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          changes?: Json | null
+          created_at?: string
+          id?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_activity_log_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_collaborators: {
+        Row: {
+          created_at: string
+          id: string
+          role: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_collaborators_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          task_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          task_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          task_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_comments_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          actual_duration: number | null
+          completed_at: string | null
+          created_at: string
+          dependencies: string[] | null
+          description: string | null
+          due_date: string | null
+          estimated_duration: number | null
+          id: string
+          is_recurring: boolean | null
+          parent_task_id: string | null
+          priority: Database["public"]["Enums"]["task_priority"]
+          recurrence_pattern: Json | null
+          status: Database["public"]["Enums"]["task_status"]
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          actual_duration?: number | null
+          completed_at?: string | null
+          created_at?: string
+          dependencies?: string[] | null
+          description?: string | null
+          due_date?: string | null
+          estimated_duration?: number | null
+          id?: string
+          is_recurring?: boolean | null
+          parent_task_id?: string | null
+          priority?: Database["public"]["Enums"]["task_priority"]
+          recurrence_pattern?: Json | null
+          status?: Database["public"]["Enums"]["task_status"]
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          actual_duration?: number | null
+          completed_at?: string | null
+          created_at?: string
+          dependencies?: string[] | null
+          description?: string | null
+          due_date?: string | null
+          estimated_duration?: number | null
+          id?: string
+          is_recurring?: boolean | null
+          parent_task_id?: string | null
+          priority?: Database["public"]["Enums"]["task_priority"]
+          recurrence_pattern?: Json | null
+          status?: Database["public"]["Enums"]["task_status"]
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_parent_task_id_fkey"
+            columns: ["parent_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_sessions: {
         Row: {
           created_at: string
           device_fingerprint: string | null
           expires_at: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           is_active: boolean | null
           last_activity: string | null
           session_token: string
@@ -1327,7 +2041,7 @@ export type Database = {
           device_fingerprint?: string | null
           expires_at: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           is_active?: boolean | null
           last_activity?: string | null
           session_token: string
@@ -1339,7 +2053,7 @@ export type Database = {
           device_fingerprint?: string | null
           expires_at?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           is_active?: boolean | null
           last_activity?: string | null
           session_token?: string
@@ -1500,124 +2214,6 @@ export type Database = {
       }
     }
     Views: {
-      agent_bookings_secure: {
-        Row: {
-          agent_id: string | null
-          booking_details: Json | null
-          booking_type: string | null
-          commission_amount: number | null
-          confirmed_at: string | null
-          created_at: string | null
-          customer_name: string | null
-          customer_phone: string | null
-          id: string | null
-          payment_method: string | null
-          status: string | null
-          total_amount: number | null
-        }
-        Insert: {
-          agent_id?: string | null
-          booking_details?: Json | null
-          booking_type?: string | null
-          commission_amount?: number | null
-          confirmed_at?: string | null
-          created_at?: string | null
-          customer_name?: string | null
-          customer_phone?: never
-          id?: string | null
-          payment_method?: string | null
-          status?: string | null
-          total_amount?: number | null
-        }
-        Update: {
-          agent_id?: string | null
-          booking_details?: Json | null
-          booking_type?: string | null
-          commission_amount?: number | null
-          confirmed_at?: string | null
-          created_at?: string | null
-          customer_name?: string | null
-          customer_phone?: never
-          id?: string | null
-          payment_method?: string | null
-          status?: string | null
-          total_amount?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "agent_bookings_agent_id_fkey"
-            columns: ["agent_id"]
-            isOneToOne: false
-            referencedRelation: "agent_locations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "agent_bookings_agent_id_fkey"
-            columns: ["agent_id"]
-            isOneToOne: false
-            referencedRelation: "agent_locations_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "agent_bookings_agent_id_fkey"
-            columns: ["agent_id"]
-            isOneToOne: false
-            referencedRelation: "agent_locations_safe"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      agent_locations_public: {
-        Row: {
-          address: string | null
-          agent_name: string | null
-          commission_rate: number | null
-          country: string | null
-          created_at: string | null
-          email: string | null
-          id: string | null
-          is_active: boolean | null
-          location: string | null
-          operating_hours: Json | null
-          phone_number: string | null
-          region: string | null
-          services_offered: string[] | null
-          updated_at: string | null
-        }
-        Insert: {
-          address?: never
-          agent_name?: string | null
-          commission_rate?: number | null
-          country?: string | null
-          created_at?: string | null
-          email?: never
-          id?: string | null
-          is_active?: boolean | null
-          location?: string | null
-          operating_hours?: Json | null
-          phone_number?: never
-          region?: string | null
-          services_offered?: string[] | null
-          updated_at?: string | null
-        }
-        Update: {
-          address?: never
-          agent_name?: string | null
-          commission_rate?: number | null
-          country?: string | null
-          created_at?: string | null
-          email?: never
-          id?: string | null
-          is_active?: boolean | null
-          location?: string | null
-          operating_hours?: Json | null
-          phone_number?: never
-          region?: string | null
-          services_offered?: string[] | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
       agent_locations_safe: {
         Row: {
           agent_name: string | null
@@ -1675,28 +2271,50 @@ export type Database = {
           phone_number: string
         }[]
       }
-      get_user_role: {
-        Args: { user_id: string }
-        Returns: Database["public"]["Enums"]["user_role"]
-      }
+      get_secure_agent_contact: { Args: { agent_id: string }; Returns: Json }
       handle_failed_login: {
         Args: { client_ip: unknown; user_email: string }
         Returns: Json
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["user_role"]
+          _user_id: string
+        }
+        Returns: boolean
       }
       is_account_locked: {
         Args: { client_ip: unknown; user_email: string }
         Returns: boolean
       }
-      is_admin_or_moderator: {
-        Args: { user_id: string }
-        Returns: boolean
-      }
+      is_admin_or_moderator: { Args: { _user_id: string }; Returns: boolean }
       is_blacklisted: {
         Args: { check_type: string; check_value: string }
         Returns: boolean
       }
+      is_conversation_participant: {
+        Args: { conv_id: string }
+        Returns: boolean
+      }
       log_security_event: {
         Args: { event_data?: Json; event_type: string; risk_level?: string }
+        Returns: string
+      }
+      log_sensitive_data_access: {
+        Args: {
+          accessed_fields: string[]
+          operation: string
+          record_id: string
+          table_name: string
+        }
+        Returns: undefined
+      }
+      mask_agent_contact_info: {
+        Args: { email: string; phone_number: string; user_role?: string }
+        Returns: Json
+      }
+      mask_customer_data: {
+        Args: { customer_phone: string; user_role?: string }
         Returns: string
       }
       mask_customer_phone: {
@@ -1708,6 +2326,8 @@ export type Database = {
       booking_status: "pending" | "confirmed" | "cancelled" | "completed"
       property_tier: "simple" | "normal" | "luxury"
       property_type: "apartment" | "house" | "room" | "hotel" | "guesthouse"
+      task_priority: "low" | "medium" | "high" | "urgent"
+      task_status: "todo" | "in_progress" | "completed" | "archived"
       user_role: "user" | "host" | "admin" | "moderator"
       verification_status: "pending" | "verified" | "rejected"
     }
@@ -1840,6 +2460,8 @@ export const Constants = {
       booking_status: ["pending", "confirmed", "cancelled", "completed"],
       property_tier: ["simple", "normal", "luxury"],
       property_type: ["apartment", "house", "room", "hotel", "guesthouse"],
+      task_priority: ["low", "medium", "high", "urgent"],
+      task_status: ["todo", "in_progress", "completed", "archived"],
       user_role: ["user", "host", "admin", "moderator"],
       verification_status: ["pending", "verified", "rejected"],
     },
