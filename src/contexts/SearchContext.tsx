@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export interface SearchFilters {
@@ -35,7 +35,7 @@ const SearchContext = createContext<SearchContextType | undefined>(undefined);
 
 export const SearchProvider = ({ children }: { children: ReactNode }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [filters, setFilters] = React.useState<SearchFilters>(() => {
+  const [filters, setFilters] = useState<SearchFilters>(() => {
     // Initialize from URL params
     const location = searchParams.get('location') || '';
     const checkIn = searchParams.get('checkIn') ? new Date(searchParams.get('checkIn')!) : null;
@@ -94,7 +94,7 @@ export const SearchProvider = ({ children }: { children: ReactNode }) => {
 };
 
 export const useSearch = () => {
-  const context = React.useContext(SearchContext);
+  const context = useContext(SearchContext);
   if (!context) {
     throw new Error('useSearch must be used within SearchProvider');
   }
