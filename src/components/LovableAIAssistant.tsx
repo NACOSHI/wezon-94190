@@ -22,7 +22,8 @@ import {
   Heart,
   Star,
   Clock,
-  Zap
+  Zap,
+  Bike
 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from './MultiLanguageSupport';
@@ -50,9 +51,13 @@ const LovableAIAssistant = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { currentLanguage, t } = useLanguage();
 
@@ -149,8 +154,8 @@ const LovableAIAssistant = () => {
   };
 
   useEffect(() => {
-    // Initialize with greeting message
-    if (messages.length === 0) {
+    // Initialize with greeting message only when opened
+    if (messages.length === 0 && !isMinimized) {
       const greeting: Message = {
         id: 'welcome-' + Date.now(),
         type: 'ai',
@@ -161,7 +166,7 @@ const LovableAIAssistant = () => {
       };
       setMessages([greeting]);
     }
-  }, []);
+  }, [isMinimized]);
 
   useEffect(() => {
     // Listen for language changes
@@ -356,14 +361,56 @@ const LovableAIAssistant = () => {
     recognition.start();
   };
 
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - position.x,
+      y: e.clientY - position.y
+    });
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (isDragging) {
+      setPosition({
+        x: e.clientX - dragStart.x,
+        y: e.clientY - dragStart.y
+      });
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        window.removeEventListener('mousemove', handleMouseMove);
+        window.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, dragStart]);
+
   if (isMinimized) {
     return (
-      <div className="fixed bottom-4 right-4 z-50">
+      <div 
+        ref={buttonRef}
+        className="fixed z-50 cursor-move"
+        style={{ 
+          bottom: position.y !== 0 ? 'auto' : '1rem',
+          right: position.x !== 0 ? 'auto' : '1rem',
+          top: position.y !== 0 ? position.y : 'auto',
+          left: position.x !== 0 ? position.x : 'auto'
+        }}
+        onMouseDown={handleMouseDown}
+      >
         <Button
           onClick={() => setIsMinimized(false)}
-          className="w-14 h-14 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 shadow-lg"
+          className="w-14 h-14 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 shadow-lg transition-all hover:scale-110"
         >
-          <Bot className="h-6 w-6 text-white" />
+          <Bike className="h-6 w-6 text-white animate-pulse" />
           <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse"></span>
         </Button>
       </div>

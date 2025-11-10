@@ -7,6 +7,7 @@ interface LazyImageProps {
   className?: string;
   placeholder?: string;
   webpSrc?: string;
+  showShimmer?: boolean;
 }
 
 export const LazyImage = ({ 
@@ -14,7 +15,8 @@ export const LazyImage = ({
   alt, 
   className, 
   placeholder = '/placeholder.svg',
-  webpSrc 
+  webpSrc,
+  showShimmer = true
 }: LazyImageProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isInView, setIsInView] = useState(false);
@@ -28,7 +30,7 @@ export const LazyImage = ({
           observer.disconnect();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1, rootMargin: '50px' }
     );
 
     if (imgRef.current) {
@@ -43,8 +45,16 @@ export const LazyImage = ({
   };
 
   return (
-    <div className="relative overflow-hidden">
-      {!isLoaded && (
+    <div className="relative overflow-hidden bg-muted">
+      {/* Skeleton shimmer loading state */}
+      {!isLoaded && showShimmer && (
+        <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-muted via-muted-foreground/10 to-muted">
+          <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-background/60 to-transparent" />
+        </div>
+      )}
+      
+      {/* Placeholder blur */}
+      {!isLoaded && !showShimmer && (
         <img
           src={placeholder}
           alt=""
@@ -55,6 +65,7 @@ export const LazyImage = ({
         />
       )}
       
+      {/* Actual image */}
       {isInView && (
         <picture>
           {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
@@ -64,7 +75,7 @@ export const LazyImage = ({
             alt={alt}
             onLoad={handleLoad}
             className={cn(
-              "w-full h-full object-cover transition-opacity duration-300",
+              "w-full h-full object-cover transition-opacity duration-500",
               isLoaded ? "opacity-100" : "opacity-0",
               className
             )}
