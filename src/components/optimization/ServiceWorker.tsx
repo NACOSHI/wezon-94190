@@ -1,8 +1,8 @@
-import { useEffect, ReactNode } from 'react';
+import React from 'react';
 import { toast } from '@/hooks/use-toast';
 
-export const ServiceWorkerProvider = ({ children }: { children: ReactNode }) => {
-  useEffect(() => {
+export const ServiceWorkerProvider = ({ children }: { children: React.ReactNode }) => {
+  React.useEffect(() => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', async () => {
         try {
