@@ -72,11 +72,11 @@ const App = () => (
         disableTransitionOnChange
       >
         <LanguageProvider>
-          <SearchProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-            <Routes>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <SearchProvider>
+              <Routes>
               <Route path="/auth" element={<Auth />} />
               <Route path="/" element={
                 <AuthGuard>
@@ -184,11 +184,11 @@ const App = () => (
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
-            <SOSWrapper />
-            <ScrollToTopButton />
-            <LovableAIAssistant />
-            </BrowserRouter>
-          </SearchProvider>
+              <SOSWrapper />
+              <ScrollToTopButton />
+              <LovableAIAssistant />
+            </SearchProvider>
+          </BrowserRouter>
         </LanguageProvider>
       </ThemeProvider>
     </QueryClientProvider>
