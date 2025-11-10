@@ -1,6 +1,7 @@
 import React from 'react';
 import { CompactLayout } from "@/components/CompactLayout";
 import { HeroSection } from "@/components/home/HeroSection";
+import { GlobalSearchBar } from "@/components/search/GlobalSearchBar";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { SEOHead } from "@/components/optimization/SEOHead";
 import SmartRecommendations from "@/components/SmartRecommendations";
@@ -37,8 +38,13 @@ const Index = () => {
       />
       
       <CompactLayout>
+        {/* Search Bar */}
+        <div className="p-6 pb-4">
+          <GlobalSearchBar />
+        </div>
+        
         {/* Hero Section */}
-        <div className="p-6">
+        <div className="px-6 pb-6">
           <HeroSection />
         </div>
         

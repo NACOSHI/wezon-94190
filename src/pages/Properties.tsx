@@ -2,52 +2,15 @@ import React from 'react';
 import { CompactLayout } from "@/components/CompactLayout";
 import { SEOHead } from "@/components/optimization/SEOHead";
 import { PropertyGrid } from "@/components/listings/PropertyGrid";
-
-const mockProperties = [
-  {
-    id: 1,
-    title: "Villa Océan Luxe",
-    location: "Lomé Plage, Togo",
-    price: 85000,
-    rating: 4.9,
-    reviews: 47,
-    image: "/placeholder.svg",
-    amenities: ["WiFi gratuit", "Piscine privée", "Vue océan", "Parking", "Climatisation"],
-    type: "Villa",
-    services: [
-      { name: "Petit-déjeuner", price: 15000, description: "Continental local" },
-      { name: "Transfert aéroport", price: 25000, description: "Service VIP" }
-    ]
-  },
-  {
-    id: 2,
-    title: "Loft Moderne Centre-ville",
-    location: "Cotonou Centre, Bénin",
-    price: 55000,
-    rating: 4.7,
-    reviews: 23,
-    image: "/placeholder.svg",
-    amenities: ["WiFi haut débit", "Cuisine équipée", "Bureau", "Sécurité 24h"],
-    type: "Appartement",
-    services: [
-      { name: "Ménage quotidien", price: 10000, description: "Service premium" }
-    ]
-  },
-  {
-    id: 3,
-    title: "Maison Traditionnelle",
-    location: "Kara, Togo",
-    price: 35000,
-    rating: 4.6,
-    reviews: 31,
-    image: "/placeholder.svg",
-    amenities: ["Jardin tropical", "Cuisine traditionnelle", "Calme", "Parking"],
-    type: "Maison",
-    services: []
-  }
-];
+import { GlobalSearchBar } from "@/components/search/GlobalSearchBar";
+import { FiltersDrawer } from "@/components/search/FiltersDrawer";
+import { StickyMapPanel } from "@/components/search/StickyMapPanel";
+import { useFilteredProperties } from "@/hooks/useFilteredProperties";
+import { Loader2 } from "lucide-react";
 
 const Properties = () => {
+  const { data: properties = [], isLoading } = useFilteredProperties();
+
   return (
     <>
       <SEOHead 
@@ -57,17 +20,43 @@ const Properties = () => {
       />
       
       <CompactLayout>
-        <div className="p-6">
-          <header className="mb-8">
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Logements Premium
-            </h1>
-            <p className="text-muted-foreground mt-2">
-              Découvrez des hébergements d'exception à travers l'Afrique de l'Ouest
-            </p>
-          </header>
-          
-          <PropertyGrid properties={mockProperties} />
+        <div className="p-6 space-y-6">
+          {/* Search and Filters Header */}
+          <div className="space-y-4">
+            <GlobalSearchBar />
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                  Logements Premium
+                </h1>
+                <p className="text-muted-foreground mt-1">
+                  {isLoading ? 'Chargement...' : `${properties.length} hébergements disponibles`}
+                </p>
+              </div>
+              <FiltersDrawer />
+            </div>
+          </div>
+
+          {/* Two-column layout: Properties + Map */}
+          <div className="grid xl:grid-cols-[1fr_400px] gap-6">
+            {/* Properties Grid */}
+            <div>
+              {isLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+              ) : properties.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">Aucun logement ne correspond à vos critères.</p>
+                </div>
+              ) : (
+                <PropertyGrid properties={properties} />
+              )}
+            </div>
+
+            {/* Sticky Map Panel (hidden on mobile/tablet) */}
+            <StickyMapPanel />
+          </div>
         </div>
       </CompactLayout>
     </>

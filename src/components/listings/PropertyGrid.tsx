@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import PropertyCard from "@/components/PropertyCard";
 
 interface Property {
-  id: number;
+  id: string | number;
   title: string;
   location: string;
   price: number;

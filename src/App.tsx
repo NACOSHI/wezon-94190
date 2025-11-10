@@ -9,6 +9,7 @@ import { SOSButton } from "@/components/SOSButton";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageProvider } from "./components/MultiLanguageSupport";
+import { SearchProvider } from "./contexts/SearchContext";
 import Index from "./pages/Index";
 import Properties from "./pages/Properties";
 import Restaurants from "./pages/Restaurants";
@@ -71,9 +72,10 @@ const App = () => (
         disableTransitionOnChange
       >
         <LanguageProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
+          <SearchProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
             <Routes>
               <Route path="/auth" element={<Auth />} />
               <Route path="/" element={
@@ -185,7 +187,8 @@ const App = () => (
             <SOSWrapper />
             <ScrollToTopButton />
             <LovableAIAssistant />
-          </BrowserRouter>
+            </BrowserRouter>
+          </SearchProvider>
         </LanguageProvider>
       </ThemeProvider>
     </QueryClientProvider>

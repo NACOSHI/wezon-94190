@@ -12,7 +12,7 @@ interface Service {
 }
 
 interface Property {
-  id: number;
+  id: string | number;
   title: string;
   location: string;
   price: number;
