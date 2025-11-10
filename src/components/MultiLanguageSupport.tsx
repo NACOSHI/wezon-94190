@@ -1,5 +1,5 @@
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, ReactNode } from 'react';
 import { Globe, Check } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -307,7 +307,7 @@ interface LanguageProviderProps {
 }
 
 export const LanguageProvider = ({ children }: LanguageProviderProps) => {
-  const [currentLanguage, setCurrentLanguage] = useState('fr');
+  const [currentLanguage, setCurrentLanguage] = React.useState('fr');
   
   const t = (key: string) => {
     return translations[currentLanguage as keyof typeof translations]?.[key as keyof typeof translations.fr] || translations.fr[key as keyof typeof translations.fr] || key;
@@ -350,7 +350,7 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
 };
 
 export const useLanguage = () => {
-  const context = useContext(LanguageContext);
+  const context = React.useContext(LanguageContext);
   if (!context) {
     throw new Error('useLanguage must be used within a LanguageProvider');
   }
@@ -359,7 +359,7 @@ export const useLanguage = () => {
 
 const MultiLanguageSupport = () => {
   const { currentLanguage, setCurrentLanguage, t } = useLanguage();
-  const [isChanging, setIsChanging] = useState(false);
+  const [isChanging, setIsChanging] = React.useState(false);
   
   const languages = [
     { code: 'fr', name: 'Français', flag: '🇫🇷', region: 'International' },
