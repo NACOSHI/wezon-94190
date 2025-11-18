@@ -67,7 +67,7 @@ export const ChatSystem: React.FC<ChatSystemProps> = ({
   const handleCreateConversation = async () => {
     if (participantIds.length === 0) return;
     
-    const conversationId = await createConversation(participantIds, bookingId);
+    const conversationId = await createConversation(participantIds[0]);
     if (conversationId) {
       loadMessages(conversationId);
       setShowConversations(false);
@@ -129,10 +129,10 @@ export const ChatSystem: React.FC<ChatSystemProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">
-                      {conversation.title || `Conversation ${conversation.id.slice(0, 8)}`}
+                      Conversation {conversation.id.slice(0, 8)}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {formatTime(conversation.last_message_at)}
+                      {formatTime(conversation.last_message_at || conversation.created_at)}
                     </p>
                   </div>
                   {getUnreadCount(conversation.id) > 0 && (
@@ -181,10 +181,10 @@ export const ChatSystem: React.FC<ChatSystemProps> = ({
                 )}
                 <div>
                   <h3 className="font-semibold">
-                    {conversations.find(c => c.id === currentConversationId)?.title || 'Chat'}
+                    Chat
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    {conversations.find(c => c.id === currentConversationId)?.participant_ids.length} participants
+                    2 participants
                   </p>
                 </div>
               </div>

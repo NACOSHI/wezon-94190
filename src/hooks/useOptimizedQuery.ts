@@ -26,7 +26,7 @@ export function useOptimizedQuery({
   const queryKey = [table, select, filters, pagination];
 
   const queryFn = async () => {
-    let query = supabase.from(table).select(select);
+    let query = supabase.from(table as any).select(select);
 
     // Apply filters
     Object.entries(filters).forEach(([key, value]) => {
@@ -62,7 +62,7 @@ export function useOptimizedQuery({
     queryClient.prefetchQuery({
       queryKey: [table, select, filters, { ...pagination, page: nextPage }],
       queryFn: async () => {
-        let query = supabase.from(table).select(select);
+        let query = supabase.from(table as any).select(select);
         
         Object.entries(filters).forEach(([key, value]) => {
           if (value !== undefined && value !== '') {

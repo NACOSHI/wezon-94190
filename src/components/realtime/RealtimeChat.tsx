@@ -100,12 +100,12 @@ const RealtimeChat: React.FC<RealtimeChatProps> = ({ userId, conversationId }) =
               <div className="flex items-center gap-3">
                 <Avatar className="h-10 w-10">
                   <AvatarFallback>
-                    {conversation.title?.charAt(0) || 'C'}
+                    C
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium truncate">
-                    {conversation.title || 'Conversation'}
+                    Conversation
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {conversation.last_message_at 

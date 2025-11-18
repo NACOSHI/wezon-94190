@@ -8,7 +8,7 @@ interface Notification {
   title: string;
   message: string;
   type: string;
-  data: any;
+  action_url: string | null;
   is_read: boolean;
   created_at: string;
 }
@@ -86,7 +86,7 @@ export const useNotifications = () => {
     title: string,
     message: string,
     type: string = 'info',
-    data: any = {}
+    actionUrl: string | null = null
   ) => {
     try {
       const { error } = await supabase
@@ -96,7 +96,7 @@ export const useNotifications = () => {
           title,
           message,
           type,
-          data
+          action_url: actionUrl
         });
 
       if (error) throw error;
@@ -176,7 +176,7 @@ export const useNotifications = () => {
             setUnreadCount(prev => prev + 1);
             
             // Show browser notification
-            showBrowserNotification(newNotification.title, newNotification.message, newNotification.data);
+            showBrowserNotification(newNotification.title, newNotification.message);
             
             // Show toast notification
             toast({
