@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
-// Hook for public agent location data (no sensitive info)
+// Hook for public agent location data
 export const usePublicAgentLocations = () => {
   return useQuery({
     queryKey: ['agent-locations-public'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('agent_locations_public')
+        .from('agent_locations')
         .select('*')
-        .order('location');
+        .eq('is_active', true)
+        .order('city');
       
       if (error) throw error;
       return data;
@@ -18,20 +19,20 @@ export const usePublicAgentLocations = () => {
 };
 
 // Hook for authenticated users to get agent contact info
-export const useAgentContactInfo = (agentId: string | null) => {
+export const useAgentContactInfo = (agentLocationId: string | null) => {
   return useQuery({
-    queryKey: ['agent-contact-info', agentId],
+    queryKey: ['agent-contact-info', agentLocationId],
     queryFn: async () => {
-      if (!agentId) return null;
+      if (!agentLocationId) return null;
       
       const { data, error } = await supabase.rpc('get_agent_contact_info', {
-        agent_id: agentId
+        agent_location_id: agentLocationId
       });
       
       if (error) throw error;
       return data?.[0] || null;
     },
-    enabled: !!agentId,
+    enabled: !!agentLocationId,
   });
 };
 
@@ -43,7 +44,7 @@ export const useAgentLocationsForAdmin = () => {
       const { data, error } = await supabase
         .from('agent_locations')
         .select('*')
-        .order('location');
+        .order('city');
       
       if (error) throw error;
       return data;

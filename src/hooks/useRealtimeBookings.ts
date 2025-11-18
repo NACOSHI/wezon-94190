@@ -7,9 +7,10 @@ export interface RealtimeBooking {
   status: string;
   property_id?: string;
   restaurant_id?: string;
-  guest_id: string;
-  host_id: string;
-  total_amount: number;
+  guest_id?: string;
+  host_id?: string;
+  user_id?: string;
+  total_price?: number;
   created_at: string;
   updated_at: string;
 }
@@ -34,7 +35,7 @@ export const useRealtimeBookings = (userId: string | null) => {
         const { data: restaurantBookings } = await supabase
           .from('restaurant_bookings')
           .select('*')
-          .eq('customer_id', userId)
+          .eq('user_id', userId)
           .order('created_at', { ascending: false });
 
         const allBookings = [
@@ -99,7 +100,7 @@ export const useRealtimeBookings = (userId: string | null) => {
           event: '*',
           schema: 'public',
           table: 'restaurant_bookings',
-          filter: `customer_id=eq.${userId}`
+          filter: `user_id=eq.${userId}`
         },
         (payload) => {
           console.log('Restaurant booking change:', payload);

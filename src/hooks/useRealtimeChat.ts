@@ -7,18 +7,15 @@ interface Message {
   conversation_id: string;
   sender_id: string;
   content: string;
-  message_type: 'text' | 'image' | 'file' | 'location';
-  metadata: any;
   is_read: boolean;
   created_at: string;
 }
 
 interface Conversation {
   id: string;
-  booking_id?: string;
-  participant_ids: string[];
-  title?: string;
-  last_message_at: string;
+  participant_one_id: string;
+  participant_two_id: string;
+  last_message_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -56,7 +53,7 @@ export const useRealtimeChat = () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('chat_messages')
+        .from('messages')
         .select('*')
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: true });
@@ -78,22 +75,18 @@ export const useRealtimeChat = () => {
   // Send a message
   const sendMessage = useCallback(async (
     conversationId: string,
-    content: string,
-    messageType: 'text' | 'image' | 'file' | 'location' = 'text',
-    metadata: any = {}
+    content: string
   ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not authenticated');
 
       const { error } = await supabase
-        .from('chat_messages')
+        .from('messages')
         .insert({
           conversation_id: conversationId,
           sender_id: user.id,
-          content,
-          message_type: messageType,
-          metadata
+          content
         });
 
       if (error) throw error;
@@ -108,25 +101,17 @@ export const useRealtimeChat = () => {
 
   // Create a new conversation
   const createConversation = useCallback(async (
-    participantIds: string[],
-    bookingId?: string,
-    title?: string
+    otherUserId: string
   ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not authenticated');
 
-      // Ensure current user is in participants
-      if (!participantIds.includes(user.id)) {
-        participantIds.push(user.id);
-      }
-
       const { data, error } = await supabase
         .from('conversations')
         .insert({
-          participant_ids: participantIds,
-          booking_id: bookingId,
-          title
+          participant_one_id: user.id,
+          participant_two_id: otherUserId
         })
         .select()
         .single();
@@ -152,7 +137,7 @@ export const useRealtimeChat = () => {
       if (!user) return;
 
       const { error } = await supabase
-        .from('chat_messages')
+        .from('messages')
         .update({ is_read: true })
         .eq('conversation_id', conversationId)
         .neq('sender_id', user.id);

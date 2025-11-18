@@ -18,13 +18,11 @@ interface Review {
   entity_id: string;
   entity_type: string;
   rating: number;
-  title?: string;
-  comment?: string;
-  photos?: string[];
+  comment: string | null;
   helpful_votes: number;
-  is_verified_local: boolean;
-  local_insights?: any;
+  is_verified_booking: boolean | null;
   created_at: string;
+  updated_at: string;
 }
 
 interface ReviewSystemProps {
@@ -69,7 +67,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
 
       // Apply filters
       if (filterBy === 'verified') {
-        query = query.eq('is_verified_local', true);
+        query = query.eq('is_verified_booking', true);
       } else if (filterBy === 'recent') {
         const oneWeekAgo = new Date();
         oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
@@ -393,10 +391,10 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                           <span className="font-medium">
                             Anonymous User
                           </span>
-                          {review.is_verified_local && (
+                          {review.is_verified_booking && (
                             <Badge variant="secondary" className="text-xs">
                               <Verified className="h-3 w-3 mr-1" />
-                              Local
+                              Verified Booking
                             </Badge>
                           )}
                         </div>
@@ -413,22 +411,8 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                       </Button>
                     </div>
                     
-                    {review.title && (
-                      <h4 className="font-medium">{review.title}</h4>
-                    )}
-                    
                     {review.comment && (
                       <p className="text-muted-foreground">{review.comment}</p>
-                    )}
-                    
-                    {review.photos && review.photos.length > 0 && (
-                      <div className="flex gap-2">
-                        {review.photos.map((photo, index) => (
-                          <div key={index} className="w-20 h-20 bg-muted rounded-lg flex items-center justify-center">
-                            <Camera className="h-6 w-6 text-muted-foreground" />
-                          </div>
-                        ))}
-                      </div>
                     )}
                     
                     <div className="flex items-center gap-4 pt-2">

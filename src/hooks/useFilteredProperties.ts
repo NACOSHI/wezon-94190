@@ -23,8 +23,7 @@ export const useFilteredProperties = () => {
       let query = supabase
         .from('properties')
         .select('*')
-        .eq('is_active', true)
-        .eq('verification_status', 'verified');
+        .eq('is_active', true) as any;
 
       // Location filter
       if (filters.location) {
@@ -45,7 +44,7 @@ export const useFilteredProperties = () => {
 
       // Property type filter
       if (filters.propertyTypes.length > 0) {
-        query = query.in('property_type', filters.propertyTypes);
+        query = query.in('property_type', filters.propertyTypes as any);
       }
 
       // Amenities filter (check if all selected amenities are present)
