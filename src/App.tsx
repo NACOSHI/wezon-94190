@@ -5,6 +5,8 @@ import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ServiceWorkerProvider } from "@/components/optimization/ServiceWorker";
+import { AccessibilityWrapper } from "@/components/AccessibilityWrapper";
+import { useCrashTelemetry } from "@/hooks/useCrashTelemetry";
 import { SOSButton } from "@/components/SOSButton";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { supabase } from "@/integrations/supabase/client";
@@ -62,20 +64,27 @@ const SOSWrapper = () => {
   return <SOSButton userId={currentUser.id} />;
 };
 
+const TelemetryWrapper = ({ children }: { children: React.ReactNode }) => {
+  useCrashTelemetry();
+  return <>{children}</>;
+};
+
 const App = () => (
   <ServiceWorkerProvider>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="system"
-        enableSystem
-        disableTransitionOnChange
-      >
-        <LanguageProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <SearchProvider>
+      <AccessibilityWrapper>
+        <TelemetryWrapper>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <LanguageProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <SearchProvider>
               <Routes>
               <Route path="/auth" element={<Auth />} />
               <Route path="/" element={
@@ -191,8 +200,10 @@ const App = () => (
           </BrowserRouter>
         </LanguageProvider>
       </ThemeProvider>
-    </QueryClientProvider>
-  </ServiceWorkerProvider>
+    </TelemetryWrapper>
+  </AccessibilityWrapper>
+  </QueryClientProvider>
+</ServiceWorkerProvider>
 );
 
 export default App;

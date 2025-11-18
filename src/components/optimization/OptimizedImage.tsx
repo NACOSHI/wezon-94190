@@ -8,6 +8,9 @@ interface OptimizedImageProps {
   className?: string;
   fallback?: string;
   priority?: boolean;
+  sizes?: string;
+  width?: number;
+  height?: number;
 }
 
 export const OptimizedImage: React.FC<OptimizedImageProps> = ({
@@ -15,7 +18,10 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
   alt,
   className,
   fallback = '/placeholder.svg',
-  priority = false
+  priority = false,
+  sizes = '100vw',
+  width,
+  height
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -29,22 +35,67 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
 
   const displaySrc = hasError ? fallback : src;
 
+  // Generate srcset for responsive images
+  const generateSrcSet = (baseSrc: string) => {
+    if (baseSrc.startsWith('data:') || baseSrc.includes('placeholder')) return undefined;
+    
+    const widths = [320, 640, 768, 1024, 1280, 1536];
+    return widths
+      .map(w => `${baseSrc}?w=${w}&q=${imageQuality === 'high' ? 85 : 60} ${w}w`)
+      .join(', ');
+  };
+
+  // Convert to WebP/AVIF if supported
+  const getOptimizedUrl = (url: string) => {
+    if (url.startsWith('data:') || url.includes('placeholder')) return url;
+    
+    const supportsAvif = document.createElement('canvas')
+      .toDataURL('image/avif')
+      .indexOf('data:image/avif') === 0;
+    
+    const supportsWebp = document.createElement('canvas')
+      .toDataURL('image/webp')
+      .indexOf('data:image/webp') === 0;
+
+    if (supportsAvif) return `${url}?format=avif`;
+    if (supportsWebp) return `${url}?format=webp`;
+    return url;
+  };
+
   return (
     <div className={cn("relative overflow-hidden bg-muted", className)}>
       {shouldLoad && (
-        <img
-          src={displaySrc}
-          alt={alt}
-          onLoad={handleLoad}
-          onError={handleError}
-          loading={priority ? 'eager' : 'lazy'}
-          className={cn(
-            "w-full h-full object-cover transition-opacity duration-300",
-            isLoaded ? "opacity-100" : "opacity-0",
-            imageQuality === 'low' && "filter blur-sm",
-            className
-          )}
-        />
+        <picture>
+          <source 
+            type="image/avif" 
+            srcSet={generateSrcSet(displaySrc)} 
+            sizes={sizes}
+          />
+          <source 
+            type="image/webp" 
+            srcSet={generateSrcSet(displaySrc)} 
+            sizes={sizes}
+          />
+          <img
+            src={getOptimizedUrl(displaySrc)}
+            srcSet={generateSrcSet(displaySrc)}
+            sizes={sizes}
+            alt={alt}
+            width={width}
+            height={height}
+            onLoad={handleLoad}
+            onError={handleError}
+            loading={priority ? 'eager' : 'lazy'}
+            decoding={priority ? 'sync' : 'async'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            className={cn(
+              "w-full h-full object-cover transition-opacity duration-300",
+              isLoaded ? "opacity-100" : "opacity-0",
+              imageQuality === 'low' && "filter blur-sm",
+              className
+            )}
+          />
+        </picture>
       )}
       
       {!isLoaded && (
