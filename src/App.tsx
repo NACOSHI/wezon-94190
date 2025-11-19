@@ -73,17 +73,17 @@ const App = () => (
   <ServiceWorkerProvider>
     <QueryClientProvider client={queryClient}>
       <AccessibilityWrapper>
-        <TelemetryWrapper>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <LanguageProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <LanguageProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <TelemetryWrapper>
                 <SearchProvider>
               <Routes>
               <Route path="/auth" element={<Auth />} />
@@ -197,11 +197,11 @@ const App = () => (
               <ScrollToTopButton />
               <LovableAIAssistant />
             </SearchProvider>
+              </TelemetryWrapper>
           </BrowserRouter>
         </LanguageProvider>
       </ThemeProvider>
-    </TelemetryWrapper>
-  </AccessibilityWrapper>
+    </AccessibilityWrapper>
   </QueryClientProvider>
 </ServiceWorkerProvider>
 );
