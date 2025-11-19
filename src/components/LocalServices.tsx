@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Car, Users, MapPin, Phone, Camera, Utensils } from 'lucide-react';
+import { useCountry } from '@/contexts/CountryContext';
 
 interface Service {
   id: number;
@@ -14,7 +15,9 @@ interface Service {
   contact: string;
 }
 
-const LocalServices = ({ country = 'togo' }: { country?: string }) => {
+const LocalServices = ({ country: propCountry }: { country?: string }) => {
+  const { country: contextCountry } = useCountry();
+  const country = propCountry || contextCountry;
   const servicesByCountry: Record<string, Service[]> = {
     togo: [
       {

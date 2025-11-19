@@ -9,8 +9,11 @@ import { useToast } from "@/hooks/use-toast";
 import { useSecureInput } from "@/hooks/useSecureInput";
 import { useCSRF } from "@/hooks/useCSRF";
 import { supabase } from "@/integrations/supabase/client";
+import { useCountry } from '@/contexts/CountryContext';
 
-const MobilePayment = ({ amount, country = 'togo' }: { amount: number; country?: string }) => {
+const MobilePayment = ({ amount, country: propCountry }: { amount: number; country?: string }) => {
+  const { country: contextCountry } = useCountry();
+  const country = propCountry || contextCountry;
   const [selectedMethod, setSelectedMethod] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);

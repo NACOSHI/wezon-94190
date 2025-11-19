@@ -5,6 +5,7 @@ import MobilePayment from './MobilePayment';
 import EnhancedMobilePayment from './EnhancedMobilePayment';
 import CryptoPayment from './CryptoPayment';
 import { ArrowLeft } from 'lucide-react';
+import { useCountry } from '@/contexts/CountryContext';
 
 interface PaymentMethodSelectorProps {
   amount: number;
@@ -15,10 +16,12 @@ interface PaymentMethodSelectorProps {
 
 const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({ 
   amount, 
-  country = 'togo', 
+  country: propCountry, 
   bookingId,
   onPaymentComplete 
 }) => {
+  const { country: contextCountry } = useCountry();
+  const country = propCountry || contextCountry;
   const [selectedPaymentType, setSelectedPaymentType] = useState<'standard' | 'enhanced' | 'crypto' | null>(null);
 
   const handleCryptoPaymentComplete = (transactionHash: string) => {
