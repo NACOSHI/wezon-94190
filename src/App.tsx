@@ -12,7 +12,9 @@ import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageProvider } from "./components/MultiLanguageSupport";
 import { SearchProvider } from "./contexts/SearchContext";
+import { CountryProvider } from "./contexts/CountryContext";
 import Index from "./pages/Index";
+import Tools from "./pages/Tools";
 import Properties from "./pages/Properties";
 import Restaurants from "./pages/Restaurants";
 import Experiences from "./pages/Experiences";
@@ -80,11 +82,12 @@ const App = () => (
           disableTransitionOnChange
         >
           <LanguageProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <TelemetryWrapper>
-                <SearchProvider>
+            <CountryProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <TelemetryWrapper>
+                  <SearchProvider>
               <Routes>
               <Route path="/auth" element={<Auth />} />
               <Route path="/" element={
@@ -190,15 +193,21 @@ const App = () => (
                   </div>
                 </AuthGuard>
               } />
+              <Route path="/tools" element={
+                <AuthGuard>
+                  <Tools />
+                </AuthGuard>
+              } />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
               <SOSWrapper />
               <ScrollToTopButton />
               <LovableAIAssistant />
-            </SearchProvider>
-              </TelemetryWrapper>
-          </BrowserRouter>
+              </SearchProvider>
+                </TelemetryWrapper>
+            </BrowserRouter>
+          </CountryProvider>
         </LanguageProvider>
       </ThemeProvider>
     </AccessibilityWrapper>

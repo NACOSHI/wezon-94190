@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, User, LogOut, Settings } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from 'react-router-dom';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import {
   DropdownMenu,
@@ -12,11 +13,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import LanguageSelector from './LanguageSelector';
+import CountrySelector from './CountrySelector';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Get current user
@@ -54,7 +57,10 @@ const Header = () => {
       <div className="flex-1"></div>
 
       {/* Right Side Actions */}
-      <div className="flex items-center space-x-3">
+      <div className="flex items-center space-x-2">
+        <div className="hidden sm:block">
+          <CountrySelector />
+        </div>
         <div className="hidden sm:block">
           <LanguageSelector />
         </div>
@@ -83,6 +89,9 @@ const Header = () => {
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   Mes réservations
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/tools')}>
+                  Outils de voyage
                 </DropdownMenuItem>
                 <DropdownMenuItem className="border-t">
                   Devenez hôte
