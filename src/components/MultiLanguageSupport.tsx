@@ -204,6 +204,28 @@ const translations = {
     host: "Xwétɔ̀",
     currency: "FCFA"
   },
+  wolof: {
+    welcome: "Dalal ak WEZON",
+    search: "Seet",
+    destination: "Bur bu nga dem",
+    checkin: "Dugg",
+    checkout: "Génn",
+    guests: "Gannaaw yi",
+    featured: "Kër yi gën bees",
+    restaurants: "Restoràng yi gën bees",
+    services: "Liggéey yi",
+    booking: "Bind",
+    contact: "Jokkoo",
+    price: "Jënd",
+    night: "guddi",
+    reviews: "xalaat yi",
+    amenities: "Lu nekk",
+    description: "Defaraat",
+    location: "Bur",
+    policies: "Yoon yi",
+    host: "Kilifa",
+    currency: "FCFA"
+  },
   zh: {
     welcome: "欢迎来到WEZON",
     search: "搜索",
