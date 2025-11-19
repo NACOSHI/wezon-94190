@@ -5,10 +5,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRightLeft, Calculator, Ruler, TrendingUp } from 'lucide-react';
+import { ArrowRightLeft, Calculator, Ruler, TrendingUp, WifiOff, Wifi, RefreshCw, Clock } from 'lucide-react';
 import { CompactLayout } from '@/components/CompactLayout';
+import { useOfflineToolsData } from '@/hooks/useOfflineToolsData';
+import { useToast } from '@/hooks/use-toast';
 
 const Tools = () => {
+  const { toast } = useToast();
+  const { 
+    data: cachedData, 
+    isOnline, 
+    isStale, 
+    isUpdating, 
+    dataAge, 
+    lastUpdated,
+    manualRefresh 
+  } = useOfflineToolsData();
+
   // Currency Converter State
   const [currencyAmount, setCurrencyAmount] = useState<string>('1000');
   const [fromCurrency, setFromCurrency] = useState('FCFA');
@@ -26,40 +39,10 @@ const Tools = () => {
   const [toUnit, setToUnit] = useState('mi');
   const [unitResult, setUnitResult] = useState<number | null>(null);
 
-  // Exchange rates (FCFA as base)
-  const exchangeRates = {
-    FCFA: 1,
-    USD: 0.00165,
-    EUR: 0.00152,
-    GHS: 0.025,
-    NGN: 2.65
-  };
-
-  // Country-specific tip percentages
-  const tipGuide = {
-    togo: { standard: 10, good: 15, excellent: 20 },
-    benin: { standard: 10, good: 15, excellent: 20 },
-    burkinafaso: { standard: 10, good: 15, excellent: 20 },
-    ghana: { standard: 10, good: 15, excellent: 20 },
-    ivorycoast: { standard: 10, good: 12, excellent: 15 },
-    senegal: { standard: 10, good: 15, excellent: 20 }
-  };
-
-  // Unit conversion factors
-  const unitConversions = {
-    // Distance
-    km: { mi: 0.621371, m: 1000, ft: 3280.84 },
-    mi: { km: 1.60934, m: 1609.34, ft: 5280 },
-    m: { km: 0.001, mi: 0.000621371, ft: 3.28084 },
-    ft: { km: 0.0003048, mi: 0.000189394, m: 0.3048 },
-    // Temperature
-    celsius: { fahrenheit: (c: number) => (c * 9/5) + 32 },
-    fahrenheit: { celsius: (f: number) => (f - 32) * 5/9 },
-    // Weight
-    kg: { lb: 2.20462, g: 1000 },
-    lb: { kg: 0.453592, g: 453.592 },
-    g: { kg: 0.001, lb: 0.00220462 }
-  };
+  // Use cached data
+  const exchangeRates = cachedData.exchangeRates;
+  const tipGuide = cachedData.tipGuide;
+  const unitConversions = cachedData.unitConversions;
 
   const handleCurrencyConvert = () => {
     const amount = parseFloat(currencyAmount);
@@ -103,13 +86,100 @@ const Tools = () => {
 
   const tipCalc = calculateTip();
 
+  const handleRefresh = () => {
+    if (isOnline) {
+      manualRefresh();
+      toast({
+        title: "Mise à jour...",
+        description: "Récupération des derniers taux de change"
+      });
+    } else {
+      toast({
+        title: "Mode hors ligne",
+        description: "Impossible de mettre à jour sans connexion",
+        variant: "destructive"
+      });
+    }
+  };
+
   return (
     <CompactLayout>
       <div className="max-w-5xl mx-auto space-y-4 p-4">
-        <div className="text-center space-y-2">
-          <h1 className="text-2xl font-bold">Outils de voyage</h1>
-          <p className="text-sm text-muted-foreground">Convertisseurs et calculatrices pour faciliter votre séjour</p>
+        {/* Online/Offline Status Badge */}
+        <div className="flex items-center justify-between">
+          <div className="text-center flex-1">
+            <h1 className="text-2xl font-bold">Outils de voyage</h1>
+            <p className="text-sm text-muted-foreground">Convertisseurs et calculatrices pour faciliter votre séjour</p>
+          </div>
+          
+          <div className="flex flex-col items-end gap-1.5">
+            <Badge 
+              variant={isOnline ? "default" : "destructive"} 
+              className="flex items-center gap-1.5 px-2 py-1"
+            >
+              {isOnline ? (
+                <>
+                  <Wifi className="h-3 w-3" />
+                  <span className="text-xs">En ligne</span>
+                </>
+              ) : (
+                <>
+                  <WifiOff className="h-3 w-3" />
+                  <span className="text-xs">Hors ligne</span>
+                </>
+              )}
+            </Badge>
+            
+            <div className="flex items-center gap-1.5">
+              <Badge variant="outline" className="flex items-center gap-1 px-2 py-0.5">
+                <Clock className="h-2.5 w-2.5" />
+                <span className="text-[10px]">{dataAge}</span>
+              </Badge>
+              
+              {isStale && (
+                <Badge variant="secondary" className="px-2 py-0.5">
+                  <span className="text-[10px]">Données anciennes</span>
+                </Badge>
+              )}
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleRefresh}
+                disabled={!isOnline || isUpdating}
+                className="h-6 w-6 p-0"
+              >
+                <RefreshCw className={`h-3 w-3 ${isUpdating ? 'animate-spin' : ''}`} />
+              </Button>
+            </div>
+          </div>
         </div>
+
+        {/* Offline Warning */}
+        {!isOnline && (
+          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg flex items-start gap-2">
+            <WifiOff className="h-4 w-4 text-yellow-600 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-xs font-medium text-yellow-800">Mode hors ligne</p>
+              <p className="text-xs text-yellow-700">
+                Données mises en cache le {lastUpdated.toLocaleDateString('fr-FR')} à {lastUpdated.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Stale Data Warning */}
+        {isOnline && isStale && !isUpdating && (
+          <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-start gap-2">
+            <TrendingUp className="h-4 w-4 text-blue-600 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-xs font-medium text-blue-800">Taux de change anciens</p>
+              <p className="text-xs text-blue-700">
+                Les données ont plus de 24h. Cliquez sur <RefreshCw className="h-3 w-3 inline" /> pour actualiser.
+              </p>
+            </div>
+          </div>
+        )}
 
         <Tabs defaultValue="currency" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
@@ -198,9 +268,17 @@ const Tools = () => {
                   </div>
                 )}
 
-                <div className="text-xs text-muted-foreground text-center">
-                  <TrendingUp className="h-3 w-3 inline mr-1" />
-                  Taux indicatifs mis à jour quotidiennement
+                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <TrendingUp className="h-3 w-3" />
+                    <span>Mis à jour: {dataAge}</span>
+                  </div>
+                  {!isOnline && (
+                    <Badge variant="outline" className="text-[10px] py-0">
+                      <WifiOff className="h-2.5 w-2.5 mr-1" />
+                      Cache
+                    </Badge>
+                  )}
                 </div>
               </CardContent>
             </Card>
