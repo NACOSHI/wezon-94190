@@ -60,6 +60,15 @@ const MobilePayment = ({ amount, country = 'togo' }: { amount: number; country?:
       { id: 'crypto', name: 'Cryptomonnaie', icon: '₿', color: 'bg-amber-500' },
       { id: 'cash', name: 'Paiement en espèces', icon: '💵', color: 'bg-gray-500' },
       { id: 'stripe', name: 'Carte bancaire', icon: '💳', color: 'bg-purple-500' }
+    ],
+    senegal: [
+      { id: 'orange', name: 'Orange Money', icon: '📱', color: 'bg-orange-500' },
+      { id: 'free', name: 'Free Money', icon: '💳', color: 'bg-blue-500' },
+      { id: 'wave', name: 'Wave', icon: '🌊', color: 'bg-cyan-500' },
+      { id: 'emoney', name: 'E-money Wari', icon: '💰', color: 'bg-green-500' },
+      { id: 'crypto', name: 'Cryptomonnaie', icon: '₿', color: 'bg-amber-500' },
+      { id: 'cash', name: 'Paiement en espèces', icon: '💵', color: 'bg-gray-500' },
+      { id: 'stripe', name: 'Carte bancaire', icon: '💳', color: 'bg-purple-500' }
     ]
   };
 
@@ -105,7 +114,7 @@ const MobilePayment = ({ amount, country = 'togo' }: { amount: number; country?:
       }
 
       // Validate phone number for mobile money methods
-      const mobileMethods = ['tmoney', 'mixx', 'flooz', 'mtn', 'moov', 'orange', 'coris', 'vodafone', 'airteltigo', 'zeepay', 'wave'];
+      const mobileMethods = ['tmoney', 'mixx', 'flooz', 'mtn', 'moov', 'orange', 'coris', 'vodafone', 'airteltigo', 'zeepay', 'wave', 'free', 'emoney'];
       if (mobileMethods.includes(selectedMethod)) {
         if (!phoneNumber) {
           toast({
@@ -176,27 +185,27 @@ const MobilePayment = ({ amount, country = 'togo' }: { amount: number; country?:
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Smartphone className="h-5 w-5" />
+    <Card className="shadow-sm">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Smartphone className="h-4 w-4" />
           Modes de paiement
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 gap-3">
+      <CardContent className="space-y-3">
+        <div className="grid grid-cols-2 gap-2">
           {paymentMethods.map((method) => (
             <Button
               key={method.id}
               variant={selectedMethod === method.id ? "default" : "outline"}
-              className={`justify-start h-auto p-4 ${selectedMethod === method.id ? method.color : ''}`}
+              className={`justify-start h-auto p-2.5 text-xs ${selectedMethod === method.id ? method.color : ''}`}
               onClick={() => setSelectedMethod(method.id)}
             >
-              <span className="text-lg mr-3">{method.icon}</span>
-              <div className="text-left">
-                <div className="font-medium">{method.name}</div>
+              <span className="text-base mr-2">{method.icon}</span>
+              <div className="text-left flex-1 min-w-0">
+                <div className="font-medium truncate">{method.name}</div>
                 {method.id === 'cash' && (
-                  <div className="text-xs opacity-80">Paiement à l'arrivée</div>
+                  <div className="text-[10px] opacity-80">À l'arrivée</div>
                 )}
               </div>
             </Button>
@@ -204,51 +213,51 @@ const MobilePayment = ({ amount, country = 'togo' }: { amount: number; country?:
         </div>
 
         {selectedMethod && selectedMethod !== 'cash' && selectedMethod !== 'stripe' && selectedMethod !== 'crypto' && (
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Numéro de téléphone</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium">Numéro de téléphone</label>
             <Input
               placeholder="Ex: +228 XX XX XX XX"
               value={phoneNumber}
               onChange={(e) => handlePhoneChange(e.target.value)}
-              className={phoneError ? "border-red-500" : ""}
+              className={`h-9 text-sm ${phoneError ? "border-red-500" : ""}`}
             />
             {phoneError && (
-              <p className="text-sm text-red-500">{phoneError}</p>
+              <p className="text-xs text-red-500">{phoneError}</p>
             )}
             {isValidating && (
-              <p className="text-sm text-gray-500">Validation en cours...</p>
+              <p className="text-xs text-gray-500">Validation...</p>
             )}
           </div>
         )}
 
         {selectedMethod === 'crypto' && (
-          <div className="space-y-2 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+          <div className="space-y-1.5 p-2.5 bg-amber-50 border border-amber-200 rounded-lg">
             <div className="flex items-center gap-2">
-              <span className="text-lg">₿</span>
-              <span className="font-medium">Paiement Crypto</span>
+              <span className="text-base">₿</span>
+              <span className="font-medium text-sm">Paiement Crypto</span>
             </div>
-            <p className="text-sm text-gray-600">
-              Bitcoin, Ethereum, USDT supportés. Paiement sécurisé avec confirmation blockchain.
+            <p className="text-xs text-gray-600">
+              Bitcoin, Ethereum, USDT supportés.
             </p>
           </div>
         )}
 
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-          <span className="font-medium">Total à payer:</span>
-          <span className="text-lg font-bold text-orange-600">{amount.toLocaleString()} FCFA</span>
+        <div className="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg">
+          <span className="font-medium text-sm">Total:</span>
+          <span className="text-base font-bold text-orange-600">{amount.toLocaleString()} FCFA</span>
         </div>
 
         <div className="flex items-center gap-2 p-2 bg-green-50 rounded-lg border border-green-200">
-          <Shield className="h-4 w-4 text-green-600" />
-          <span className="text-sm text-green-700">Paiement sécurisé avec validation serveur</span>
+          <Shield className="h-3.5 w-3.5 text-green-600" />
+          <span className="text-xs text-green-700">Paiement sécurisé</span>
         </div>
 
         <Button 
           onClick={handlePayment}
-          className="w-full bg-gradient-to-r from-orange-500 to-red-500"
+          className="w-full bg-gradient-to-r from-orange-500 to-red-500 h-9 text-sm"
           disabled={!selectedMethod || isProcessing || isValidating || csrfLoading || !!phoneError}
         >
-          {isProcessing ? "Traitement..." : "Confirmer le paiement sécurisé"}
+          {isProcessing ? "Traitement..." : "Confirmer"}
         </Button>
       </CardContent>
     </Card>

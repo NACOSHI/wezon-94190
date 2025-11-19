@@ -22,6 +22,7 @@ const LanguageSelector = () => {
     { code: 'dioula', name: 'Dioula', flag: '🇨🇮' },
     { code: 'moore', name: 'Mooré', flag: '🇧🇫' },
     { code: 'fon', name: 'Fon', flag: '🇧🇯' },
+    { code: 'wolof', name: 'Wolof', flag: '🇸🇳' },
   ];
 
   const getCurrentLanguage = () => {
