@@ -17,6 +17,7 @@ import {
   Brush
 } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface QuickStatsProps {
   title: string;
@@ -27,22 +28,25 @@ interface QuickStatsProps {
 }
 
 const QuickStats: React.FC<QuickStatsProps> = ({ title, value, change, icon, trend }) => {
+  const isMobile = useIsMobile();
   const trendColor = trend === 'up' ? 'text-emerald-500' : trend === 'down' ? 'text-destructive' : 'text-muted-foreground';
   
   return (
-    <Card className="luxury-card hover-scale">
-      <CardContent className="p-4">
+    <Card className="luxury-card hover-scale active:scale-95 transition-transform">
+      <CardContent className={isMobile ? "p-5" : "p-4"}>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-muted-foreground">{title}</p>
-            <p className="text-2xl font-bold">{value}</p>
-            <p className={`text-xs ${trendColor} flex items-center gap-1`}>
-              <TrendingUp className="h-3 w-3" />
+            <p className={`${isMobile ? 'text-base' : 'text-sm'} text-muted-foreground`}>{title}</p>
+            <p className={`${isMobile ? 'text-3xl' : 'text-2xl'} font-bold`}>{value}</p>
+            <p className={`${isMobile ? 'text-sm' : 'text-xs'} ${trendColor} flex items-center gap-1`}>
+              <TrendingUp className={isMobile ? "h-4 w-4" : "h-3 w-3"} />
               {change}
             </p>
           </div>
           <div className="text-primary/60">
-            {icon}
+            {React.cloneElement(icon as React.ReactElement, {
+              className: isMobile ? "h-10 w-10" : "h-8 w-8"
+            })}
           </div>
         </div>
       </CardContent>
@@ -54,67 +58,75 @@ interface CompactPropertyCardProps {
   property: any;
 }
 
-const CompactPropertyCard: React.FC<CompactPropertyCardProps> = ({ property }) => (
-  <Card className="luxury-card hover-scale group cursor-pointer">
-    <CardContent className="p-4">
-      <div className="flex gap-4">
-        <img 
-          src={property.image} 
-          alt={property.title}
-          className="w-16 h-16 rounded-lg object-cover"
-        />
-        <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-sm truncate">{property.title}</h4>
-          <p className="text-xs text-muted-foreground truncate">{property.location}</p>
-          <div className="flex items-center gap-2 mt-1">
-            <Badge variant="secondary" className="text-xs">{property.type}</Badge>
-            <div className="flex items-center gap-1">
-              <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
-              <span className="text-xs">{property.rating}</span>
+const CompactPropertyCard: React.FC<CompactPropertyCardProps> = ({ property }) => {
+  const isMobile = useIsMobile();
+  
+  return (
+    <Card className="luxury-card hover-scale group cursor-pointer active:scale-95 transition-transform">
+      <CardContent className={isMobile ? "p-5" : "p-4"}>
+        <div className="flex gap-4">
+          <img 
+            src={property.image} 
+            alt={property.title}
+            className={`${isMobile ? 'w-20 h-20' : 'w-16 h-16'} rounded-lg object-cover`}
+          />
+          <div className="flex-1 min-w-0">
+            <h4 className={`font-semibold ${isMobile ? 'text-base' : 'text-sm'} truncate`}>{property.title}</h4>
+            <p className={`${isMobile ? 'text-sm' : 'text-xs'} text-muted-foreground truncate`}>{property.location}</p>
+            <div className="flex items-center gap-2 mt-1">
+              <Badge variant="secondary" className={isMobile ? "text-sm" : "text-xs"}>{property.type}</Badge>
+              <div className="flex items-center gap-1">
+                <Star className={`${isMobile ? 'h-4 w-4' : 'h-3 w-3'} fill-yellow-500 text-yellow-500`} />
+                <span className={isMobile ? "text-sm" : "text-xs"}>{property.rating}</span>
+              </div>
             </div>
           </div>
+          <div className="text-right">
+            <p className={`font-bold ${isMobile ? 'text-base' : 'text-sm'}`}>{property.price.toLocaleString()} F</p>
+            <p className={`${isMobile ? 'text-sm' : 'text-xs'} text-muted-foreground`}>par nuit</p>
+          </div>
         </div>
-        <div className="text-right">
-          <p className="font-bold text-sm">{property.price.toLocaleString()} F</p>
-          <p className="text-xs text-muted-foreground">par nuit</p>
-        </div>
-      </div>
-    </CardContent>
-  </Card>
-);
+      </CardContent>
+    </Card>
+  );
+};
 
 interface CompactRestaurantCardProps {
   restaurant: any;
 }
 
-const CompactRestaurantCard: React.FC<CompactRestaurantCardProps> = ({ restaurant }) => (
-  <Card className="luxury-card hover-scale group cursor-pointer">
-    <CardContent className="p-4">
-      <div className="flex gap-4">
-        <img 
-          src={restaurant.image} 
-          alt={restaurant.name}
-          className="w-16 h-16 rounded-lg object-cover"
-        />
-        <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-sm truncate">{restaurant.name}</h4>
-          <p className="text-xs text-muted-foreground truncate">{restaurant.location}</p>
-          <div className="flex items-center gap-2 mt-1">
-            <Badge variant="secondary" className="text-xs">{restaurant.cuisine.join(', ')}</Badge>
-            <div className="flex items-center gap-1">
-              <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
-              <span className="text-xs">{restaurant.rating}</span>
+const CompactRestaurantCard: React.FC<CompactRestaurantCardProps> = ({ restaurant }) => {
+  const isMobile = useIsMobile();
+  
+  return (
+    <Card className="luxury-card hover-scale group cursor-pointer active:scale-95 transition-transform">
+      <CardContent className={isMobile ? "p-5" : "p-4"}>
+        <div className="flex gap-4">
+          <img 
+            src={restaurant.image} 
+            alt={restaurant.name}
+            className={`${isMobile ? 'w-20 h-20' : 'w-16 h-16'} rounded-lg object-cover`}
+          />
+          <div className="flex-1 min-w-0">
+            <h4 className={`font-semibold ${isMobile ? 'text-base' : 'text-sm'} truncate`}>{restaurant.name}</h4>
+            <p className={`${isMobile ? 'text-sm' : 'text-xs'} text-muted-foreground truncate`}>{restaurant.location}</p>
+            <div className="flex items-center gap-2 mt-1">
+              <Badge variant="secondary" className={isMobile ? "text-sm" : "text-xs"}>{restaurant.cuisine.join(', ')}</Badge>
+              <div className="flex items-center gap-1">
+                <Star className={`${isMobile ? 'h-4 w-4' : 'h-3 w-3'} fill-yellow-500 text-yellow-500`} />
+                <span className={isMobile ? "text-sm" : "text-xs"}>{restaurant.rating}</span>
+              </div>
             </div>
           </div>
+          <div className="text-right">
+            <p className={`font-bold ${isMobile ? 'text-base' : 'text-sm'}`}>{restaurant.priceRange}</p>
+            <p className={`${isMobile ? 'text-sm' : 'text-xs'} text-muted-foreground`}>{restaurant.type}</p>
+          </div>
         </div>
-        <div className="text-right">
-          <p className="font-bold text-sm">{restaurant.priceRange}</p>
-          <p className="text-xs text-muted-foreground">{restaurant.type}</p>
-        </div>
-      </div>
-    </CardContent>
-  </Card>
-);
+      </CardContent>
+    </Card>
+  );
+};
 
 export const DashboardGrid: React.FC = () => {
   const navigate = useNavigate();
