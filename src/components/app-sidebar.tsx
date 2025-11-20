@@ -66,6 +66,7 @@ export function AppSidebar() {
     <Sidebar
       className={collapsed ? 'w-16' : 'w-64'}
       collapsible="icon"
+      variant="sidebar"
     >
       <SidebarContent className="p-2">
         {/* Logo Section */}
