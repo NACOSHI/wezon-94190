@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import CleaningServices from './CleaningServices';
-import RatingSystem from './RatingSystem';
+import { CleaningServices } from './CleaningServices';
+import { RatingSystem } from './RatingSystem';
+import { CalendlyIntegration } from './CalendlyIntegration';
 
 interface Booking {
   id: string;
@@ -486,6 +487,15 @@ export const BookingIntegration: React.FC<BookingIntegrationProps> = ({
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {userRole === 'host' && (
+        <div className="mb-6">
+          <CalendlyIntegration 
+            title="Schedule Property Viewings"
+            description="Allow guests to schedule property viewings and consultations directly with you."
+          />
+        </div>
       )}
 
       <div className="grid gap-6">

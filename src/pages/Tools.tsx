@@ -9,6 +9,7 @@ import { ArrowRightLeft, Calculator, Ruler, TrendingUp, WifiOff, Wifi, RefreshCw
 import { CompactLayout } from '@/components/CompactLayout';
 import { useOfflineToolsData } from '@/hooks/useOfflineToolsData';
 import { useToast } from '@/hooks/use-toast';
+import { CalendlyIntegration } from '@/components/CalendlyIntegration';
 
 const Tools = () => {
   const { toast } = useToast();
@@ -182,7 +183,7 @@ const Tools = () => {
         )}
 
         <Tabs defaultValue="currency" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="currency" className="text-xs">
               <ArrowRightLeft className="h-3.5 w-3.5 mr-1" />
               Devises
@@ -194,6 +195,10 @@ const Tools = () => {
             <TabsTrigger value="units" className="text-xs">
               <Ruler className="h-3.5 w-3.5 mr-1" />
               Unités
+            </TabsTrigger>
+            <TabsTrigger value="booking" className="text-xs">
+              <Clock className="h-3.5 w-3.5 mr-1" />
+              RDV
             </TabsTrigger>
           </TabsList>
 
@@ -459,6 +464,13 @@ const Tools = () => {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="booking" className="space-y-3 mt-3">
+            <CalendlyIntegration 
+              title="Prendre rendez-vous"
+              description="Planifiez une consultation avec notre équipe pour discuter de vos besoins, visites de propriétés ou toute question sur nos services."
+            />
           </TabsContent>
         </Tabs>
       </div>
