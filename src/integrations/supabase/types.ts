@@ -202,6 +202,33 @@ export type Database = {
         }
         Relationships: []
       }
+      csrf_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          token: string
+          used: boolean
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          token: string
+          used?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token?: string
+          used?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       emergency_alerts: {
         Row: {
           alert_type: string
@@ -529,6 +556,33 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: string
+          identifier: string
+          request_count: number
+          window_start: string
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: string
+          identifier: string
+          request_count?: number
+          window_start?: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: string
+          identifier?: string
+          request_count?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       restaurant_bookings: {
         Row: {
           booking_date: string
@@ -591,9 +645,56 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_agent_locations: {
+        Row: {
+          address: string | null
+          agent_id: string | null
+          city: string | null
+          created_at: string | null
+          id: string | null
+          is_active: boolean | null
+          latitude: number | null
+          location_name: string | null
+          longitude: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          address?: string | null
+          agent_id?: string | null
+          city?: string | null
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          latitude?: number | null
+          location_name?: string | null
+          longitude?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          address?: string | null
+          agent_id?: string | null
+          city?: string | null
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          latitude?: number | null
+          location_name?: string | null
+          longitude?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      check_rate_limit: {
+        Args: {
+          p_endpoint: string
+          p_identifier: string
+          p_max_requests: number
+          p_window_minutes: number
+        }
+        Returns: boolean
+      }
       get_agent_contact_info: {
         Args: { agent_location_id: string }
         Returns: {
