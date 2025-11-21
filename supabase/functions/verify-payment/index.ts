@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { checkRateLimit } from "../_shared/rateLimiter.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,6 +72,18 @@ serve(async (req) => {
     if (userError) throw new Error(`Authentication error: ${userError.message}`);
     const user = userData.user;
     if (!user) throw new Error("User not authenticated");
+
+    // Check rate limit
+    const identifier = user.id;
+    const rateLimitResult = await checkRateLimit(supabaseClient, identifier, 'verify-payment');
+    
+    if (!rateLimitResult.allowed) {
+      logStep("Rate limit exceeded", { userId: user.id });
+      return new Response(JSON.stringify({ valid: false, error: rateLimitResult.error }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 429,
+      });
+    }
 
     const { amount, method, phoneNumber, bookingId, csrfToken }: PaymentVerificationRequest = await req.json();
 

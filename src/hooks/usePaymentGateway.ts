@@ -212,10 +212,35 @@ export const usePaymentGateway = () => {
 
   const refundPayment = async (transactionId: string) => {
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('User not authenticated');
+
+      // SECURITY: Verify ownership before allowing refund
+      const { data: transaction, error: fetchError } = await supabase
+        .from('payment_transactions')
+        .select('user_id')
+        .eq('transaction_id', transactionId)
+        .single();
+
+      if (fetchError || !transaction) {
+        throw new Error('Transaction not found');
+      }
+
+      // Check if user owns this transaction
+      if (transaction.user_id !== user.id) {
+        toast({
+          title: "Refund Error",
+          description: "You can only refund your own transactions",
+          variant: "destructive",
+        });
+        return false;
+      }
+
       const { error } = await supabase
         .from('payment_transactions')
         .update({ payment_status: 'refunded' })
-        .eq('transaction_id', transactionId);
+        .eq('transaction_id', transactionId)
+        .eq('user_id', user.id); // Double-check ownership
 
       if (error) throw error;
 
