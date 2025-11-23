@@ -10,6 +10,7 @@ import { CompactLayout } from '@/components/CompactLayout';
 import { useOfflineToolsData } from '@/hooks/useOfflineToolsData';
 import { useToast } from '@/hooks/use-toast';
 import { CalendlyIntegration } from '@/components/CalendlyIntegration';
+import { CSRFTestPanel } from '@/components/CSRFTestPanel';
 
 const Tools = () => {
   const { toast } = useToast();
@@ -183,7 +184,7 @@ const Tools = () => {
         )}
 
         <Tabs defaultValue="currency" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="currency" className="text-xs">
               <ArrowRightLeft className="h-3.5 w-3.5 mr-1" />
               Devises
@@ -199,6 +200,9 @@ const Tools = () => {
             <TabsTrigger value="booking" className="text-xs">
               <Clock className="h-3.5 w-3.5 mr-1" />
               RDV
+            </TabsTrigger>
+            <TabsTrigger value="security" className="text-xs">
+              🔒 Test
             </TabsTrigger>
           </TabsList>
 
@@ -471,6 +475,10 @@ const Tools = () => {
               title="Prendre rendez-vous"
               description="Planifiez une consultation avec notre équipe pour discuter de vos besoins, visites de propriétés ou toute question sur nos services."
             />
+          </TabsContent>
+
+          <TabsContent value="security" className="space-y-3 mt-3">
+            <CSRFTestPanel />
           </TabsContent>
         </Tabs>
       </div>
