@@ -1,5 +1,11 @@
 # Welcome to your Lovable project
 
+![E2E Tests](https://github.com/NACOSHI/wezon-togo-stays/actions/workflows/e2e-tests.yml/badge.svg)
+![Docker Build](https://github.com/NACOSHI/wezon-togo-stays/actions/workflows/docker-build.yml/badge.svg)
+![iOS Build](https://github.com/NACOSHI/wezon-togo-stays/actions/workflows/ios-build.yml/badge.svg)
+![Android Build](https://github.com/NACOSHI/wezon-togo-stays/actions/workflows/android-build.yml/badge.svg)
+![Huawei Build](https://github.com/NACOSHI/wezon-togo-stays/actions/workflows/huawei-build.yml/badge.svg)
+
 ## Project info
 
 **URL**: https://lovable.dev/projects/722009cd-3f00-445c-806d-4fb66e3ccaab
