@@ -1,1 +1,22 @@
 project_id = "zvbmpuppnqvepgfowtco"
+
+[functions.calculate-dynamic-price]
+verify_jwt = false
+
+[functions.csrf-token]
+verify_jwt = true
+
+[functions.process-id-document]
+verify_jwt = true
+
+[functions.send-emergency-alerts]
+verify_jwt = true
+
+[functions.send-verification-sms]
+verify_jwt = true
+
+[functions.validate-input]
+verify_jwt = false
+
+[functions.verify-payment]
+verify_jwt = true

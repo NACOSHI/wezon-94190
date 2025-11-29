@@ -342,6 +342,54 @@ export type Database = {
         }
         Relationships: []
       }
+      local_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_date: string
+          event_type: string
+          id: string
+          impact_radius_km: number | null
+          is_verified: boolean | null
+          location: string
+          name: string
+          price_multiplier: number
+          start_date: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date: string
+          event_type: string
+          id?: string
+          impact_radius_km?: number | null
+          is_verified?: boolean | null
+          location: string
+          name: string
+          price_multiplier?: number
+          start_date: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string
+          event_type?: string
+          id?: string
+          impact_radius_km?: number | null
+          is_verified?: boolean | null
+          location?: string
+          name?: string
+          price_multiplier?: number
+          start_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           content: string
@@ -459,6 +507,103 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: false
             referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      price_history: {
+        Row: {
+          base_price: number
+          calculated_price: number
+          created_at: string
+          date: string
+          demand_score: number | null
+          factors_applied: Json | null
+          id: string
+          property_id: string
+        }
+        Insert: {
+          base_price: number
+          calculated_price: number
+          created_at?: string
+          date: string
+          demand_score?: number | null
+          factors_applied?: Json | null
+          id?: string
+          property_id: string
+        }
+        Update: {
+          base_price?: number
+          calculated_price?: number
+          created_at?: string
+          date?: string
+          demand_score?: number | null
+          factors_applied?: Json | null
+          id?: string
+          property_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_history_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_rules: {
+        Row: {
+          advance_booking_discount: number | null
+          base_price: number
+          created_at: string
+          id: string
+          is_active: boolean | null
+          last_minute_discount: number | null
+          max_price: number
+          min_price: number
+          occupancy_boost_multiplier: number | null
+          occupancy_boost_threshold: number | null
+          property_id: string
+          updated_at: string
+          weekend_multiplier: number | null
+        }
+        Insert: {
+          advance_booking_discount?: number | null
+          base_price: number
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          last_minute_discount?: number | null
+          max_price: number
+          min_price: number
+          occupancy_boost_multiplier?: number | null
+          occupancy_boost_threshold?: number | null
+          property_id: string
+          updated_at?: string
+          weekend_multiplier?: number | null
+        }
+        Update: {
+          advance_booking_discount?: number | null
+          base_price?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          last_minute_discount?: number | null
+          max_price?: number
+          min_price?: number
+          occupancy_boost_multiplier?: number | null
+          occupancy_boost_threshold?: number | null
+          property_id?: string
+          updated_at?: string
+          weekend_multiplier?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_rules_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: true
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
         ]
@@ -621,6 +766,50 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      seasonal_adjustments: {
+        Row: {
+          created_at: string
+          end_date: string
+          id: string
+          is_recurring: boolean | null
+          name: string
+          price_multiplier: number
+          property_id: string
+          start_date: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          end_date: string
+          id?: string
+          is_recurring?: boolean | null
+          name: string
+          price_multiplier?: number
+          property_id: string
+          start_date: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          id?: string
+          is_recurring?: boolean | null
+          name?: string
+          price_multiplier?: number
+          property_id?: string
+          start_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seasonal_adjustments_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
