@@ -59,6 +59,107 @@ export type Database = {
         }
         Relationships: []
       }
+      airport_transfers: {
+        Row: {
+          airline: string | null
+          airport_code: string
+          arrival_date: string
+          arrival_time: string
+          booking_id: string | null
+          created_at: string
+          currency: string | null
+          driver_latitude: number | null
+          driver_longitude: number | null
+          driver_name: string | null
+          driver_phone: string | null
+          dropoff_address: string
+          estimated_arrival_minutes: number | null
+          flight_number: string
+          guest_id: string
+          host_id: string | null
+          id: string
+          is_paid: boolean | null
+          luggage_count: number | null
+          passengers: number | null
+          pickup_address: string
+          price: number | null
+          special_requests: string | null
+          status: string
+          terminal: string | null
+          updated_at: string
+          vehicle_plate: string | null
+          vehicle_type: string | null
+        }
+        Insert: {
+          airline?: string | null
+          airport_code?: string
+          arrival_date: string
+          arrival_time: string
+          booking_id?: string | null
+          created_at?: string
+          currency?: string | null
+          driver_latitude?: number | null
+          driver_longitude?: number | null
+          driver_name?: string | null
+          driver_phone?: string | null
+          dropoff_address: string
+          estimated_arrival_minutes?: number | null
+          flight_number: string
+          guest_id: string
+          host_id?: string | null
+          id?: string
+          is_paid?: boolean | null
+          luggage_count?: number | null
+          passengers?: number | null
+          pickup_address: string
+          price?: number | null
+          special_requests?: string | null
+          status?: string
+          terminal?: string | null
+          updated_at?: string
+          vehicle_plate?: string | null
+          vehicle_type?: string | null
+        }
+        Update: {
+          airline?: string | null
+          airport_code?: string
+          arrival_date?: string
+          arrival_time?: string
+          booking_id?: string | null
+          created_at?: string
+          currency?: string | null
+          driver_latitude?: number | null
+          driver_longitude?: number | null
+          driver_name?: string | null
+          driver_phone?: string | null
+          dropoff_address?: string
+          estimated_arrival_minutes?: number | null
+          flight_number?: string
+          guest_id?: string
+          host_id?: string | null
+          id?: string
+          is_paid?: boolean | null
+          luggage_count?: number | null
+          passengers?: number | null
+          pickup_address?: string
+          price?: number | null
+          special_requests?: string | null
+          status?: string
+          terminal?: string | null
+          updated_at?: string
+          vehicle_plate?: string | null
+          vehicle_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "airport_transfers_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       analytics_events: {
         Row: {
           created_at: string

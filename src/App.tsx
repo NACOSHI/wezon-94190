@@ -36,6 +36,7 @@ import CompetitiveAdvantageFeatures from "./components/CompetitiveAdvantageFeatu
 import CarRentalServices from "./components/CarRentalServices";
 import WezonServicesOverview from "./components/WezonServicesOverview";
 import HostDashboard from "./pages/HostDashboard";
+import AirportTransfers from "./pages/AirportTransfers";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -197,6 +198,11 @@ const App = () => (
               <Route path="/host-dashboard" element={
                 <AuthGuard>
                   <HostDashboard />
+                </AuthGuard>
+              } />
+              <Route path="/airport-transfers" element={
+                <AuthGuard>
+                  <AirportTransfers />
                 </AuthGuard>
               } />
               <Route path="/tools" element={
