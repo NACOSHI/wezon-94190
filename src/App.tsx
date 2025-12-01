@@ -35,6 +35,7 @@ import InvestorDashboard from "./components/InvestorDashboard";
 import CompetitiveAdvantageFeatures from "./components/CompetitiveAdvantageFeatures";
 import CarRentalServices from "./components/CarRentalServices";
 import WezonServicesOverview from "./components/WezonServicesOverview";
+import HostDashboard from "./pages/HostDashboard";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -191,6 +192,11 @@ const App = () => (
                   <div className="container mx-auto p-6">
                     <WezonServicesOverview />
                   </div>
+                </AuthGuard>
+              } />
+              <Route path="/host-dashboard" element={
+                <AuthGuard>
+                  <HostDashboard />
                 </AuthGuard>
               } />
               <Route path="/tools" element={

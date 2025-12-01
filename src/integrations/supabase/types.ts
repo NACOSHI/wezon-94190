@@ -131,6 +131,86 @@ export type Database = {
             foreignKeyName: "bookings_property_id_fkey"
             columns: ["property_id"]
             isOneToOne: false
+            referencedRelation: "host_property_analytics"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "bookings_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cleaning_schedules: {
+        Row: {
+          actual_duration: number | null
+          booking_id: string | null
+          cleaner_id: string | null
+          cleaner_notes: string | null
+          cost: number | null
+          created_at: string
+          estimated_duration: number | null
+          host_id: string
+          id: string
+          property_id: string
+          scheduled_date: string
+          scheduled_time: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          actual_duration?: number | null
+          booking_id?: string | null
+          cleaner_id?: string | null
+          cleaner_notes?: string | null
+          cost?: number | null
+          created_at?: string
+          estimated_duration?: number | null
+          host_id: string
+          id?: string
+          property_id: string
+          scheduled_date: string
+          scheduled_time?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          actual_duration?: number | null
+          booking_id?: string | null
+          cleaner_id?: string | null
+          cleaner_notes?: string | null
+          cost?: number | null
+          created_at?: string
+          estimated_duration?: number | null
+          host_id?: string
+          id?: string
+          property_id?: string
+          scheduled_date?: string
+          scheduled_time?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cleaning_schedules_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cleaning_schedules_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "host_property_analytics"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "cleaning_schedules_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
@@ -547,6 +627,13 @@ export type Database = {
             foreignKeyName: "price_history_property_id_fkey"
             columns: ["property_id"]
             isOneToOne: false
+            referencedRelation: "host_property_analytics"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "price_history_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
@@ -599,6 +686,13 @@ export type Database = {
           weekend_multiplier?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "pricing_rules_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: true
+            referencedRelation: "host_property_analytics"
+            referencedColumns: ["property_id"]
+          },
           {
             foreignKeyName: "pricing_rules_property_id_fkey"
             columns: ["property_id"]
@@ -806,6 +900,13 @@ export type Database = {
             foreignKeyName: "seasonal_adjustments_property_id_fkey"
             columns: ["property_id"]
             isOneToOne: false
+            referencedRelation: "host_property_analytics"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "seasonal_adjustments_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
@@ -834,6 +935,22 @@ export type Database = {
       }
     }
     Views: {
+      host_property_analytics: {
+        Row: {
+          active_bookings: number | null
+          avg_booking_value: number | null
+          avg_stay_length: number | null
+          completed_bookings: number | null
+          host_id: string | null
+          location: string | null
+          price_per_night: number | null
+          property_id: string | null
+          title: string | null
+          total_bookings: number | null
+          total_revenue: number | null
+        }
+        Relationships: []
+      }
       public_agent_locations: {
         Row: {
           address: string | null
