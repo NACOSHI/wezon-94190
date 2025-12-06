@@ -2,6 +2,7 @@ import React from 'react';
 import { CompactLayout } from "@/components/CompactLayout";
 import { LandingHero } from "@/components/home/LandingHero";
 import { VIPServices } from "@/components/home/VIPServices";
+import { VIPBookingSystem } from "@/components/VIPBookingSystem";
 import { GlobalSearchBar } from "@/components/search/GlobalSearchBar";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { SEOHead } from "@/components/optimization/SEOHead";
@@ -53,6 +54,11 @@ const Index = () => {
           {/* VIP Services Section */}
           <div className="px-4 sm:px-6 pb-6 sm:pb-10">
             <VIPServices />
+          </div>
+
+          {/* VIP Booking System */}
+          <div className="px-4 sm:px-6 pb-6 sm:pb-10">
+            <VIPBookingSystem />
           </div>
           
           {/* Dashboard Grid */}
