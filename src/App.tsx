@@ -37,6 +37,7 @@ import CarRentalServices from "./components/CarRentalServices";
 import WezonServicesOverview from "./components/WezonServicesOverview";
 import HostDashboard from "./pages/HostDashboard";
 import AirportTransfers from "./pages/AirportTransfers";
+import VIPDashboard from "./pages/VIPDashboard";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -203,6 +204,11 @@ const App = () => (
               <Route path="/airport-transfers" element={
                 <AuthGuard>
                   <AirportTransfers />
+                </AuthGuard>
+              } />
+              <Route path="/vip-dashboard" element={
+                <AuthGuard>
+                  <VIPDashboard />
                 </AuthGuard>
               } />
               <Route path="/tools" element={
