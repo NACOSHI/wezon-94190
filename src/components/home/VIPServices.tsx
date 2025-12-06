@@ -204,6 +204,7 @@ export const VIPServices = () => {
                   <Button 
                     variant="outline" 
                     className="w-full border-primary/30 hover:bg-primary/5 group/btn"
+                    onClick={() => navigate('/vip-dashboard')}
                   >
                     Réserver
                     <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
@@ -236,6 +237,7 @@ export const VIPServices = () => {
                 <Button 
                   size="lg" 
                   className="bg-accent text-accent-foreground hover:bg-accent/90 px-8"
+                  onClick={() => navigate('/vip-dashboard')}
                 >
                   <Briefcase className="h-5 w-5 mr-2" />
                   Devenir Membre VIP
@@ -244,6 +246,7 @@ export const VIPServices = () => {
                   size="lg" 
                   variant="outline" 
                   className="border-secondary-foreground/30 text-secondary-foreground hover:bg-secondary-foreground/10"
+                  onClick={() => navigate('/vip-dashboard?tab=consultation')}
                 >
                   <MapPin className="h-5 w-5 mr-2" />
                   Contacter un Conseiller
