@@ -58,83 +58,78 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
   }, []);
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer">
+    <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer luxury-card">
       <div className="relative">
         <LazyImage
           src={property.image}
           alt={property.title}
-          className="w-full h-48 object-cover"
+          className="w-full h-40 sm:h-48 object-cover"
         />
-        <Badge className="absolute top-3 left-3 bg-white/90 text-gray-800 hover:bg-white">
+        <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-background/90 text-foreground hover:bg-background text-xs">
           {property.type}
         </Badge>
-        <div className="absolute top-3 right-3 bg-white/90 rounded-full px-2 py-1 flex items-center gap-1">
-          <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-          <span className="text-xs font-medium">{property.rating}</span>
+        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-background/90 rounded-full px-2 py-1 flex items-center gap-1">
+          <Star className="h-3 w-3 fill-accent text-accent" />
+          <span className="text-xs font-medium text-foreground">{property.rating}</span>
         </div>
       </div>
       
-      <CardContent className="p-4">
-        <div className="space-y-3">
+      <CardContent className="p-3 sm:p-4">
+        <div className="space-y-2 sm:space-y-3">
           <div>
-            <h3 className="font-semibold text-gray-800 line-clamp-2 mb-1">
+            <h3 className="font-semibold text-foreground line-clamp-2 mb-1 text-sm sm:text-base">
               {property.title}
             </h3>
-            <div className="flex items-center text-gray-500 text-sm">
-              <MapPin className="h-3 w-3 mr-1" />
-              {property.location}
+            <div className="flex items-center text-muted-foreground text-xs sm:text-sm">
+              <MapPin className="h-3 w-3 mr-1 shrink-0" />
+              <span className="truncate">{property.location}</span>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-1">
-            {property.amenities.slice(0, 4).map((amenity, index) => (
+            {property.amenities.slice(0, 3).map((amenity, index) => (
               <Badge
                 key={index}
                 variant="secondary"
-                className="text-xs flex items-center gap-1"
+                className="text-[10px] sm:text-xs flex items-center gap-1 px-1.5 py-0.5"
               >
                 {getAmenityIcon(amenity)}
-                {amenity}
+                <span className="hidden sm:inline">{amenity}</span>
               </Badge>
             ))}
-            {property.amenities.length > 4 && (
-              <Badge variant="outline" className="text-xs">
-                +{property.amenities.length - 4}
+            {property.amenities.length > 3 && (
+              <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0.5">
+                +{property.amenities.length - 3}
               </Badge>
             )}
           </div>
 
           {property.services && property.services.length > 0 && (
-            <div>
-              <h4 className="text-sm font-medium text-gray-700 mb-2">Services disponibles:</h4>
+            <div className="hidden sm:block">
+              <h4 className="text-xs font-medium text-muted-foreground mb-1.5">Services:</h4>
               <div className="flex flex-wrap gap-1">
                 {property.services.slice(0, 2).map((service, index) => (
                   <Badge
                     key={index}
                     variant="outline"
-                    className="text-xs flex items-center gap-1 border-orange-300 text-orange-600"
+                    className="text-xs flex items-center gap-1 border-primary/30 text-primary"
                   >
                     {getServiceIcon(service.name)}
-                    {service.name} - {service.price.toLocaleString()} FCFA
+                    {service.name}
                   </Badge>
                 ))}
-                {property.services.length > 2 && (
-                  <Badge variant="outline" className="text-xs border-orange-300 text-orange-600">
-                    +{property.services.length - 2} services
-                  </Badge>
-                )}
               </div>
             </div>
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pt-1 border-t border-border/50">
             <div>
-              <span className="text-lg font-bold text-gray-800">
-                {property.price.toLocaleString()} FCFA
+              <span className="text-base sm:text-lg font-bold text-foreground">
+                {property.price.toLocaleString()}
               </span>
-              <span className="text-sm text-gray-500 ml-1">/ nuit</span>
+              <span className="text-xs sm:text-sm text-muted-foreground ml-1">FCFA/nuit</span>
             </div>
-            <div className="text-sm text-gray-500">
+            <div className="text-xs text-muted-foreground">
               {property.reviews} avis
             </div>
           </div>

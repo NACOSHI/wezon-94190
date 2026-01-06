@@ -136,93 +136,52 @@ const SmartWeatherCurrency = () => {
   };
 
   return (
-    <Card className="shadow-sm">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between text-base">
-          <span>Météo locale</span>
+    <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide py-1">
+      {/* City selector - compact */}
+      <div className="flex gap-1 shrink-0">
+        {cities.slice(0, 3).map((city) => (
           <Button
-            variant="ghost"
+            key={city.name}
+            variant={selectedCity === city.name ? "default" : "ghost"}
             size="sm"
-            onClick={fetchWeatherAndCurrency}
-            disabled={isLoading}
-            className="h-7 w-7 p-0"
+            onClick={() => setSelectedCity(city.name)}
+            className="h-7 text-xs px-2 shrink-0"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            {city.flag}
           </Button>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {/* City Selector */}
-        <div className="flex flex-wrap gap-1.5">
-          {cities.map((city) => (
-            <Button
-              key={city.name}
-              variant={selectedCity === city.name ? "default" : "outline"}
-              size="sm"
-              onClick={() => setSelectedCity(city.name)}
-              className="h-7 text-xs px-2"
-            >
-              {city.flag} {city.name}
-            </Button>
-          ))}
+        ))}
+      </div>
+
+      {weatherData && (
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Current Weather - compact */}
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-full">
+            {getWeatherIcon(weatherData.condition)}
+            <span className="text-sm font-semibold">{weatherData.temperature}°C</span>
+            <span className="text-xs text-muted-foreground hidden sm:inline">{weatherData.condition}</span>
+          </div>
+
+          {/* Currency - compact */}
+          {currencyData && (
+            <div className="flex items-center gap-1 px-3 py-1.5 bg-accent/10 rounded-full text-xs">
+              <DollarSign className="h-3 w-3 text-accent" />
+              <span className="font-medium">1€ = 656 FCFA</span>
+              {getTrendIcon(currencyData.trend)}
+            </div>
+          )}
         </div>
+      )}
 
-        {weatherData && (
-          <>
-            {/* Weather Alerts */}
-            {weatherData.alerts && weatherData.alerts.length > 0 && (
-              <div className="flex items-start gap-2 p-2 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <AlertTriangle className="h-3.5 w-3.5 text-yellow-600 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-xs font-medium text-yellow-800">Alerte météo</p>
-                  {weatherData.alerts.map((alert, idx) => (
-                    <p key={idx} className="text-xs text-yellow-700">{alert}</p>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Current Weather */}
-            <div className="flex items-center justify-between p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
-              <div className="flex items-center gap-3">
-                {getWeatherIcon(weatherData.condition)}
-                <div>
-                  <p className="text-xl font-bold">{weatherData.temperature}°C</p>
-                  <p className="text-xs text-gray-600">{weatherData.condition}</p>
-                </div>
-              </div>
-              <div className="text-right text-xs">
-                <div className="flex items-center gap-1">
-                  <Wind className="h-3 w-3" />
-                  <span>{weatherData.windSpeed} km/h</span>
-                </div>
-                <p className="text-gray-600">Humidité: {weatherData.humidity}%</p>
-              </div>
-            </div>
-
-            {/* Forecast */}
-            <div className="space-y-1.5">
-              <h4 className="text-xs font-semibold text-gray-700">Prévisions</h4>
-              <div className="space-y-1.5">
-                {weatherData.forecast.map((day, idx) => (
-                  <div key={idx} className="flex items-center justify-between p-2 bg-gray-50 rounded text-xs">
-                    <span className="font-medium min-w-[70px]">{day.day}</span>
-                    <div className="flex items-center gap-2 flex-1">
-                      {getWeatherIcon(day.condition)}
-                      <span className="text-gray-600 text-[10px]">{day.condition}</span>
-                    </div>
-                    <div className="flex gap-2 text-right">
-                      <span className="text-orange-600 font-medium">{day.high}°</span>
-                      <span className="text-gray-500">{day.low}°</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={fetchWeatherAndCurrency}
+        disabled={isLoading}
+        className="h-7 w-7 p-0 shrink-0"
+      >
+        <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
+      </Button>
+    </div>
   );
 };
 
