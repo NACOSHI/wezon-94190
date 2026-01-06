@@ -57,17 +57,9 @@ const Header = () => {
       <div className="flex-1"></div>
 
       {/* Right Side Actions */}
-      <div className="flex items-center space-x-2">
-        <div className="hidden sm:block">
-          <CountrySelector />
-        </div>
-        <div className="hidden sm:block">
-          <LanguageSelector />
-        </div>
-        
-        <Button variant="ghost" className="hidden lg:flex text-sm font-medium hover:bg-primary/10 hover:text-primary transition-all duration-300">
-          Devenez hôte
-        </Button>
+      <div className="flex items-center gap-1 sm:gap-2">
+        <CountrySelector />
+        <LanguageSelector />
 
         {/* User Menu */}
         <DropdownMenu>
