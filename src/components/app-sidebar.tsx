@@ -3,6 +3,7 @@ import {
   Home, 
   Building, 
   UtensilsCrossed, 
+  Car,
   MapPin, 
   Settings, 
   User, 
@@ -29,6 +30,7 @@ const navigationItems = [
   { title: 'Accueil', url: '/', icon: Home },
   { title: 'Logements', url: '/properties', icon: Building },
   { title: 'Restaurants', url: '/restaurants', icon: UtensilsCrossed },
+  { title: 'Location Voitures', url: '/car-rentals', icon: Car },
   { title: 'Expériences', url: '/experiences', icon: MapPin },
 ];
 
