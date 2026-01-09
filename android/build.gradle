@@ -27,3 +27,13 @@ allprojects {
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
+
+// Helper aggregate tasks for migration tooling compatibility
+// Provide common task names expected by generic Java build tools
+tasks.register('compileJava') {
+    dependsOn(':app:compileDebugJavaWithJavac')
+}
+
+tasks.register('compileTestJava') {
+    dependsOn(':app:compileDebugUnitTestJavaWithJavac')
+}
