@@ -9,6 +9,7 @@ import { SEOHead } from "@/components/optimization/SEOHead";
 import SmartRecommendations from "@/components/SmartRecommendations";
 import { ProfileVerificationStatus } from "@/components/ProfileVerificationStatus";
 import ARPropertyPreview from "@/components/ARPropertyPreview";
+import AITravelAssistant from "@/components/AITravelAssistant";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -134,6 +135,9 @@ const Index = () => {
             </Accordion>
           </div>
         </div>
+        
+        {/* AI Travel Assistant Chatbot */}
+        <AITravelAssistant />
       </CompactLayout>
     </>
   );
