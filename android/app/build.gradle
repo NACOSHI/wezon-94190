@@ -3,6 +3,16 @@ apply plugin: 'com.android.application'
 android {
     namespace "co.wezon.app"
     compileSdk rootProject.ext.compileSdkVersion
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    // If Kotlin used, target JVM 21
+    try {
+        kotlinOptions {
+            jvmTarget = "21"
+        }
+    } catch(Exception ignored) {}
     defaultConfig {
         applicationId "co.wezon.app"
         minSdkVersion rootProject.ext.minSdkVersion
