@@ -1034,6 +1034,209 @@ export type Database = {
         }
         Relationships: []
       }
+      vehicle_bookings: {
+        Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          created_at: string
+          currency: string
+          daily_rate: number
+          deposit_amount: number | null
+          extras: Json | null
+          id: string
+          notes: string | null
+          owner_id: string
+          payment_method: string | null
+          payment_status: string | null
+          pickup_date: string
+          pickup_location: string
+          pickup_time: string | null
+          renter_id: string
+          return_date: string
+          return_location: string | null
+          return_time: string | null
+          status: string
+          total_days: number
+          total_price: number
+          updated_at: string
+          vehicle_id: string
+        }
+        Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          currency?: string
+          daily_rate: number
+          deposit_amount?: number | null
+          extras?: Json | null
+          id?: string
+          notes?: string | null
+          owner_id: string
+          payment_method?: string | null
+          payment_status?: string | null
+          pickup_date: string
+          pickup_location: string
+          pickup_time?: string | null
+          renter_id: string
+          return_date: string
+          return_location?: string | null
+          return_time?: string | null
+          status?: string
+          total_days: number
+          total_price: number
+          updated_at?: string
+          vehicle_id: string
+        }
+        Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          currency?: string
+          daily_rate?: number
+          deposit_amount?: number | null
+          extras?: Json | null
+          id?: string
+          notes?: string | null
+          owner_id?: string
+          payment_method?: string | null
+          payment_status?: string | null
+          pickup_date?: string
+          pickup_location?: string
+          pickup_time?: string | null
+          renter_id?: string
+          return_date?: string
+          return_location?: string | null
+          return_time?: string | null
+          status?: string
+          total_days?: number
+          total_price?: number
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_bookings_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicles: {
+        Row: {
+          address: string | null
+          city: string
+          country: string
+          created_at: string
+          currency: string
+          deposit: number | null
+          doors: number
+          features: string[] | null
+          fuel_type: string
+          id: string
+          images: string[] | null
+          insurance_coverage: string[] | null
+          insurance_deductible: number | null
+          insurance_included: boolean | null
+          international_license_required: boolean | null
+          is_active: boolean | null
+          is_available: boolean | null
+          is_verified: boolean | null
+          latitude: number | null
+          license_required: boolean | null
+          longitude: number | null
+          make: string
+          min_age: number | null
+          model: string
+          owner_id: string
+          price_per_day: number
+          price_per_week: number | null
+          rating: number | null
+          review_count: number | null
+          seats: number
+          transmission: string
+          unavailable_dates: string[] | null
+          updated_at: string
+          vehicle_type: string
+          year: number
+        }
+        Insert: {
+          address?: string | null
+          city: string
+          country: string
+          created_at?: string
+          currency?: string
+          deposit?: number | null
+          doors?: number
+          features?: string[] | null
+          fuel_type?: string
+          id?: string
+          images?: string[] | null
+          insurance_coverage?: string[] | null
+          insurance_deductible?: number | null
+          insurance_included?: boolean | null
+          international_license_required?: boolean | null
+          is_active?: boolean | null
+          is_available?: boolean | null
+          is_verified?: boolean | null
+          latitude?: number | null
+          license_required?: boolean | null
+          longitude?: number | null
+          make: string
+          min_age?: number | null
+          model: string
+          owner_id: string
+          price_per_day: number
+          price_per_week?: number | null
+          rating?: number | null
+          review_count?: number | null
+          seats?: number
+          transmission?: string
+          unavailable_dates?: string[] | null
+          updated_at?: string
+          vehicle_type?: string
+          year: number
+        }
+        Update: {
+          address?: string | null
+          city?: string
+          country?: string
+          created_at?: string
+          currency?: string
+          deposit?: number | null
+          doors?: number
+          features?: string[] | null
+          fuel_type?: string
+          id?: string
+          images?: string[] | null
+          insurance_coverage?: string[] | null
+          insurance_deductible?: number | null
+          insurance_included?: boolean | null
+          international_license_required?: boolean | null
+          is_active?: boolean | null
+          is_available?: boolean | null
+          is_verified?: boolean | null
+          latitude?: number | null
+          license_required?: boolean | null
+          longitude?: number | null
+          make?: string
+          min_age?: number | null
+          model?: string
+          owner_id?: string
+          price_per_day?: number
+          price_per_week?: number | null
+          rating?: number | null
+          review_count?: number | null
+          seats?: number
+          transmission?: string
+          unavailable_dates?: string[] | null
+          updated_at?: string
+          vehicle_type?: string
+          year?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       host_property_analytics: {
