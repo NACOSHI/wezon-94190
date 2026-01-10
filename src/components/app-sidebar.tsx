@@ -39,9 +39,12 @@ const navigationItems = [
   { title: 'Voyage en Groupe', url: '/group-travel', icon: Users },
 ];
 
+import { Gift } from 'lucide-react';
+
 const userItems = [
   { title: 'Mon Profil', url: '/profile', icon: User },
   { title: 'Mes Réservations', url: '/bookings', icon: CreditCard },
+  { title: 'Programme Fidélité', url: '/loyalty', icon: Gift },
   { title: 'Notifications', url: '/notifications', icon: Bell },
   { title: 'Sécurité', url: '/security', icon: Shield },
 ];

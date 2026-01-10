@@ -46,6 +46,7 @@ import Notifications from "./pages/Notifications";
 import Security from "./pages/Security";
 import Help from "./pages/Help";
 import AdminAgents from "./pages/AdminAgents";
+import LoyaltyPage from "./pages/LoyaltyPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -262,6 +263,11 @@ const App = () => (
               <Route path="/admin/agents" element={
                 <AuthGuard>
                   <AdminAgents />
+                </AuthGuard>
+              } />
+              <Route path="/loyalty" element={
+                <AuthGuard>
+                  <LoyaltyPage />
                 </AuthGuard>
               } />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
