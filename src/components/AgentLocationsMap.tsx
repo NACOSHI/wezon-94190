@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Map, MapPin, Phone, Navigation, X, Building2 } from 'lucide-react';
-import { usePublicAgentLocations, AgentLocation } from '@/hooks/useAgentLocations';
+import { usePublicAgentLocations, useAgentContactInfo, PublicAgentLocation } from '@/hooks/useAgentLocations';
 import { supabase } from '@/integrations/supabase/client';
 
 interface AgentLocationsMapProps {
-  onSelectAgent?: (agent: AgentLocation) => void;
+  onSelectAgent?: (agent: PublicAgentLocation) => void;
   selectedAgentId?: string;
   className?: string;
 }
@@ -24,10 +24,13 @@ export const AgentLocationsMap: React.FC<AgentLocationsMapProps> = ({
   const map = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
   const [mapboxToken, setMapboxToken] = useState<string | null>(null);
-  const [selectedAgent, setSelectedAgent] = useState<AgentLocation | null>(null);
+  const [selectedAgent, setSelectedAgent] = useState<PublicAgentLocation | null>(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
 
   const { data: agents = [], isLoading } = usePublicAgentLocations();
+  
+  // Fetch contact info securely when an agent is selected
+  const { data: contactInfo } = useAgentContactInfo(selectedAgent?.id || null);
 
   // Fetch Mapbox token from edge function
   useEffect(() => {
@@ -93,17 +96,34 @@ export const AgentLocationsMap: React.FC<AgentLocationsMapProps> = ({
         const lng = Number(agent.longitude);
         const lat = Number(agent.latitude);
 
-        // Create custom marker element
+        // Create custom marker element using DOM API for security
         const el = document.createElement('div');
         el.className = 'agent-marker';
-        el.innerHTML = `
-          <div class="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-lg cursor-pointer hover:bg-amber-600 transition-colors border-2 border-white">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-              <polyline points="9 22 9 12 15 12 15 22"></polyline>
-            </svg>
-          </div>
-        `;
+        
+        const markerDiv = document.createElement('div');
+        markerDiv.className = 'w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-lg cursor-pointer hover:bg-amber-600 transition-colors border-2 border-white';
+        
+        // Create SVG element safely
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '20');
+        svg.setAttribute('height', '20');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'white');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z');
+        svg.appendChild(path);
+        
+        const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        polyline.setAttribute('points', '9 22 9 12 15 12 15 22');
+        svg.appendChild(polyline);
+        
+        markerDiv.appendChild(svg);
+        el.appendChild(markerDiv);
 
         el.addEventListener('click', () => {
           setSelectedAgent(agent);
@@ -152,10 +172,10 @@ export const AgentLocationsMap: React.FC<AgentLocationsMapProps> = ({
     }
   }, [selectedAgentId, agents]);
 
-  const openDirections = (agent: AgentLocation) => {
+  const openDirections = (agent: PublicAgentLocation) => {
     if (agent.latitude && agent.longitude) {
       window.open(`https://maps.google.com/?q=${agent.latitude},${agent.longitude}`, '_blank');
-    } else {
+    } else if (agent.address && agent.city) {
       window.open(`https://maps.google.com/?q=${encodeURIComponent(agent.address + ', ' + agent.city)}`, '_blank');
     }
   };
@@ -238,11 +258,11 @@ export const AgentLocationsMap: React.FC<AgentLocationsMapProps> = ({
                       </Button>
                     </div>
                     <div className="flex gap-2 mt-3">
-                      {selectedAgent.phone_number && (
+                      {contactInfo?.phone_number && (
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => callAgent(selectedAgent.phone_number!)}
+                          onClick={() => callAgent(contactInfo.phone_number)}
                         >
                           <Phone className="h-3 w-3 mr-1" />
                           Appeler
