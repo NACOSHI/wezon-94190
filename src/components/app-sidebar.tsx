@@ -10,9 +10,13 @@ import {
   Bell,
   CreditCard,
   HelpCircle,
-  Shield
+  Shield,
+  Users,
+  Wifi,
+  WifiOff
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
+import wezonLogo from '@/assets/wezon-logo.png';
 
 import {
   Sidebar,
@@ -32,6 +36,7 @@ const navigationItems = [
   { title: 'Restaurants', url: '/restaurants', icon: UtensilsCrossed },
   { title: 'Location Voitures', url: '/car-rentals', icon: Car },
   { title: 'Expériences', url: '/experiences', icon: MapPin },
+  { title: 'Voyage en Groupe', url: '/group-travel', icon: Users },
 ];
 
 const userItems = [
@@ -51,6 +56,18 @@ export function AppSidebar() {
   const collapsed = state === 'collapsed';
   const location = useLocation();
   const currentPath = location.pathname;
+  const [isOnline, setIsOnline] = React.useState(navigator.onLine);
+
+  React.useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   const isActive = (path: string) => {
     if (path === '/') return currentPath === '/';
@@ -74,13 +91,32 @@ export function AppSidebar() {
         {/* Logo Section */}
         <div className="mb-6 p-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 luxury-button rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">W</span>
-            </div>
+            <img 
+              src={wezonLogo} 
+              alt="WEZON" 
+              className={`${collapsed ? 'w-10 h-10' : 'w-12 h-12'} object-contain`}
+            />
             {!collapsed && (
-              <span className="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                WEZON
-              </span>
+              <div className="flex flex-col">
+                <span className="text-lg font-bold bg-gradient-to-r from-amber-600 to-amber-500 bg-clip-text text-transparent">
+                  WEZON
+                </span>
+                <span className="text-xs text-muted-foreground">The Number One</span>
+              </div>
+            )}
+          </div>
+          {/* Connection Status */}
+          <div className={`mt-3 flex items-center gap-2 text-xs ${collapsed ? 'justify-center' : ''}`}>
+            {isOnline ? (
+              <>
+                <Wifi className="h-3 w-3 text-green-500" />
+                {!collapsed && <span className="text-green-600">En ligne</span>}
+              </>
+            ) : (
+              <>
+                <WifiOff className="h-3 w-3 text-amber-500" />
+                {!collapsed && <span className="text-amber-600">Mode hors ligne</span>}
+              </>
             )}
           </div>
         </div>
