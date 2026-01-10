@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import React, { useEffect, type ReactNode } from 'react';
 import { toast } from '@/hooks/use-toast';
 
 export const ServiceWorkerProvider = ({ children }: { children: ReactNode }) => {
