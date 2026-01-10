@@ -1294,6 +1294,33 @@ export type Database = {
         }
         Relationships: []
       }
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          full_name: string | null
+          id: string | null
+          id_verified: boolean | null
+          verification_level: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string | null
+          id_verified?: boolean | null
+          verification_level?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string | null
+          id_verified?: boolean | null
+          verification_level?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       check_rate_limit: {
