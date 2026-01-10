@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { 
   MapPin, 
   Clock, 
@@ -13,21 +14,13 @@ import {
   Copy,
   Building2,
   Store,
-  ChevronRight
+  ChevronRight,
+  RefreshCw,
+  AlertCircle
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { usePublicAgentLocations, useAgentContactInfo } from '@/hooks/useAgentLocations';
 import { supabase } from '@/integrations/supabase/client';
-
-interface AgentLocation {
-  id: string;
-  location_name: string;
-  address: string;
-  city: string;
-  phone_number?: string;
-  is_active: boolean;
-  latitude?: number;
-  longitude?: number;
-}
 
 interface CashDeposit {
   id: string;
@@ -40,75 +33,48 @@ interface CashDeposit {
   expiresAt: string;
 }
 
+interface AgentLocation {
+  id: string;
+  location_name: string;
+  address: string;
+  city: string;
+  phone_number?: string;
+  email?: string | null;
+  is_active: boolean | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  agent_id: string;
+}
+
 export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number }> = ({ 
   bookingId, 
   amount = 0 
 }) => {
   const { toast } = useToast();
-  const [agents, setAgents] = useState<AgentLocation[]>([]);
   const [selectedAgent, setSelectedAgent] = useState<AgentLocation | null>(null);
   const [deposit, setDeposit] = useState<CashDeposit | null>(null);
   const [searchCity, setSearchCity] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadAgents();
-  }, [searchCity]);
+  // Fetch agent locations from database
+  const { 
+    data: agents = [], 
+    isLoading, 
+    error, 
+    refetch 
+  } = usePublicAgentLocations();
 
-  const loadAgents = async () => {
-    setIsLoading(true);
-    try {
-      let query = supabase
-        .from('public_agent_locations')
-        .select('*')
-        .eq('is_active', true);
-      
-      if (searchCity) {
-        query = query.ilike('city', `%${searchCity}%`);
-      }
+  // Fetch contact info for selected agent (requires authentication)
+  const { data: agentContactInfo } = useAgentContactInfo(selectedAgentId);
 
-      const { data, error } = await query.limit(10);
-      
-      if (error) throw error;
-      setAgents(data || []);
-    } catch (error) {
-      // Demo data
-      setAgents([
-        {
-          id: '1',
-          location_name: 'WEZON Agent - Marché de Lomé',
-          address: 'Grand Marché, Stand 145',
-          city: 'Lomé',
-          phone_number: '+228 90 00 00 01',
-          is_active: true,
-          latitude: 6.1319,
-          longitude: 1.2228
-        },
-        {
-          id: '2',
-          location_name: 'WEZON Agent - Kara Centre',
-          address: 'Avenue de la Libération',
-          city: 'Kara',
-          phone_number: '+228 90 00 00 02',
-          is_active: true,
-          latitude: 9.5511,
-          longitude: 1.1861
-        },
-        {
-          id: '3',
-          location_name: 'WEZON Agent - Sokodé',
-          address: 'Quartier Commercial',
-          city: 'Sokodé',
-          phone_number: '+228 90 00 00 03',
-          is_active: true,
-          latitude: 8.9833,
-          longitude: 1.1333
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Filter agents by city
+  const filteredAgents = agents.filter(agent => 
+    !searchCity || agent.city?.toLowerCase().includes(searchCity.toLowerCase()) ||
+    agent.location_name?.toLowerCase().includes(searchCity.toLowerCase())
+  );
+
+  // Get unique cities for suggestions
+  const uniqueCities = [...new Set(agents.map(a => a.city).filter(Boolean))];
 
   const generateReferenceCode = () => {
     return 'WZN-' + Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -118,6 +84,32 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     const referenceCode = generateReferenceCode();
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + 24);
+
+    // Get the authenticated user
+    const { data: { user } } = await supabase.auth.getUser();
+
+    // Create payment transaction record
+    if (user && bookingId) {
+      try {
+        await supabase.from('payment_transactions').insert({
+          booking_id: bookingId,
+          user_id: user.id,
+          amount: amount,
+          currency: 'XOF',
+          payment_method: 'cash_deposit',
+          payment_provider: 'wezon_agent',
+          payment_status: 'pending',
+          transaction_id: referenceCode,
+          metadata: {
+            agent_id: agent.id,
+            agent_location: agent.location_name,
+            agent_city: agent.city
+          }
+        });
+      } catch (err) {
+        console.error('Failed to create payment transaction:', err);
+      }
+    }
 
     const newDeposit: CashDeposit = {
       id: crypto.randomUUID(),
@@ -132,6 +124,7 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
 
     setDeposit(newDeposit);
     setSelectedAgent(agent);
+    setSelectedAgentId(agent.id);
 
     toast({
       title: "Dépôt initié!",
@@ -157,7 +150,20 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     }
   };
 
+  const callAgent = (phoneNumber: string) => {
+    window.open(`tel:${phoneNumber}`, '_self');
+  };
+
+  // Display phone from contact info if available, otherwise from agent data
+  const getPhoneNumber = () => {
+    if (agentContactInfo?.phone_number) return agentContactInfo.phone_number;
+    if (selectedAgent?.phone_number) return selectedAgent.phone_number;
+    return null;
+  };
+
   if (deposit && selectedAgent) {
+    const phoneNumber = getPhoneNumber();
+    
     return (
       <Card className="luxury-card border-amber-200 dark:border-amber-800">
         <CardHeader className="bg-amber-50 dark:bg-amber-900/20">
@@ -204,14 +210,14 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
                 <h4 className="font-medium">{selectedAgent.location_name}</h4>
                 <p className="text-sm text-muted-foreground">{selectedAgent.address}</p>
                 <p className="text-sm text-muted-foreground">{selectedAgent.city}</p>
-                {selectedAgent.phone_number && (
-                  <a 
-                    href={`tel:${selectedAgent.phone_number}`}
-                    className="text-sm text-primary flex items-center gap-1 mt-1"
+                {phoneNumber && (
+                  <button 
+                    onClick={() => callAgent(phoneNumber)}
+                    className="text-sm text-primary flex items-center gap-1 mt-1 hover:underline"
                   >
                     <Phone className="h-3 w-3" />
-                    {selectedAgent.phone_number}
-                  </a>
+                    {phoneNumber}
+                  </button>
                 )}
               </div>
               <Button variant="outline" size="sm" onClick={() => openMaps(selectedAgent)}>
@@ -248,7 +254,11 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
             <Button 
               variant="outline" 
               className="flex-1"
-              onClick={() => setDeposit(null)}
+              onClick={() => {
+                setDeposit(null);
+                setSelectedAgent(null);
+                setSelectedAgentId(null);
+              }}
             >
               Choisir un autre agent
             </Button>
@@ -268,8 +278,8 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
         <CardTitle className="flex items-center gap-2">
           <Banknote className="h-5 w-5 text-amber-500" />
           Paiement en Espèces
-          <Badge variant="secondary" className="bg-amber-100 text-amber-700">
-            Agents Locaux
+          <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+            {agents.length} Agents
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -286,25 +296,75 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
             value={searchCity}
             onChange={(e) => setSearchCity(e.target.value)}
             className="pl-10"
+            list="city-suggestions"
           />
+          <datalist id="city-suggestions">
+            {uniqueCities.map(city => (
+              <option key={city} value={city} />
+            ))}
+          </datalist>
         </div>
 
         {/* Agent List */}
-        <div className="space-y-2 max-h-64 overflow-y-auto">
+        <div className="space-y-2 max-h-80 overflow-y-auto">
           {isLoading ? (
-            <div className="text-center py-4 text-muted-foreground">Chargement...</div>
-          ) : agents.length === 0 ? (
-            <div className="text-center py-4 text-muted-foreground">Aucun agent trouvé</div>
+            // Loading skeletons
+            Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="p-4 border rounded-lg">
+                <div className="flex items-start gap-3">
+                  <Skeleton className="h-10 w-10 rounded-lg" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                    <Skeleton className="h-3 w-1/4" />
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : error ? (
+            // Error state
+            <div className="text-center py-8">
+              <AlertCircle className="h-10 w-10 mx-auto text-destructive mb-3" />
+              <p className="text-muted-foreground mb-3">
+                Impossible de charger les agents partenaires
+              </p>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Réessayer
+              </Button>
+            </div>
+          ) : filteredAgents.length === 0 ? (
+            // Empty state
+            <div className="text-center py-8">
+              <Building2 className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+              <p className="text-muted-foreground">
+                {searchCity 
+                  ? `Aucun agent trouvé à "${searchCity}"`
+                  : "Aucun agent disponible pour le moment"
+                }
+              </p>
+              {searchCity && (
+                <Button 
+                  variant="link" 
+                  size="sm" 
+                  onClick={() => setSearchCity('')}
+                  className="mt-2"
+                >
+                  Voir tous les agents
+                </Button>
+              )}
+            </div>
           ) : (
-            agents.map((agent) => (
+            // Agent list
+            filteredAgents.map((agent) => (
               <div
                 key={agent.id}
-                className="p-4 border rounded-lg hover:border-primary/50 hover:bg-muted/50 transition-all cursor-pointer"
+                className="p-4 border rounded-lg hover:border-primary/50 hover:bg-muted/50 transition-all cursor-pointer group"
                 onClick={() => initiateDeposit(agent)}
               >
                 <div className="flex items-start gap-3">
-                  <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-                    <Building2 className="h-5 w-5 text-amber-600" />
+                  <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg group-hover:bg-amber-200 dark:group-hover:bg-amber-800/40 transition-colors">
+                    <Building2 className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="font-medium truncate">{agent.location_name}</h4>
@@ -318,14 +378,34 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
                         <Clock className="h-3 w-3" />
                         8h - 18h
                       </span>
+                      {agent.phone_number && (
+                        <span className="flex items-center gap-1">
+                          <Phone className="h-3 w-3" />
+                          Appeler
+                        </span>
+                      )}
                     </div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                  <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
               </div>
             ))
           )}
         </div>
+
+        {/* Stats */}
+        {!isLoading && !error && agents.length > 0 && (
+          <div className="grid grid-cols-2 gap-2 pt-2">
+            <div className="bg-muted/50 p-3 rounded-lg text-center">
+              <p className="text-2xl font-bold text-amber-600">{agents.length}</p>
+              <p className="text-xs text-muted-foreground">Agents actifs</p>
+            </div>
+            <div className="bg-muted/50 p-3 rounded-lg text-center">
+              <p className="text-2xl font-bold text-amber-600">{uniqueCities.length}</p>
+              <p className="text-xs text-muted-foreground">Villes couvertes</p>
+            </div>
+          </div>
+        )}
 
         <div className="bg-muted/50 p-3 rounded-lg text-sm text-muted-foreground">
           💡 Les frais de service pour paiement en espèces sont de 2% du montant total.
