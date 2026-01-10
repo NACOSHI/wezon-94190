@@ -10,6 +10,7 @@ import SmartRecommendations from "@/components/SmartRecommendations";
 import { ProfileVerificationStatus } from "@/components/ProfileVerificationStatus";
 import ARPropertyPreview from "@/components/ARPropertyPreview";
 import AITravelAssistant from "@/components/AITravelAssistant";
+import { ReviewsTestimonials } from "@/components/home/ReviewsTestimonials";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,11 @@ const Index = () => {
           {/* VIP Booking System */}
           <div className="px-4 sm:px-6 pb-6 sm:pb-10">
             <VIPBookingSystem />
+          </div>
+
+          {/* Reviews & Testimonials */}
+          <div className="px-4 sm:px-6 pb-6 sm:pb-10">
+            <ReviewsTestimonials />
           </div>
           
           {/* Dashboard Grid */}
