@@ -39,6 +39,12 @@ import HostDashboard from "./pages/HostDashboard";
 import AirportTransfers from "./pages/AirportTransfers";
 import VIPDashboard from "./pages/VIPDashboard";
 import CarRentals from "./pages/CarRentals";
+import GroupTravel from "./pages/GroupTravel";
+import Settings from "./pages/Settings";
+import Profile from "./pages/Profile";
+import Notifications from "./pages/Notifications";
+import Security from "./pages/Security";
+import Help from "./pages/Help";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -220,6 +226,36 @@ const App = () => (
               <Route path="/tools" element={
                 <AuthGuard>
                   <Tools />
+                </AuthGuard>
+              } />
+              <Route path="/group-travel" element={
+                <AuthGuard>
+                  <GroupTravel />
+                </AuthGuard>
+              } />
+              <Route path="/settings" element={
+                <AuthGuard>
+                  <Settings />
+                </AuthGuard>
+              } />
+              <Route path="/profile" element={
+                <AuthGuard>
+                  <Profile />
+                </AuthGuard>
+              } />
+              <Route path="/notifications" element={
+                <AuthGuard>
+                  <Notifications />
+                </AuthGuard>
+              } />
+              <Route path="/security" element={
+                <AuthGuard>
+                  <Security />
+                </AuthGuard>
+              } />
+              <Route path="/help" element={
+                <AuthGuard>
+                  <Help />
                 </AuthGuard>
               } />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
