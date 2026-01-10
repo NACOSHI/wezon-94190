@@ -22,7 +22,7 @@ import {
   List
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { usePublicAgentLocations, useAgentContactInfo, AgentLocation as AgentLocationHook } from '@/hooks/useAgentLocations';
+import { usePublicAgentLocations, useAgentContactInfo, PublicAgentLocation } from '@/hooks/useAgentLocations';
 import { supabase } from '@/integrations/supabase/client';
 import { AgentLocationsMap } from './AgentLocationsMap';
 
@@ -37,30 +37,17 @@ interface CashDeposit {
   expiresAt: string;
 }
 
-interface AgentLocation {
-  id: string;
-  location_name: string;
-  address: string;
-  city: string;
-  phone_number?: string;
-  email?: string | null;
-  is_active: boolean | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  agent_id: string;
-}
-
 export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number }> = ({ 
   bookingId, 
   amount = 0 
 }) => {
   const { toast } = useToast();
-  const [selectedAgent, setSelectedAgent] = useState<AgentLocation | null>(null);
+  const [selectedAgent, setSelectedAgent] = useState<PublicAgentLocation | null>(null);
   const [deposit, setDeposit] = useState<CashDeposit | null>(null);
   const [searchCity, setSearchCity] = useState('');
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
 
-  // Fetch agent locations from database
+  // Fetch agent locations from database (public view - no contact info)
   const { 
     data: agents = [], 
     isLoading, 
@@ -68,7 +55,7 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     refetch 
   } = usePublicAgentLocations();
 
-  // Fetch contact info for selected agent (requires authentication)
+  // Fetch contact info securely for selected agent (requires authentication)
   const { data: agentContactInfo } = useAgentContactInfo(selectedAgentId);
 
   // Filter agents by city
@@ -84,7 +71,7 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     return 'WZN-' + Math.random().toString(36).substring(2, 8).toUpperCase();
   };
 
-  const initiateDeposit = async (agent: AgentLocation) => {
+  const initiateDeposit = async (agent: PublicAgentLocation) => {
     const referenceCode = generateReferenceCode();
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + 24);
@@ -93,7 +80,7 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     const { data: { user } } = await supabase.auth.getUser();
 
     // Create payment transaction record
-    if (user && bookingId) {
+    if (user && bookingId && agent.id) {
       try {
         await supabase.from('payment_transactions').insert({
           booking_id: bookingId,
@@ -119,7 +106,7 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
       id: crypto.randomUUID(),
       amount: amount,
       currency: 'XOF',
-      agentId: agent.id,
+      agentId: agent.id || '',
       status: 'pending',
       referenceCode,
       createdAt: new Date().toISOString(),
@@ -146,10 +133,10 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     }
   };
 
-  const openMaps = (agent: AgentLocation) => {
+  const openMaps = (agent: PublicAgentLocation) => {
     if (agent.latitude && agent.longitude) {
       window.open(`https://maps.google.com/?q=${agent.latitude},${agent.longitude}`, '_blank');
-    } else {
+    } else if (agent.address && agent.city) {
       window.open(`https://maps.google.com/?q=${encodeURIComponent(agent.address + ', ' + agent.city)}`, '_blank');
     }
   };
@@ -158,11 +145,9 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     window.open(`tel:${phoneNumber}`, '_self');
   };
 
-  // Display phone from contact info if available, otherwise from agent data
+  // Display phone from contact info if available (securely fetched)
   const getPhoneNumber = () => {
-    if (agentContactInfo?.phone_number) return agentContactInfo.phone_number;
-    if (selectedAgent?.phone_number) return selectedAgent.phone_number;
-    return null;
+    return agentContactInfo?.phone_number || null;
   };
 
   if (deposit && selectedAgent) {
@@ -276,8 +261,8 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     );
   }
 
-  const handleSelectAgentFromMap = (agent: AgentLocationHook) => {
-    initiateDeposit(agent as AgentLocation);
+  const handleSelectAgentFromMap = (agent: PublicAgentLocation) => {
+    initiateDeposit(agent);
   };
 
   return (
@@ -321,7 +306,7 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
               />
               <datalist id="city-suggestions">
                 {uniqueCities.map(city => (
-                  <option key={city} value={city} />
+                  <option key={city as string} value={city as string} />
                 ))}
               </datalist>
             </div>
@@ -376,7 +361,7 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
                   )}
                 </div>
               ) : (
-                // Agent list
+                // Agent list - no contact info shown in list view for security
                 filteredAgents.map((agent) => (
                   <div
                     key={agent.id}
@@ -399,12 +384,6 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
                             <Clock className="h-3 w-3" />
                             8h - 18h
                           </span>
-                          {agent.phone_number && (
-                            <span className="flex items-center gap-1">
-                              <Phone className="h-3 w-3" />
-                              Appeler
-                            </span>
-                          )}
                         </div>
                       </div>
                       <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
