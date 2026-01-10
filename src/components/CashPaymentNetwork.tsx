@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   MapPin, 
   Clock, 
@@ -16,11 +17,14 @@ import {
   Store,
   ChevronRight,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  Map,
+  List
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { usePublicAgentLocations, useAgentContactInfo } from '@/hooks/useAgentLocations';
+import { usePublicAgentLocations, useAgentContactInfo, AgentLocation as AgentLocationHook } from '@/hooks/useAgentLocations';
 import { supabase } from '@/integrations/supabase/client';
+import { AgentLocationsMap } from './AgentLocationsMap';
 
 interface CashDeposit {
   id: string;
@@ -272,6 +276,10 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
     );
   }
 
+  const handleSelectAgentFromMap = (agent: AgentLocationHook) => {
+    initiateDeposit(agent as AgentLocation);
+  };
+
   return (
     <Card className="luxury-card">
       <CardHeader>
@@ -288,124 +296,146 @@ export const CashPaymentNetwork: React.FC<{ bookingId?: string; amount?: number 
           Pas de compte bancaire? Déposez en espèces chez l'un de nos agents partenaires.
         </p>
 
-        {/* Search */}
-        <div className="relative">
-          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher une ville..."
-            value={searchCity}
-            onChange={(e) => setSearchCity(e.target.value)}
-            className="pl-10"
-            list="city-suggestions"
-          />
-          <datalist id="city-suggestions">
-            {uniqueCities.map(city => (
-              <option key={city} value={city} />
-            ))}
-          </datalist>
-        </div>
+        <Tabs defaultValue="list" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="list" className="flex items-center gap-2">
+              <List className="h-4 w-4" />
+              Liste
+            </TabsTrigger>
+            <TabsTrigger value="map" className="flex items-center gap-2">
+              <Map className="h-4 w-4" />
+              Carte
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Agent List */}
-        <div className="space-y-2 max-h-80 overflow-y-auto">
-          {isLoading ? (
-            // Loading skeletons
-            Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="p-4 border rounded-lg">
-                <div className="flex items-start gap-3">
-                  <Skeleton className="h-10 w-10 rounded-lg" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
-                    <Skeleton className="h-3 w-1/4" />
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : error ? (
-            // Error state
-            <div className="text-center py-8">
-              <AlertCircle className="h-10 w-10 mx-auto text-destructive mb-3" />
-              <p className="text-muted-foreground mb-3">
-                Impossible de charger les agents partenaires
-              </p>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Réessayer
-              </Button>
+          <TabsContent value="list" className="mt-4 space-y-4">
+            {/* Search */}
+            <div className="relative">
+              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Rechercher une ville..."
+                value={searchCity}
+                onChange={(e) => setSearchCity(e.target.value)}
+                className="pl-10"
+                list="city-suggestions"
+              />
+              <datalist id="city-suggestions">
+                {uniqueCities.map(city => (
+                  <option key={city} value={city} />
+                ))}
+              </datalist>
             </div>
-          ) : filteredAgents.length === 0 ? (
-            // Empty state
-            <div className="text-center py-8">
-              <Building2 className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-              <p className="text-muted-foreground">
-                {searchCity 
-                  ? `Aucun agent trouvé à "${searchCity}"`
-                  : "Aucun agent disponible pour le moment"
-                }
-              </p>
-              {searchCity && (
-                <Button 
-                  variant="link" 
-                  size="sm" 
-                  onClick={() => setSearchCity('')}
-                  className="mt-2"
-                >
-                  Voir tous les agents
-                </Button>
-              )}
-            </div>
-          ) : (
-            // Agent list
-            filteredAgents.map((agent) => (
-              <div
-                key={agent.id}
-                className="p-4 border rounded-lg hover:border-primary/50 hover:bg-muted/50 transition-all cursor-pointer group"
-                onClick={() => initiateDeposit(agent)}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg group-hover:bg-amber-200 dark:group-hover:bg-amber-800/40 transition-colors">
-                    <Building2 className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-medium truncate">{agent.location_name}</h4>
-                    <p className="text-sm text-muted-foreground truncate">{agent.address}</p>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        {agent.city}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        8h - 18h
-                      </span>
-                      {agent.phone_number && (
-                        <span className="flex items-center gap-1">
-                          <Phone className="h-3 w-3" />
-                          Appeler
-                        </span>
-                      )}
+
+            {/* Agent List */}
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              {isLoading ? (
+                // Loading skeletons
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="p-4 border rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <Skeleton className="h-10 w-10 rounded-lg" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                        <Skeleton className="h-3 w-1/4" />
+                      </div>
                     </div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                ))
+              ) : error ? (
+                // Error state
+                <div className="text-center py-8">
+                  <AlertCircle className="h-10 w-10 mx-auto text-destructive mb-3" />
+                  <p className="text-muted-foreground mb-3">
+                    Impossible de charger les agents partenaires
+                  </p>
+                  <Button variant="outline" size="sm" onClick={() => refetch()}>
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Réessayer
+                  </Button>
+                </div>
+              ) : filteredAgents.length === 0 ? (
+                // Empty state
+                <div className="text-center py-8">
+                  <Building2 className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+                  <p className="text-muted-foreground">
+                    {searchCity 
+                      ? `Aucun agent trouvé à "${searchCity}"`
+                      : "Aucun agent disponible pour le moment"
+                    }
+                  </p>
+                  {searchCity && (
+                    <Button 
+                      variant="link" 
+                      size="sm" 
+                      onClick={() => setSearchCity('')}
+                      className="mt-2"
+                    >
+                      Voir tous les agents
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                // Agent list
+                filteredAgents.map((agent) => (
+                  <div
+                    key={agent.id}
+                    className="p-4 border rounded-lg hover:border-primary/50 hover:bg-muted/50 transition-all cursor-pointer group"
+                    onClick={() => initiateDeposit(agent)}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg group-hover:bg-amber-200 dark:group-hover:bg-amber-800/40 transition-colors">
+                        <Building2 className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-medium truncate">{agent.location_name}</h4>
+                        <p className="text-sm text-muted-foreground truncate">{agent.address}</p>
+                        <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <MapPin className="h-3 w-3" />
+                            {agent.city}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            8h - 18h
+                          </span>
+                          {agent.phone_number && (
+                            <span className="flex items-center gap-1">
+                              <Phone className="h-3 w-3" />
+                              Appeler
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Stats */}
+            {!isLoading && !error && agents.length > 0 && (
+              <div className="grid grid-cols-2 gap-2 pt-2">
+                <div className="bg-muted/50 p-3 rounded-lg text-center">
+                  <p className="text-2xl font-bold text-amber-600">{agents.length}</p>
+                  <p className="text-xs text-muted-foreground">Agents actifs</p>
+                </div>
+                <div className="bg-muted/50 p-3 rounded-lg text-center">
+                  <p className="text-2xl font-bold text-amber-600">{uniqueCities.length}</p>
+                  <p className="text-xs text-muted-foreground">Villes couvertes</p>
                 </div>
               </div>
-            ))
-          )}
-        </div>
+            )}
+          </TabsContent>
 
-        {/* Stats */}
-        {!isLoading && !error && agents.length > 0 && (
-          <div className="grid grid-cols-2 gap-2 pt-2">
-            <div className="bg-muted/50 p-3 rounded-lg text-center">
-              <p className="text-2xl font-bold text-amber-600">{agents.length}</p>
-              <p className="text-xs text-muted-foreground">Agents actifs</p>
-            </div>
-            <div className="bg-muted/50 p-3 rounded-lg text-center">
-              <p className="text-2xl font-bold text-amber-600">{uniqueCities.length}</p>
-              <p className="text-xs text-muted-foreground">Villes couvertes</p>
-            </div>
-          </div>
-        )}
+          <TabsContent value="map" className="mt-4">
+            <AgentLocationsMap 
+              onSelectAgent={handleSelectAgentFromMap}
+              className="h-80"
+            />
+          </TabsContent>
+        </Tabs>
 
         <div className="bg-muted/50 p-3 rounded-lg text-sm text-muted-foreground">
           💡 Les frais de service pour paiement en espèces sont de 2% du montant total.
