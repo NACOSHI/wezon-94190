@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      active_sessions: {
+        Row: {
+          created_at: string
+          device_fingerprint: string | null
+          expires_at: string
+          id: string
+          ip_address: string | null
+          is_revoked: boolean | null
+          last_activity_at: string
+          session_token: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_fingerprint?: string | null
+          expires_at: string
+          id?: string
+          ip_address?: string | null
+          is_revoked?: boolean | null
+          last_activity_at?: string
+          session_token: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_fingerprint?: string | null
+          expires_at?: string
+          id?: string
+          ip_address?: string | null
+          is_revoked?: boolean | null
+          last_activity_at?: string
+          session_token?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       agent_locations: {
         Row: {
           address: string
@@ -184,6 +223,36 @@ export type Database = {
           id?: string
           session_id?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      blocked_ips: {
+        Row: {
+          blocked_by: string | null
+          blocked_until: string | null
+          created_at: string
+          id: string
+          ip_address: string
+          is_permanent: boolean | null
+          reason: string
+        }
+        Insert: {
+          blocked_by?: string | null
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          ip_address: string
+          is_permanent?: boolean | null
+          reason: string
+        }
+        Update: {
+          blocked_by?: string | null
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: string
+          is_permanent?: boolean | null
+          reason?: string
         }
         Relationships: []
       }
@@ -487,6 +556,39 @@ export type Database = {
         }
         Relationships: []
       }
+      failed_login_attempts: {
+        Row: {
+          attempt_count: number | null
+          created_at: string
+          email: string
+          id: string
+          ip_address: string | null
+          last_attempt_at: string
+          locked_until: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          attempt_count?: number | null
+          created_at?: string
+          email: string
+          id?: string
+          ip_address?: string | null
+          last_attempt_at?: string
+          locked_until?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          attempt_count?: number | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip_address?: string | null
+          last_attempt_at?: string
+          locked_until?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       id_verifications: {
         Row: {
           created_at: string
@@ -605,6 +707,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mfa_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          is_used: boolean | null
+          phone_number: string | null
+          token_hash: string
+          token_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          is_used?: boolean | null
+          phone_number?: string | null
+          token_hash: string
+          token_type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_used?: boolean | null
+          phone_number?: string | null
+          token_hash?: string
+          token_type?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       notifications: {
         Row: {
@@ -1013,6 +1148,57 @@ export type Database = {
           },
         ]
       }
+      security_audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          event_category: string
+          event_type: string
+          id: string
+          ip_address: string | null
+          metadata: Json | null
+          resource_id: string | null
+          resource_type: string | null
+          risk_level: string | null
+          status: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          event_category: string
+          event_type: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type?: string | null
+          risk_level?: string | null
+          status?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          event_category?: string
+          event_type?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type?: string | null
+          risk_level?: string | null
+          status?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null
@@ -1323,6 +1509,14 @@ export type Database = {
       }
     }
     Functions: {
+      check_account_lockout: {
+        Args: { p_email: string }
+        Returns: {
+          attempt_count: number
+          is_locked: boolean
+          locked_until: string
+        }[]
+      }
       check_rate_limit: {
         Args: {
           p_endpoint: string
@@ -1346,6 +1540,24 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      is_ip_blocked: { Args: { p_ip_address: string }; Returns: boolean }
+      log_security_event: {
+        Args: {
+          p_action: string
+          p_details?: Json
+          p_event_category: string
+          p_event_type: string
+          p_resource_id?: string
+          p_resource_type?: string
+          p_risk_level?: string
+          p_status?: string
+        }
+        Returns: string
+      }
+      record_failed_login: {
+        Args: { p_email: string; p_ip_address?: string; p_user_agent?: string }
+        Returns: undefined
       }
     }
     Enums: {
