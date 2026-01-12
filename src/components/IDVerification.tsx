@@ -81,12 +81,14 @@ export const IDVerification: React.FC<IDVerificationProps> = ({ userId, userProf
       }
 
       // Save verification record to database
+      // SECURITY: Store the file path, not the public URL
       const { error: dbError } = await supabase
         .from('id_verifications')
         .insert({
           user_id: userId,
           document_type: documentType,
-          document_url: ocrResult.documentUrl,
+          document_url: ocrResult.temporaryPreviewUrl || '', // For backwards compatibility
+          document_path: ocrResult.documentPath, // Secure file path
           extracted_data: ocrResult.extractedData,
           verification_status: 'pending'
         });
