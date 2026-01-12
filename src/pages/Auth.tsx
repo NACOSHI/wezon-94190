@@ -6,9 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Shield, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { Shield, Mail, Lock, User, AlertCircle, Smartphone } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useDeviceFingerprint } from "@/hooks/useDeviceFingerprint";
 
 const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -17,8 +18,10 @@ const Auth = () => {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
+  const [newDeviceWarning, setNewDeviceWarning] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { deviceInfo, checkDevice } = useDeviceFingerprint();
 
   useEffect(() => {
     // Check if user is already authenticated
@@ -30,16 +33,30 @@ const Auth = () => {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        toast({
-          title: "Connexion réussie!",
-          description: "Bienvenue sur Wezon"
-        });
-        navigate('/');
+        // Check device fingerprint after successful login
+        setTimeout(async () => {
+          const result = await checkDevice();
+          
+          if (result.success && result.is_new_device) {
+            setNewDeviceWarning(true);
+            toast({
+              title: "Nouvel appareil détecté",
+              description: "Connexion depuis un nouvel appareil. Si ce n'était pas vous, sécurisez votre compte.",
+              variant: "default",
+            });
+          }
+          
+          toast({
+            title: "Connexion réussie!",
+            description: "Bienvenue sur Wezon"
+          });
+          navigate('/');
+        }, 0);
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate, toast]);
+  }, [navigate, toast, checkDevice]);
 
   const validateInput = (email: string, password: string, isSignUp: boolean = false) => {
     if (!email || !password) {
