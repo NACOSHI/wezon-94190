@@ -15,14 +15,26 @@ const CleaningServicesPage = () => {
       setUser(user);
       
       if (user) {
-        // Determine user role based on email or profile
-        const email = user.email?.toLowerCase() || '';
-        if (email.includes('cleaner')) {
-          setUserRole('cleaner');
-        } else if (email.includes('host')) {
-          setUserRole('host');
-        } else {
+        // Fetch actual role from database instead of email pattern matching
+        const { data: role, error } = await supabase.rpc('get_user_primary_role', {
+          p_user_id: user.id
+        });
+        
+        if (error) {
+          console.error('Error fetching user role:', error);
           setUserRole('guest');
+        } else {
+          // Map database roles to component-expected roles
+          // Note: 'cleaner' role would need to be added to the app_role enum if needed
+          // For now, hosts can also manage cleaning, users are guests
+          if (role === 'host') {
+            setUserRole('host');
+          } else if (role === 'admin') {
+            // Admins can act as hosts for cleaning management
+            setUserRole('host');
+          } else {
+            setUserRole('guest');
+          }
         }
       }
       

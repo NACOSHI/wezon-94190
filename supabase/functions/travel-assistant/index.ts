@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -24,13 +25,86 @@ Available cities include: Lomé, Accra, Abidjan, Ouagadougou, Cotonou, Dakar, La
 
 Always be helpful, culturally aware, and provide specific recommendations when possible. If users ask about prices, mention they are typically in FCFA (local currency). Respond in the same language the user writes in. Keep responses concise but informative.`;
 
+// Rate limiting configuration
+const RATE_LIMIT_MAX_REQUESTS = 20; // Max requests per window
+const RATE_LIMIT_WINDOW_MINUTES = 60; // Time window in minutes
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // Validate authorization header
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      console.error("Missing or invalid authorization header");
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Initialize Supabase client with user's auth token
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    // Validate user authentication
+    const token = authHeader.replace('Bearer ', '');
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    
+    if (claimsError || !claimsData?.claims) {
+      console.error("Invalid JWT token:", claimsError);
+      return new Response(JSON.stringify({ error: "Invalid authentication token" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const userId = claimsData.claims.sub;
+    console.log(`Authenticated user: ${userId}`);
+
+    // Check rate limit for this user
+    const { data: rateLimitOk, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
+      p_identifier: userId,
+      p_endpoint: 'travel-assistant',
+      p_max_requests: RATE_LIMIT_MAX_REQUESTS,
+      p_window_minutes: RATE_LIMIT_WINDOW_MINUTES
+    });
+
+    if (rateLimitError) {
+      console.error("Rate limit check error:", rateLimitError);
+    }
+
+    if (!rateLimitOk) {
+      console.log(`Rate limit exceeded for user: ${userId}`);
+      return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again later." }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { messages, language = 'fr' } = await req.json();
+    
+    // Validate input
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return new Response(JSON.stringify({ error: "Invalid messages format" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Limit message count to prevent abuse
+    if (messages.length > 50) {
+      return new Response(JSON.stringify({ error: "Too many messages in request" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
@@ -38,7 +112,7 @@ serve(async (req) => {
       throw new Error("AI service is not configured");
     }
 
-    console.log(`Processing travel assistant request with ${messages.length} messages in ${language}`);
+    console.log(`Processing travel assistant request for user ${userId} with ${messages.length} messages in ${language}`);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
