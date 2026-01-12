@@ -681,6 +681,51 @@ export type Database = {
         }
         Relationships: []
       }
+      known_devices: {
+        Row: {
+          browser: string | null
+          created_at: string
+          device_fingerprint: string
+          device_name: string | null
+          first_seen_at: string
+          id: string
+          ip_address: string | null
+          is_trusted: boolean | null
+          last_seen_at: string
+          login_count: number | null
+          os: string | null
+          user_id: string
+        }
+        Insert: {
+          browser?: string | null
+          created_at?: string
+          device_fingerprint: string
+          device_name?: string | null
+          first_seen_at?: string
+          id?: string
+          ip_address?: string | null
+          is_trusted?: boolean | null
+          last_seen_at?: string
+          login_count?: number | null
+          os?: string | null
+          user_id: string
+        }
+        Update: {
+          browser?: string | null
+          created_at?: string
+          device_fingerprint?: string
+          device_name?: string | null
+          first_seen_at?: string
+          id?: string
+          ip_address?: string | null
+          is_trusted?: boolean | null
+          last_seen_at?: string
+          login_count?: number | null
+          os?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       local_events: {
         Row: {
           created_at: string
@@ -1599,6 +1644,16 @@ export type Database = {
           is_locked: boolean
           locked_until: string
         }[]
+      }
+      check_device_fingerprint: {
+        Args: {
+          p_browser?: string
+          p_device_fingerprint: string
+          p_device_name?: string
+          p_ip_address?: string
+          p_os?: string
+        }
+        Returns: Json
       }
       check_rate_limit: {
         Args: {
