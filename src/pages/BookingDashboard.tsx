@@ -14,10 +14,18 @@ const BookingDashboard = () => {
       setUser(user);
       
       if (user) {
-        // In a real app, you would determine user role from database/profile
-        // For demo purposes, we'll simulate this
-        const isHost = user?.email?.includes('host') || false;
-        setUserRole(isHost ? 'host' : 'guest');
+        // Fetch actual role from database instead of email pattern matching
+        const { data: role, error } = await supabase.rpc('get_user_primary_role', {
+          p_user_id: user.id
+        });
+        
+        if (error) {
+          console.error('Error fetching user role:', error);
+          setUserRole('guest');
+        } else {
+          // Map database roles to component-expected roles
+          setUserRole(role === 'host' ? 'host' : 'guest');
+        }
       }
       
       setLoading(false);
