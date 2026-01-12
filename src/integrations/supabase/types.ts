@@ -523,33 +523,83 @@ export type Database = {
           },
         ]
       }
+      emergency_contact_access_logs: {
+        Row: {
+          access_reason: string | null
+          access_type: string
+          accessed_by: string | null
+          created_at: string
+          emergency_contact_id: string
+          id: string
+          ip_address: string | null
+        }
+        Insert: {
+          access_reason?: string | null
+          access_type: string
+          accessed_by?: string | null
+          created_at?: string
+          emergency_contact_id: string
+          id?: string
+          ip_address?: string | null
+        }
+        Update: {
+          access_reason?: string | null
+          access_type?: string
+          accessed_by?: string | null
+          created_at?: string
+          emergency_contact_id?: string
+          id?: string
+          ip_address?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emergency_contact_access_logs_emergency_contact_id_fkey"
+            columns: ["emergency_contact_id"]
+            isOneToOne: false
+            referencedRelation: "emergency_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emergency_contacts: {
         Row: {
+          access_count: number | null
           created_at: string
+          encryption_key_id: string | null
           id: string
           is_primary: boolean | null
+          last_accessed_at: string | null
           name: string
           phone_number: string
+          phone_number_encrypted: string | null
           relationship: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          access_count?: number | null
           created_at?: string
+          encryption_key_id?: string | null
           id?: string
           is_primary?: boolean | null
+          last_accessed_at?: string | null
           name: string
           phone_number: string
+          phone_number_encrypted?: string | null
           relationship?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          access_count?: number | null
           created_at?: string
+          encryption_key_id?: string | null
           id?: string
           is_primary?: boolean | null
+          last_accessed_at?: string | null
           name?: string
           phone_number?: string
+          phone_number_encrypted?: string | null
           relationship?: string | null
           updated_at?: string
           user_id?: string
@@ -592,33 +642,39 @@ export type Database = {
       id_verifications: {
         Row: {
           created_at: string
+          document_path: string | null
           document_type: string
           document_url: string
           extracted_data: Json | null
           id: string
           updated_at: string
+          url_expires_at: string | null
           user_id: string
           verification_status: string
           verified_at: string | null
         }
         Insert: {
           created_at?: string
+          document_path?: string | null
           document_type: string
           document_url: string
           extracted_data?: Json | null
           id?: string
           updated_at?: string
+          url_expires_at?: string | null
           user_id: string
           verification_status?: string
           verified_at?: string | null
         }
         Update: {
           created_at?: string
+          document_path?: string | null
           document_type?: string
           document_url?: string
           extracted_data?: Json | null
           id?: string
           updated_at?: string
+          url_expires_at?: string | null
           user_id?: string
           verification_status?: string
           verified_at?: string | null
@@ -1425,6 +1481,33 @@ export type Database = {
       }
     }
     Views: {
+      booking_profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          full_name: string | null
+          id: string | null
+          id_verified: boolean | null
+          verification_level: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string | null
+          id_verified?: boolean | null
+          verification_level?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string | null
+          id_verified?: boolean | null
+          verification_level?: string | null
+        }
+        Relationships: []
+      }
       host_property_analytics: {
         Row: {
           active_bookings: number | null
@@ -1532,6 +1615,17 @@ export type Database = {
           email: string
           location_name: string
           phone_number: string
+        }[]
+      }
+      get_booking_contact_phone: {
+        Args: { p_booking_id: string }
+        Returns: string
+      }
+      get_id_document_signed_url: {
+        Args: { p_verification_id: string }
+        Returns: {
+          expires_at: string
+          signed_url: string
         }[]
       }
       has_role: {
