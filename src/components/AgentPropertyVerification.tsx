@@ -81,7 +81,7 @@ const AgentPropertyVerification: React.FC<PropertyVerificationProps> = ({
     setChecklist(prev => ({ ...prev, [key]: value }));
   };
 
-  const handlePhotoCapture = useCallback((photoData: string) => {
+  const handlePhotoCapture = useCallback((photoData: string, metadata: any) => {
     setCapturedPhotos(prev => [...prev, photoData]);
     setShowPhotoCapture(false);
     toast({
@@ -156,8 +156,11 @@ const AgentPropertyVerification: React.FC<PropertyVerificationProps> = ({
   if (showPhotoCapture) {
     return (
       <PhotoCapture
+        isOpen={showPhotoCapture}
         onCapture={handlePhotoCapture}
         onClose={() => setShowPhotoCapture(false)}
+        stage="before"
+        location={propertyAddress}
       />
     );
   }
