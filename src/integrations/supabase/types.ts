@@ -1132,6 +1132,72 @@ export type Database = {
         }
         Relationships: []
       }
+      property_verifications: {
+        Row: {
+          agent_id: string
+          agent_location_id: string | null
+          checklist: Json | null
+          created_at: string
+          id: string
+          notes: string | null
+          photos: Json | null
+          property_id: string
+          rejection_reason: string | null
+          scheduled_date: string | null
+          status: string
+          updated_at: string
+          verification_type: string
+          verified_at: string | null
+        }
+        Insert: {
+          agent_id: string
+          agent_location_id?: string | null
+          checklist?: Json | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          photos?: Json | null
+          property_id: string
+          rejection_reason?: string | null
+          scheduled_date?: string | null
+          status?: string
+          updated_at?: string
+          verification_type?: string
+          verified_at?: string | null
+        }
+        Update: {
+          agent_id?: string
+          agent_location_id?: string | null
+          checklist?: Json | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          photos?: Json | null
+          property_id?: string
+          rejection_reason?: string | null
+          scheduled_date?: string | null
+          status?: string
+          updated_at?: string
+          verification_type?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_verifications_agent_location_id_fkey"
+            columns: ["agent_location_id"]
+            isOneToOne: false
+            referencedRelation: "agent_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_verifications_agent_location_id_fkey"
+            columns: ["agent_location_id"]
+            isOneToOne: false
+            referencedRelation: "public_agent_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rate_limits: {
         Row: {
           created_at: string
@@ -1297,6 +1363,102 @@ export type Database = {
           status?: string
           user_agent?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      sms_notifications: {
+        Row: {
+          created_at: string
+          delivered_at: string | null
+          error_message: string | null
+          external_id: string | null
+          id: string
+          message_content: string
+          message_type: string
+          phone_number: string
+          provider: string | null
+          sent_at: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          external_id?: string | null
+          id?: string
+          message_content: string
+          message_type: string
+          phone_number: string
+          provider?: string | null
+          sent_at?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          external_id?: string | null
+          id?: string
+          message_content?: string
+          message_type?: string
+          phone_number?: string
+          provider?: string | null
+          sent_at?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_notification_preferences: {
+        Row: {
+          created_at: string
+          email_enabled: boolean | null
+          id: string
+          preferred_sms_language: string | null
+          push_enabled: boolean | null
+          quiet_hours_end: string | null
+          quiet_hours_start: string | null
+          sms_booking_confirmations: boolean | null
+          sms_check_in_reminders: boolean | null
+          sms_enabled: boolean | null
+          sms_payment_alerts: boolean | null
+          sms_promotions: boolean | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email_enabled?: boolean | null
+          id?: string
+          preferred_sms_language?: string | null
+          push_enabled?: boolean | null
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          sms_booking_confirmations?: boolean | null
+          sms_check_in_reminders?: boolean | null
+          sms_enabled?: boolean | null
+          sms_payment_alerts?: boolean | null
+          sms_promotions?: boolean | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email_enabled?: boolean | null
+          id?: string
+          preferred_sms_language?: string | null
+          push_enabled?: boolean | null
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          sms_booking_confirmations?: boolean | null
+          sms_check_in_reminders?: boolean | null
+          sms_enabled?: boolean | null
+          sms_payment_alerts?: boolean | null
+          sms_promotions?: boolean | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1711,7 +1873,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "host" | "user"
+      app_role: "admin" | "host" | "user" | "agent"
       booking_status: "pending" | "confirmed" | "cancelled" | "completed"
       property_type: "apartment" | "house" | "villa" | "room" | "hotel"
     }
@@ -1841,7 +2003,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "host", "user"],
+      app_role: ["admin", "host", "user", "agent"],
       booking_status: ["pending", "confirmed", "cancelled", "completed"],
       property_type: ["apartment", "house", "villa", "room", "hotel"],
     },
