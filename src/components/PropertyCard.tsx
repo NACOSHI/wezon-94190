@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LazyImage } from "@/components/optimization/LazyImage";
 import { Star, MapPin, Wifi, Car, Utensils, Snowflake, Sparkles } from 'lucide-react';
+import { CurrencyDisplay } from '@/components/CurrencyDisplay';
 
 interface Service {
   name: string;
@@ -123,12 +124,12 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
           )}
 
           <div className="flex items-center justify-between pt-1 border-t border-border/50">
-            <div>
-              <span className="text-base sm:text-lg font-bold text-foreground">
-                {property.price.toLocaleString()}
-              </span>
-              <span className="text-xs sm:text-sm text-muted-foreground ml-1">FCFA/nuit</span>
-            </div>
+            <CurrencyDisplay
+              amount={property.price}
+              showPerNight={true}
+              priceClassName="text-base sm:text-lg font-bold text-foreground"
+              unitClassName="text-xs sm:text-sm text-muted-foreground"
+            />
             <div className="text-xs text-muted-foreground">
               {property.reviews} avis
             </div>
