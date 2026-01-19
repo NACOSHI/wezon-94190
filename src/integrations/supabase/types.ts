@@ -479,6 +479,128 @@ export type Database = {
         }
         Relationships: []
       }
+      diaspora_bookings: {
+        Row: {
+          agent_escort_confirmed: boolean | null
+          agent_escort_requested: boolean | null
+          agent_id: string | null
+          amount_local: number
+          amount_paid_international: number
+          booker_country: string
+          booker_currency: string
+          booker_id: string
+          booking_id: string | null
+          created_at: string
+          exchange_rate: number
+          gift_message: string | null
+          gift_occasion: string | null
+          id: string
+          is_gift_booking: boolean | null
+          local_currency: string
+          updated_at: string
+        }
+        Insert: {
+          agent_escort_confirmed?: boolean | null
+          agent_escort_requested?: boolean | null
+          agent_id?: string | null
+          amount_local: number
+          amount_paid_international: number
+          booker_country: string
+          booker_currency?: string
+          booker_id: string
+          booking_id?: string | null
+          created_at?: string
+          exchange_rate: number
+          gift_message?: string | null
+          gift_occasion?: string | null
+          id?: string
+          is_gift_booking?: boolean | null
+          local_currency?: string
+          updated_at?: string
+        }
+        Update: {
+          agent_escort_confirmed?: boolean | null
+          agent_escort_requested?: boolean | null
+          agent_id?: string | null
+          amount_local?: number
+          amount_paid_international?: number
+          booker_country?: string
+          booker_currency?: string
+          booker_id?: string
+          booking_id?: string | null
+          created_at?: string
+          exchange_rate?: number
+          gift_message?: string | null
+          gift_occasion?: string | null
+          id?: string
+          is_gift_booking?: boolean | null
+          local_currency?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_bookings_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diaspora_notifications: {
+        Row: {
+          created_at: string
+          delivered_at: string | null
+          diaspora_booking_id: string | null
+          family_contact_id: string | null
+          id: string
+          language: string | null
+          message_content: string
+          notification_type: string
+          sent_at: string | null
+          status: string | null
+        }
+        Insert: {
+          created_at?: string
+          delivered_at?: string | null
+          diaspora_booking_id?: string | null
+          family_contact_id?: string | null
+          id?: string
+          language?: string | null
+          message_content: string
+          notification_type: string
+          sent_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          created_at?: string
+          delivered_at?: string | null
+          diaspora_booking_id?: string | null
+          family_contact_id?: string | null
+          id?: string
+          language?: string | null
+          message_content?: string
+          notification_type?: string
+          sent_at?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_notifications_diaspora_booking_id_fkey"
+            columns: ["diaspora_booking_id"]
+            isOneToOne: false
+            referencedRelation: "diaspora_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diaspora_notifications_family_contact_id_fkey"
+            columns: ["family_contact_id"]
+            isOneToOne: false
+            referencedRelation: "family_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emergency_alerts: {
         Row: {
           alert_type: string
@@ -636,6 +758,45 @@ export type Database = {
           last_attempt_at?: string
           locked_until?: string | null
           user_agent?: string | null
+        }
+        Relationships: []
+      }
+      family_contacts: {
+        Row: {
+          can_receive_sms: boolean | null
+          country: string | null
+          created_at: string
+          id: string
+          is_primary: boolean | null
+          name: string
+          phone_number: string
+          preferred_language: string | null
+          relationship: string
+          user_id: string
+        }
+        Insert: {
+          can_receive_sms?: boolean | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          name: string
+          phone_number: string
+          preferred_language?: string | null
+          relationship: string
+          user_id: string
+        }
+        Update: {
+          can_receive_sms?: boolean | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          name?: string
+          phone_number?: string
+          preferred_language?: string | null
+          relationship?: string
+          user_id?: string
         }
         Relationships: []
       }
