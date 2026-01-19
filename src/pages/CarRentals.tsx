@@ -19,7 +19,6 @@ import {
   Calendar,
   Users,
   Fuel,
-  Shield,
   Star,
   Search,
   Filter,
@@ -35,6 +34,8 @@ import {
   Clock,
   Settings
 } from 'lucide-react';
+import { SafetyInspectedBadge } from '@/components/VerificationBadge';
+import { CurrencyDisplay } from '@/components/CurrencyDisplay';
 
 interface Vehicle {
   id: string;
@@ -671,10 +672,11 @@ const CarRentals = () => {
                       <span className="ml-1 capitalize">{vehicle.vehicle_type}</span>
                     </Badge>
                     {vehicle.is_verified && (
-                      <Badge className="bg-primary text-primary-foreground">
-                        <CheckCircle className="h-3 w-3 mr-1" />
-                        Vérifié
-                      </Badge>
+                      <SafetyInspectedBadge 
+                        isInspected={true} 
+                        rating={vehicle.rating >= 4.5 ? 5 : 4}
+                        size="sm" 
+                      />
                     )}
                   </div>
                   
@@ -747,7 +749,7 @@ const CarRentals = () => {
                     </span>
                     {vehicle.insurance_included && (
                       <span className="flex items-center gap-1 text-green-600">
-                        <Shield className="h-3 w-3" />
+                        <CheckCircle className="h-3 w-3" />
                         Assuré
                       </span>
                     )}
@@ -756,10 +758,13 @@ const CarRentals = () => {
                   {/* Price */}
                   <div className="flex items-center justify-between pt-3 border-t">
                     <div>
-                      <span className="text-xl font-bold text-primary">
-                        {formatPrice(vehicle.price_per_day)}
-                      </span>
-                      <span className="text-muted-foreground text-sm"> /jour</span>
+                      <CurrencyDisplay
+                        amount={vehicle.price_per_day}
+                        showPerNight={false}
+                        priceClassName="text-xl font-bold text-primary"
+                        unitClassName="text-muted-foreground text-sm"
+                      />
+                      <span className="text-muted-foreground text-sm">/jour</span>
                     </div>
                     <Button size="sm">
                       Réserver
