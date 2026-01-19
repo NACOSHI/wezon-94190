@@ -1,10 +1,10 @@
-
 import React, { memo, useMemo } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LazyImage } from "@/components/optimization/LazyImage";
 import { Star, MapPin, Wifi, Car, Utensils, Snowflake, Sparkles } from 'lucide-react';
 import { CurrencyDisplay } from '@/components/CurrencyDisplay';
+import { AgentVerifiedBadge } from '@/components/VerificationBadge';
 
 interface Service {
   name: string;
@@ -23,6 +23,8 @@ interface Property {
   amenities: string[];
   type: string;
   services?: Service[];
+  isVerifiedByAgent?: boolean;
+  verifiedDate?: string;
 }
 
 interface PropertyCardProps {
@@ -69,6 +71,11 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
         <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-background/90 text-foreground hover:bg-background text-xs">
           {property.type}
         </Badge>
+        {property.isVerifiedByAgent && (
+          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
+            <AgentVerifiedBadge size="sm" />
+          </div>
+        )}
         <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-background/90 rounded-full px-2 py-1 flex items-center gap-1">
           <Star className="h-3 w-3 fill-accent text-accent" />
           <span className="text-xs font-medium text-foreground">{property.rating}</span>

@@ -17,6 +17,8 @@ const mockRestaurants = [
     features: ["Vue mer", "Terrasse", "Musique live", "Parking valet"],
     type: "Fine Dining",
     openingHours: "18h00 - 00h00",
+    isVerifiedByAgent: true,
+    hygieneRating: 5,
     services: [
       { name: "Menu dégustation", price: 45000, description: "7 services avec accord mets-vins" },
       { name: "Privatisation", price: 500000, description: "Salle privée jusqu'à 30 personnes" }
@@ -35,6 +37,8 @@ const mockRestaurants = [
     features: ["Ambiance familiale", "Plats du terroir", "Musique locale"],
     type: "Local",
     openingHours: "11h00 - 22h00",
+    isVerifiedByAgent: true,
+    hygieneRating: 4,
     services: [
       { name: "Cours de cuisine", price: 25000, description: "Apprenez les secrets de la cuisine béninoise" }
     ]
