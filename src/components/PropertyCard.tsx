@@ -1,10 +1,11 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LazyImage } from "@/components/optimization/LazyImage";
 import { Star, MapPin, Wifi, Car, Utensils, Snowflake, Sparkles } from 'lucide-react';
 import { CurrencyDisplay } from '@/components/CurrencyDisplay';
 import { AgentVerifiedBadge } from '@/components/VerificationBadge';
+import { PropertyBookingDialog } from './PropertyBookingDialog';
 
 interface Service {
   name: string;
@@ -32,6 +33,8 @@ interface PropertyCardProps {
 }
 
 const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
   const getAmenityIcon = useMemo(() => (amenity: string) => {
     switch (amenity.toLowerCase()) {
       case 'wifi':
@@ -61,89 +64,100 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
   }, []);
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer luxury-card">
-      <div className="relative">
-        <LazyImage
-          src={property.image}
-          alt={property.title}
-          className="w-full h-40 sm:h-48 object-cover"
-        />
-        <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-background/90 text-foreground hover:bg-background text-xs">
-          {property.type}
-        </Badge>
-        {property.isVerifiedByAgent && (
-          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
-            <AgentVerifiedBadge size="sm" />
-          </div>
-        )}
-        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-background/90 rounded-full px-2 py-1 flex items-center gap-1">
-          <Star className="h-3 w-3 fill-accent text-accent" />
-          <span className="text-xs font-medium text-foreground">{property.rating}</span>
-        </div>
-      </div>
-      
-      <CardContent className="p-3 sm:p-4">
-        <div className="space-y-2 sm:space-y-3">
-          <div>
-            <h3 className="font-semibold text-foreground line-clamp-2 mb-1 text-sm sm:text-base">
-              {property.title}
-            </h3>
-            <div className="flex items-center text-muted-foreground text-xs sm:text-sm">
-              <MapPin className="h-3 w-3 mr-1 shrink-0" />
-              <span className="truncate">{property.location}</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-1">
-            {property.amenities.slice(0, 3).map((amenity, index) => (
-              <Badge
-                key={index}
-                variant="secondary"
-                className="text-[10px] sm:text-xs flex items-center gap-1 px-1.5 py-0.5"
-              >
-                {getAmenityIcon(amenity)}
-                <span className="hidden sm:inline">{amenity}</span>
-              </Badge>
-            ))}
-            {property.amenities.length > 3 && (
-              <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0.5">
-                +{property.amenities.length - 3}
-              </Badge>
-            )}
-          </div>
-
-          {property.services && property.services.length > 0 && (
-            <div className="hidden sm:block">
-              <h4 className="text-xs font-medium text-muted-foreground mb-1.5">Services:</h4>
-              <div className="flex flex-wrap gap-1">
-                {property.services.slice(0, 2).map((service, index) => (
-                  <Badge
-                    key={index}
-                    variant="outline"
-                    className="text-xs flex items-center gap-1 border-primary/30 text-primary"
-                  >
-                    {getServiceIcon(service.name)}
-                    {service.name}
-                  </Badge>
-                ))}
-              </div>
+    <>
+      <Card 
+        className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer luxury-card"
+        onClick={() => setIsBookingOpen(true)}
+      >
+        <div className="relative">
+          <LazyImage
+            src={property.image}
+            alt={property.title}
+            className="w-full h-40 sm:h-48 object-cover"
+          />
+          <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-background/90 text-foreground hover:bg-background text-xs">
+            {property.type}
+          </Badge>
+          {property.isVerifiedByAgent && (
+            <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
+              <AgentVerifiedBadge size="sm" />
             </div>
           )}
-
-          <div className="flex items-center justify-between pt-1 border-t border-border/50">
-            <CurrencyDisplay
-              amount={property.price}
-              showPerNight={true}
-              priceClassName="text-base sm:text-lg font-bold text-foreground"
-              unitClassName="text-xs sm:text-sm text-muted-foreground"
-            />
-            <div className="text-xs text-muted-foreground">
-              {property.reviews} avis
-            </div>
+          <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-background/90 rounded-full px-2 py-1 flex items-center gap-1">
+            <Star className="h-3 w-3 fill-accent text-accent" />
+            <span className="text-xs font-medium text-foreground">{property.rating}</span>
           </div>
         </div>
-      </CardContent>
-    </Card>
+        
+        <CardContent className="p-3 sm:p-4">
+          <div className="space-y-2 sm:space-y-3">
+            <div>
+              <h3 className="font-semibold text-foreground line-clamp-2 mb-1 text-sm sm:text-base">
+                {property.title}
+              </h3>
+              <div className="flex items-center text-muted-foreground text-xs sm:text-sm">
+                <MapPin className="h-3 w-3 mr-1 shrink-0" />
+                <span className="truncate">{property.location}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1">
+              {property.amenities.slice(0, 3).map((amenity, index) => (
+                <Badge
+                  key={index}
+                  variant="secondary"
+                  className="text-[10px] sm:text-xs flex items-center gap-1 px-1.5 py-0.5"
+                >
+                  {getAmenityIcon(amenity)}
+                  <span className="hidden sm:inline">{amenity}</span>
+                </Badge>
+              ))}
+              {property.amenities.length > 3 && (
+                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0.5">
+                  +{property.amenities.length - 3}
+                </Badge>
+              )}
+            </div>
+
+            {property.services && property.services.length > 0 && (
+              <div className="hidden sm:block">
+                <h4 className="text-xs font-medium text-muted-foreground mb-1.5">Services:</h4>
+                <div className="flex flex-wrap gap-1">
+                  {property.services.slice(0, 2).map((service, index) => (
+                    <Badge
+                      key={index}
+                      variant="outline"
+                      className="text-xs flex items-center gap-1 border-primary/30 text-primary"
+                    >
+                      {getServiceIcon(service.name)}
+                      {service.name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-1 border-t border-border/50">
+              <CurrencyDisplay
+                amount={property.price}
+                showPerNight={true}
+                priceClassName="text-base sm:text-lg font-bold text-foreground"
+                unitClassName="text-xs sm:text-sm text-muted-foreground"
+              />
+              <div className="text-xs text-muted-foreground">
+                {property.reviews} avis
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <PropertyBookingDialog
+        property={property}
+        isOpen={isBookingOpen}
+        onClose={() => setIsBookingOpen(false)}
+      />
+    </>
   );
 });
 
