@@ -47,6 +47,7 @@ import Security from "./pages/Security";
 import Help from "./pages/Help";
 import AdminAgents from "./pages/AdminAgents";
 import LoyaltyPage from "./pages/LoyaltyPage";
+import Donations from "./pages/Donations";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -268,6 +269,11 @@ const App = () => (
               <Route path="/loyalty" element={
                 <AuthGuard>
                   <LoyaltyPage />
+                </AuthGuard>
+              } />
+              <Route path="/donations" element={
+                <AuthGuard>
+                  <Donations />
                 </AuthGuard>
               } />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
