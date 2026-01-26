@@ -601,6 +601,140 @@ export type Database = {
           },
         ]
       }
+      donation_campaigns: {
+        Row: {
+          beneficiary_location: string | null
+          beneficiary_name: string | null
+          beneficiary_phone: string | null
+          category: string
+          cover_image: string | null
+          created_at: string
+          creator_id: string
+          currency: string
+          current_amount: number
+          description: string | null
+          donor_count: number
+          end_date: string | null
+          id: string
+          is_active: boolean
+          is_verified: boolean
+          start_date: string
+          target_amount: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          beneficiary_location?: string | null
+          beneficiary_name?: string | null
+          beneficiary_phone?: string | null
+          category?: string
+          cover_image?: string | null
+          created_at?: string
+          creator_id: string
+          currency?: string
+          current_amount?: number
+          description?: string | null
+          donor_count?: number
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          is_verified?: boolean
+          start_date?: string
+          target_amount?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          beneficiary_location?: string | null
+          beneficiary_name?: string | null
+          beneficiary_phone?: string | null
+          category?: string
+          cover_image?: string | null
+          created_at?: string
+          creator_id?: string
+          currency?: string
+          current_amount?: number
+          description?: string | null
+          donor_count?: number
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          is_verified?: boolean
+          start_date?: string
+          target_amount?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      donations: {
+        Row: {
+          amount: number
+          campaign_id: string
+          created_at: string
+          currency: string
+          donor_email: string | null
+          donor_id: string | null
+          donor_name: string | null
+          donor_phone: string | null
+          id: string
+          is_anonymous: boolean
+          is_recurring: boolean
+          message: string | null
+          payment_method: string
+          payment_status: string
+          recurring_frequency: string | null
+          transaction_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          campaign_id: string
+          created_at?: string
+          currency?: string
+          donor_email?: string | null
+          donor_id?: string | null
+          donor_name?: string | null
+          donor_phone?: string | null
+          id?: string
+          is_anonymous?: boolean
+          is_recurring?: boolean
+          message?: string | null
+          payment_method: string
+          payment_status?: string
+          recurring_frequency?: string | null
+          transaction_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          campaign_id?: string
+          created_at?: string
+          currency?: string
+          donor_email?: string | null
+          donor_id?: string | null
+          donor_name?: string | null
+          donor_phone?: string | null
+          id?: string
+          is_anonymous?: boolean
+          is_recurring?: boolean
+          message?: string | null
+          payment_method?: string
+          payment_status?: string
+          recurring_frequency?: string | null
+          transaction_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "donation_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emergency_alerts: {
         Row: {
           alert_type: string
