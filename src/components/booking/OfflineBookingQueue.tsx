@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,95 +12,33 @@ import {
   RefreshCw,
   CloudOff,
   Cloud,
-  Trash2,
-  Send
+  Trash2
 } from "lucide-react";
-import { useOfflineCache } from '@/hooks/useOfflineCache';
-import { toast } from "sonner";
-
-interface QueuedBooking {
-  id: string;
-  type: 'property' | 'car' | 'restaurant';
-  name: string;
-  dates: string;
-  status: 'pending' | 'syncing' | 'synced' | 'failed';
-  createdAt: string;
-  retryCount: number;
-}
+import { useOfflineBookingQueue, QueuedBooking } from '@/hooks/useOfflineBookingQueue';
 
 export const OfflineBookingQueue = () => {
-  const { isOnline, saveBookingDraft, getBookingDrafts, syncAllData } = useOfflineCache();
-  const [queuedBookings, setQueuedBookings] = useState<QueuedBooking[]>([]);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [syncProgress, setSyncProgress] = useState(0);
-
-  // Demo queued bookings for UI
-  useEffect(() => {
-    // In production, this would come from IndexedDB via useOfflineCache
-    const demoBookings: QueuedBooking[] = [
-      {
-        id: '1',
-        type: 'property',
-        name: 'Villa Océan - Lomé',
-        dates: '15-20 Jan 2025',
-        status: 'pending',
-        createdAt: '2025-01-10T10:30:00',
-        retryCount: 0
-      },
-      {
-        id: '2',
-        type: 'car',
-        name: 'Toyota Corolla - Accra',
-        dates: '18-22 Jan 2025',
-        status: 'pending',
-        createdAt: '2025-01-10T09:15:00',
-        retryCount: 0
-      }
-    ];
-    setQueuedBookings(demoBookings);
-  }, []);
+  const { 
+    isOnline, 
+    isSyncing, 
+    queuedBookings,
+    removeFromQueue,
+    syncAllBookings,
+    retryBooking,
+    getPendingCount,
+    getFailedCount
+  } = useOfflineBookingQueue();
 
   const handleSync = async () => {
-    if (!isOnline) {
-      toast.error("Pas de connexion internet");
-      return;
-    }
-
-    setIsSyncing(true);
-    setSyncProgress(0);
-
-    // Simulate sync process
-    for (let i = 0; i < queuedBookings.length; i++) {
-      setQueuedBookings(prev => prev.map((b, idx) => 
-        idx === i ? { ...b, status: 'syncing' } : b
-      ));
-      
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      setSyncProgress(((i + 1) / queuedBookings.length) * 100);
-      
-      setQueuedBookings(prev => prev.map((b, idx) => 
-        idx === i ? { ...b, status: 'synced' } : b
-      ));
-    }
-
-    setIsSyncing(false);
-    toast.success("Toutes les réservations ont été synchronisées !");
-
-    // Clear synced bookings after delay
-    setTimeout(() => {
-      setQueuedBookings(prev => prev.filter(b => b.status !== 'synced'));
-    }, 2000);
+    if (!isOnline) return;
+    await syncAllBookings();
   };
 
   const handleRemove = (id: string) => {
-    setQueuedBookings(prev => prev.filter(b => b.id !== id));
-    toast.success("Réservation supprimée de la file d'attente");
+    removeFromQueue(id);
   };
 
   const handleRetry = (id: string) => {
-    setQueuedBookings(prev => prev.map(b => 
-      b.id === id ? { ...b, status: 'pending', retryCount: b.retryCount + 1 } : b
-    ));
+    retryBooking(id);
   };
 
   const getStatusIcon = (status: QueuedBooking['status']) => {
@@ -139,6 +77,15 @@ export const OfflineBookingQueue = () => {
         return '🍽️';
     }
   };
+
+  const formatDates = (dates: { start: string; end: string }) => {
+    const start = new Date(dates.start).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    const end = new Date(dates.end).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    return `${start} - ${end}`;
+  };
+
+  const pendingCount = getPendingCount();
+  const failedCount = getFailedCount();
 
   return (
     <Card>
@@ -186,9 +133,8 @@ export const OfflineBookingQueue = () => {
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
               <span>Synchronisation en cours...</span>
-              <span>{Math.round(syncProgress)}%</span>
             </div>
-            <Progress value={syncProgress} className="h-2" />
+            <Progress value={50} className="h-2" />
           </div>
         )}
 
@@ -228,8 +174,8 @@ export const OfflineBookingQueue = () => {
                 <div className="flex items-center gap-3">
                   <span className="text-2xl">{getTypeIcon(booking.type)}</span>
                   <div>
-                    <p className="font-medium text-sm">{booking.name}</p>
-                    <p className="text-xs text-muted-foreground">{booking.dates}</p>
+                    <p className="font-medium text-sm">{booking.entityName}</p>
+                    <p className="text-xs text-muted-foreground">{formatDates(booking.dates)}</p>
                   </div>
                 </div>
 
@@ -269,8 +215,8 @@ export const OfflineBookingQueue = () => {
         {/* Stats */}
         {queuedBookings.length > 0 && (
           <div className="flex justify-between text-sm text-muted-foreground pt-2 border-t">
-            <span>{queuedBookings.filter(b => b.status === 'pending').length} en attente</span>
-            <span>{queuedBookings.filter(b => b.status === 'synced').length} synchronisées</span>
+            <span>{pendingCount} en attente</span>
+            {failedCount > 0 && <span className="text-red-500">{failedCount} échoué(s)</span>}
           </div>
         )}
 
