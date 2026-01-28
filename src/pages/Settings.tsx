@@ -30,6 +30,8 @@ import { EnhancedOfflineSync } from '@/components/EnhancedOfflineSync';
 import { LowDataModeToggle } from '@/components/LowDataModeToggle';
 import { WhatsAppIntegration } from '@/components/WhatsAppIntegration';
 import { SMSConfirmations } from '@/components/SMSConfirmations';
+import { OfflineBookingQueue } from '@/components/booking/OfflineBookingQueue';
+import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 import { useToast } from '@/hooks/use-toast';
 import LanguageSelector from '@/components/LanguageSelector';
 import CountrySelector from '@/components/CountrySelector';
@@ -108,6 +110,9 @@ const Settings = () => {
                     </CardContent>
                   </Card>
 
+                  {/* Offline Booking Queue */}
+                  <OfflineBookingQueue />
+
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -126,6 +131,9 @@ const Settings = () => {
 
                 {/* Notifications Tab */}
                 <TabsContent value="notifications" className="space-y-6">
+                  {/* Push Notifications Settings Component */}
+                  <PushNotificationSettings />
+                  
                   <Card>
                     <CardHeader>
                       <CardTitle>Préférences de Notifications</CardTitle>
