@@ -1,7 +1,6 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Menu, User, LogOut, Settings } from 'lucide-react';
+import { Menu, User, LogOut, Settings, BookOpen, Wrench, HelpCircle } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from 'react-router-dom';
@@ -10,24 +9,22 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import LanguageSelector from './LanguageSelector';
 import CountrySelector from './CountrySelector';
 
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Get current user
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
     });
 
-    // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
     });
@@ -53,7 +50,6 @@ const Header = () => {
 
   return (
     <div className="flex justify-between items-center flex-1">
-      {/* Search or breadcrumb area */}
       <div className="flex-1"></div>
 
       {/* Right Side Actions */}
@@ -72,42 +68,48 @@ const Header = () => {
           <DropdownMenuContent align="end" className="w-52 z-50 luxury-card border-border/50 backdrop-blur-md">
             {user ? (
               <>
-                <DropdownMenuItem className="font-medium">
+                <DropdownMenuItem className="font-medium text-foreground">
                   {user.user_metadata?.full_name || user.email}
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Settings className="h-4 w-4 mr-2" />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate('/profile')}>
+                  <User className="h-4 w-4 mr-2" />
                   Mon profil
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/bookings')}>
+                  <BookOpen className="h-4 w-4 mr-2" />
                   Mes réservations
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/settings')}>
+                  <Settings className="h-4 w-4 mr-2" />
+                  Paramètres
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate('/tools')}>
+                  <Wrench className="h-4 w-4 mr-2" />
                   Outils de voyage
                 </DropdownMenuItem>
-                <DropdownMenuItem className="border-t">
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate('/host-dashboard')}>
                   Devenez hôte
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/help')}>
+                  <HelpCircle className="h-4 w-4 mr-2" />
                   Aide
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleSignOut} className="text-red-600">
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
                   <LogOut className="h-4 w-4 mr-2" />
                   Se déconnecter
                 </DropdownMenuItem>
               </>
             ) : (
               <>
-                <DropdownMenuItem>
-                  S'inscrire
+                <DropdownMenuItem onClick={() => navigate('/auth')}>
+                  S'inscrire / Se connecter
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  Se connecter
-                </DropdownMenuItem>
-                <DropdownMenuItem className="border-t">
-                  Devenez hôte
-                </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate('/help')}>
+                  <HelpCircle className="h-4 w-4 mr-2" />
                   Aide
                 </DropdownMenuItem>
               </>

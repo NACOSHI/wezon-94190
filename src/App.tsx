@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
@@ -13,47 +13,63 @@ import { supabase } from "@/integrations/supabase/client";
 import { LanguageProvider } from "./components/MultiLanguageSupport";
 import { SearchProvider } from "./contexts/SearchContext";
 import { CountryProvider } from "./contexts/CountryContext";
-import Index from "./pages/Index";
-import Tools from "./pages/Tools";
-import Properties from "./pages/Properties";
-import Restaurants from "./pages/Restaurants";
-import Experiences from "./pages/Experiences";
-import Auth from "./pages/Auth";
 import AuthGuard from "./components/AuthGuard";
-import NotFound from "./pages/NotFound";
-import BookingDashboard from "./pages/BookingDashboard";
-import CleaningServicesPage from "./pages/CleaningServicesPage";
-import RatingsPage from "./pages/RatingsPage";
-import HostImageUpload from "./components/HostImageUpload";
-import AvailabilityCheckSystem from "./components/AvailabilityCheckSystem";
-import WestAfricanPaymentTracking from "./components/WestAfricanPaymentTracking";
 import LovableAIAssistant from "./components/LovableAIAssistant";
-import EnhancedAppDashboard from "./components/EnhancedAppDashboard";
-import SmartSearchRecommendation from "./components/SmartSearchRecommendation";
-import AdvancedBookingSystem from "./components/AdvancedBookingSystem";
-import InvestorDashboard from "./components/InvestorDashboard";
-import CompetitiveAdvantageFeatures from "./components/CompetitiveAdvantageFeatures";
-import CarRentalServices from "./components/CarRentalServices";
-import WezonServicesOverview from "./components/WezonServicesOverview";
-import HostDashboard from "./pages/HostDashboard";
-import AirportTransfers from "./pages/AirportTransfers";
-import VIPDashboard from "./pages/VIPDashboard";
-import CarRentals from "./pages/CarRentals";
-import GroupTravel from "./pages/GroupTravel";
-import Settings from "./pages/Settings";
-import Profile from "./pages/Profile";
-import Notifications from "./pages/Notifications";
-import Security from "./pages/Security";
-import Help from "./pages/Help";
-import AdminAgents from "./pages/AdminAgents";
-import LoyaltyPage from "./pages/LoyaltyPage";
-import Donations from "./pages/Donations";
+
+// Eagerly loaded (critical path)
+import Auth from "./pages/Auth";
+import Index from "./pages/Index";
+import NotFound from "./pages/NotFound";
+
+// Lazy loaded pages (code splitting)
+const Properties = lazy(() => import("./pages/Properties"));
+const Restaurants = lazy(() => import("./pages/Restaurants"));
+const Experiences = lazy(() => import("./pages/Experiences"));
+const BookingDashboard = lazy(() => import("./pages/BookingDashboard"));
+const CleaningServicesPage = lazy(() => import("./pages/CleaningServicesPage"));
+const RatingsPage = lazy(() => import("./pages/RatingsPage"));
+const CarRentals = lazy(() => import("./pages/CarRentals"));
+const HostDashboard = lazy(() => import("./pages/HostDashboard"));
+const AirportTransfers = lazy(() => import("./pages/AirportTransfers"));
+const VIPDashboard = lazy(() => import("./pages/VIPDashboard"));
+const GroupTravel = lazy(() => import("./pages/GroupTravel"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const Security = lazy(() => import("./pages/Security"));
+const Help = lazy(() => import("./pages/Help"));
+const AdminAgents = lazy(() => import("./pages/AdminAgents"));
+const LoyaltyPage = lazy(() => import("./pages/LoyaltyPage"));
+const Donations = lazy(() => import("./pages/Donations"));
+const Tools = lazy(() => import("./pages/Tools"));
+
+// Lazy loaded components used as pages
+const HostImageUpload = lazy(() => import("./components/HostImageUpload"));
+const AvailabilityCheckSystem = lazy(() => import("./components/AvailabilityCheckSystem"));
+const WestAfricanPaymentTracking = lazy(() => import("./components/WestAfricanPaymentTracking"));
+const EnhancedAppDashboard = lazy(() => import("./components/EnhancedAppDashboard"));
+const SmartSearchRecommendation = lazy(() => import("./components/SmartSearchRecommendation"));
+const AdvancedBookingSystem = lazy(() => import("./components/AdvancedBookingSystem"));
+const InvestorDashboard = lazy(() => import("./components/InvestorDashboard"));
+const CompetitiveAdvantageFeatures = lazy(() => import("./components/CompetitiveAdvantageFeatures"));
+const CarRentalServices = lazy(() => import("./components/CarRentalServices"));
+const WezonServicesOverview = lazy(() => import("./components/WezonServicesOverview"));
+
+// Loading fallback
+const PageLoader = () => (
+  <div className="flex items-center justify-center min-h-[60vh]">
+    <div className="flex flex-col items-center gap-4">
+      <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+      <p className="text-sm text-muted-foreground">Chargement...</p>
+    </div>
+  </div>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      gcTime: 10 * 60 * 1000, // 10 minutes
+      staleTime: 5 * 60 * 1000,
+      gcTime: 10 * 60 * 1000,
       refetchOnWindowFocus: false,
       retry: (failureCount, error: any) => {
         if (error?.status === 404) return false;
@@ -84,6 +100,15 @@ const TelemetryWrapper = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
+// Helper for protected lazy routes
+const ProtectedLazy = ({ children }: { children: React.ReactNode }) => (
+  <AuthGuard>
+    <Suspense fallback={<PageLoader />}>
+      {children}
+    </Suspense>
+  </AuthGuard>
+);
+
 const App = () => (
   <ServiceWorkerProvider>
     <QueryClientProvider client={queryClient}>
@@ -101,196 +126,98 @@ const App = () => (
               <BrowserRouter>
                 <TelemetryWrapper>
                   <SearchProvider>
-              <Routes>
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/" element={
-                <AuthGuard>
-                  <Index />
-                </AuthGuard>
-              } />
-              <Route path="/properties" element={
-                <AuthGuard>
-                  <Properties />
-                </AuthGuard>
-              } />
-              <Route path="/restaurants" element={
-                <AuthGuard>
-                  <Restaurants />
-                </AuthGuard>
-              } />
-              <Route path="/experiences" element={
-                <AuthGuard>
-                  <Experiences />
-                </AuthGuard>
-              } />
-              <Route path="/bookings" element={
-                <AuthGuard>
-                  <BookingDashboard />
-                </AuthGuard>
-              } />
-              <Route path="/cleaning-services" element={
-                <AuthGuard>
-                  <CleaningServicesPage />
-                </AuthGuard>
-              } />
-              <Route path="/ratings" element={
-                <AuthGuard>
-                  <RatingsPage />
-                </AuthGuard>
-              } />
-              <Route path="/host/images" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <HostImageUpload listingId="listing_001" listingType="accommodation" />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/admin/availability-check" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <AvailabilityCheckSystem isAdminView={true} />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/admin/payment-tracking" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <WestAfricanPaymentTracking isAdminView={true} />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/enhanced-dashboard" element={
-                <AuthGuard>
-                  <EnhancedAppDashboard />
-                </AuthGuard>
-              } />
-              <Route path="/smart-search" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <SmartSearchRecommendation />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/advanced-booking" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <AdvancedBookingSystem />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/investor-dashboard" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <InvestorDashboard />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/competitive-features" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <CompetitiveAdvantageFeatures />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/car-rental" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <CarRentalServices />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/car-rentals" element={
-                <AuthGuard>
-                  <CarRentals />
-                </AuthGuard>
-              } />
-              <Route path="/services-overview" element={
-                <AuthGuard>
-                  <div className="container mx-auto p-6">
-                    <WezonServicesOverview />
-                  </div>
-                </AuthGuard>
-              } />
-              <Route path="/host-dashboard" element={
-                <AuthGuard>
-                  <HostDashboard />
-                </AuthGuard>
-              } />
-              <Route path="/airport-transfers" element={
-                <AuthGuard>
-                  <AirportTransfers />
-                </AuthGuard>
-              } />
-              <Route path="/vip-dashboard" element={
-                <AuthGuard>
-                  <VIPDashboard />
-                </AuthGuard>
-              } />
-              <Route path="/tools" element={
-                <AuthGuard>
-                  <Tools />
-                </AuthGuard>
-              } />
-              <Route path="/group-travel" element={
-                <AuthGuard>
-                  <GroupTravel />
-                </AuthGuard>
-              } />
-              <Route path="/settings" element={
-                <AuthGuard>
-                  <Settings />
-                </AuthGuard>
-              } />
-              <Route path="/profile" element={
-                <AuthGuard>
-                  <Profile />
-                </AuthGuard>
-              } />
-              <Route path="/notifications" element={
-                <AuthGuard>
-                  <Notifications />
-                </AuthGuard>
-              } />
-              <Route path="/security" element={
-                <AuthGuard>
-                  <Security />
-                </AuthGuard>
-              } />
-              <Route path="/help" element={
-                <AuthGuard>
-                  <Help />
-                </AuthGuard>
-              } />
-              <Route path="/admin/agents" element={
-                <AuthGuard>
-                  <AdminAgents />
-                </AuthGuard>
-              } />
-              <Route path="/loyalty" element={
-                <AuthGuard>
-                  <LoyaltyPage />
-                </AuthGuard>
-              } />
-              <Route path="/donations" element={
-                <AuthGuard>
-                  <Donations />
-                </AuthGuard>
-              } />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-              <SOSWrapper />
-              <ScrollToTopButton />
-              <LovableAIAssistant />
-              </SearchProvider>
+                    <Routes>
+                      <Route path="/auth" element={<Auth />} />
+                      <Route path="/" element={
+                        <AuthGuard><Index /></AuthGuard>
+                      } />
+                      
+                      {/* Core Services */}
+                      <Route path="/properties" element={<ProtectedLazy><Properties /></ProtectedLazy>} />
+                      <Route path="/restaurants" element={<ProtectedLazy><Restaurants /></ProtectedLazy>} />
+                      <Route path="/car-rentals" element={<ProtectedLazy><CarRentals /></ProtectedLazy>} />
+                      <Route path="/experiences" element={<ProtectedLazy><Experiences /></ProtectedLazy>} />
+                      <Route path="/group-travel" element={<ProtectedLazy><GroupTravel /></ProtectedLazy>} />
+                      <Route path="/airport-transfers" element={<ProtectedLazy><AirportTransfers /></ProtectedLazy>} />
+                      
+                      {/* Bookings & Payments */}
+                      <Route path="/bookings" element={<ProtectedLazy><BookingDashboard /></ProtectedLazy>} />
+                      <Route path="/cleaning-services" element={<ProtectedLazy><CleaningServicesPage /></ProtectedLazy>} />
+                      <Route path="/ratings" element={<ProtectedLazy><RatingsPage /></ProtectedLazy>} />
+                      <Route path="/donations" element={<ProtectedLazy><Donations /></ProtectedLazy>} />
+                      
+                      {/* User Account */}
+                      <Route path="/profile" element={<ProtectedLazy><Profile /></ProtectedLazy>} />
+                      <Route path="/notifications" element={<ProtectedLazy><Notifications /></ProtectedLazy>} />
+                      <Route path="/security" element={<ProtectedLazy><Security /></ProtectedLazy>} />
+                      <Route path="/settings" element={<ProtectedLazy><Settings /></ProtectedLazy>} />
+                      <Route path="/loyalty" element={<ProtectedLazy><LoyaltyPage /></ProtectedLazy>} />
+                      <Route path="/help" element={<ProtectedLazy><Help /></ProtectedLazy>} />
+                      <Route path="/tools" element={<ProtectedLazy><Tools /></ProtectedLazy>} />
+                      
+                      {/* Host */}
+                      <Route path="/host-dashboard" element={<ProtectedLazy><HostDashboard /></ProtectedLazy>} />
+                      <Route path="/host/images" element={
+                        <ProtectedLazy>
+                          <div className="container mx-auto p-6">
+                            <HostImageUpload listingId="listing_001" listingType="accommodation" />
+                          </div>
+                        </ProtectedLazy>
+                      } />
+                      
+                      {/* Admin */}
+                      <Route path="/admin/agents" element={<ProtectedLazy><AdminAgents /></ProtectedLazy>} />
+                      <Route path="/admin/availability-check" element={
+                        <ProtectedLazy>
+                          <div className="container mx-auto p-6">
+                            <AvailabilityCheckSystem isAdminView={true} />
+                          </div>
+                        </ProtectedLazy>
+                      } />
+                      <Route path="/admin/payment-tracking" element={
+                        <ProtectedLazy>
+                          <div className="container mx-auto p-6">
+                            <WestAfricanPaymentTracking isAdminView={true} />
+                          </div>
+                        </ProtectedLazy>
+                      } />
+                      
+                      {/* Advanced Features */}
+                      <Route path="/enhanced-dashboard" element={<ProtectedLazy><EnhancedAppDashboard /></ProtectedLazy>} />
+                      <Route path="/vip-dashboard" element={<ProtectedLazy><VIPDashboard /></ProtectedLazy>} />
+                      <Route path="/smart-search" element={
+                        <ProtectedLazy><div className="container mx-auto p-6"><SmartSearchRecommendation /></div></ProtectedLazy>
+                      } />
+                      <Route path="/advanced-booking" element={
+                        <ProtectedLazy><div className="container mx-auto p-6"><AdvancedBookingSystem /></div></ProtectedLazy>
+                      } />
+                      <Route path="/investor-dashboard" element={
+                        <ProtectedLazy><div className="container mx-auto p-6"><InvestorDashboard /></div></ProtectedLazy>
+                      } />
+                      <Route path="/competitive-features" element={
+                        <ProtectedLazy><div className="container mx-auto p-6"><CompetitiveAdvantageFeatures /></div></ProtectedLazy>
+                      } />
+                      <Route path="/car-rental" element={
+                        <ProtectedLazy><div className="container mx-auto p-6"><CarRentalServices /></div></ProtectedLazy>
+                      } />
+                      <Route path="/services-overview" element={
+                        <ProtectedLazy><div className="container mx-auto p-6"><WezonServicesOverview /></div></ProtectedLazy>
+                      } />
+                      
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                    <SOSWrapper />
+                    <ScrollToTopButton />
+                    <LovableAIAssistant />
+                  </SearchProvider>
                 </TelemetryWrapper>
-            </BrowserRouter>
-          </CountryProvider>
-        </LanguageProvider>
-      </ThemeProvider>
-    </AccessibilityWrapper>
-  </QueryClientProvider>
-</ServiceWorkerProvider>
+              </BrowserRouter>
+            </CountryProvider>
+          </LanguageProvider>
+        </ThemeProvider>
+      </AccessibilityWrapper>
+    </QueryClientProvider>
+  </ServiceWorkerProvider>
 );
 
 export default App;
