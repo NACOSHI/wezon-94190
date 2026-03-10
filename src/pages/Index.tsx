@@ -20,6 +20,7 @@ const Index = () => {
     { label: 'Voitures', icon: Car, path: '/car-rentals', color: 'bg-accent/10 text-accent-foreground' },
     { label: 'Restaurants', icon: UtensilsCrossed, path: '/restaurants', color: 'bg-primary/10 text-primary' },
     { label: 'Expériences', icon: MapPin, path: '/experiences', color: 'bg-accent/10 text-accent-foreground' },
+    { label: 'Carte Voyageurs', icon: Globe, path: '/guest-map', color: 'bg-primary/10 text-primary' },
   ];
 
   return (
