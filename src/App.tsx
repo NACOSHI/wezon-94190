@@ -54,6 +54,7 @@ const InvestorDashboard = lazy(() => import("./components/InvestorDashboard"));
 const CompetitiveAdvantageFeatures = lazy(() => import("./components/CompetitiveAdvantageFeatures"));
 const CarRentalServices = lazy(() => import("./components/CarRentalServices"));
 const WezonServicesOverview = lazy(() => import("./components/WezonServicesOverview"));
+const GuestMap = lazy(() => import("./pages/GuestMap"));
 
 // Loading fallback
 const PageLoader = () => (
