@@ -9,7 +9,7 @@ import { ReviewsTestimonials } from "@/components/home/ReviewsTestimonials";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Building, Car, UtensilsCrossed, MapPin, ArrowRight } from "lucide-react";
+import { Building, Car, UtensilsCrossed, MapPin, ArrowRight, Globe } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const Index = () => {
@@ -20,6 +20,7 @@ const Index = () => {
     { label: 'Voitures', icon: Car, path: '/car-rentals', color: 'bg-accent/10 text-accent-foreground' },
     { label: 'Restaurants', icon: UtensilsCrossed, path: '/restaurants', color: 'bg-primary/10 text-primary' },
     { label: 'Expériences', icon: MapPin, path: '/experiences', color: 'bg-accent/10 text-accent-foreground' },
+    { label: 'Carte Voyageurs', icon: Globe, path: '/guest-map', color: 'bg-primary/10 text-primary' },
   ];
 
   return (
@@ -51,7 +52,7 @@ const Index = () => {
 
           {/* Quick Access Links */}
           <div className="px-4 sm:px-6 pb-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {quickLinks.map((link) => (
                 <button
                   key={link.path}

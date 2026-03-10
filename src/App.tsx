@@ -54,6 +54,7 @@ const InvestorDashboard = lazy(() => import("./components/InvestorDashboard"));
 const CompetitiveAdvantageFeatures = lazy(() => import("./components/CompetitiveAdvantageFeatures"));
 const CarRentalServices = lazy(() => import("./components/CarRentalServices"));
 const WezonServicesOverview = lazy(() => import("./components/WezonServicesOverview"));
+const GuestMap = lazy(() => import("./pages/GuestMap"));
 
 // Loading fallback
 const PageLoader = () => (
@@ -203,6 +204,7 @@ const App = () => (
                       <Route path="/services-overview" element={
                         <ProtectedLazy><div className="container mx-auto p-6"><WezonServicesOverview /></div></ProtectedLazy>
                       } />
+                      <Route path="/guest-map" element={<ProtectedLazy><GuestMap /></ProtectedLazy>} />
                       
                       <Route path="*" element={<NotFound />} />
                     </Routes>
