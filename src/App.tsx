@@ -204,6 +204,7 @@ const App = () => (
                       <Route path="/services-overview" element={
                         <ProtectedLazy><div className="container mx-auto p-6"><WezonServicesOverview /></div></ProtectedLazy>
                       } />
+                      <Route path="/guest-map" element={<ProtectedLazy><GuestMap /></ProtectedLazy>} />
                       
                       <Route path="*" element={<NotFound />} />
                     </Routes>
