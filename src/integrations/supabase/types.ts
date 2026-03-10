@@ -934,6 +934,57 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_activity_map: {
+        Row: {
+          booking_intent: string | null
+          created_at: string
+          guest_city: string | null
+          guest_country: string | null
+          guest_id: string | null
+          guest_latitude: number | null
+          guest_longitude: number | null
+          id: string
+          service_type: string
+          session_id: string | null
+          target_city: string
+          target_country: string
+          target_latitude: number | null
+          target_longitude: number | null
+        }
+        Insert: {
+          booking_intent?: string | null
+          created_at?: string
+          guest_city?: string | null
+          guest_country?: string | null
+          guest_id?: string | null
+          guest_latitude?: number | null
+          guest_longitude?: number | null
+          id?: string
+          service_type?: string
+          session_id?: string | null
+          target_city: string
+          target_country: string
+          target_latitude?: number | null
+          target_longitude?: number | null
+        }
+        Update: {
+          booking_intent?: string | null
+          created_at?: string
+          guest_city?: string | null
+          guest_country?: string | null
+          guest_id?: string | null
+          guest_latitude?: number | null
+          guest_longitude?: number | null
+          id?: string
+          service_type?: string
+          session_id?: string | null
+          target_city?: string
+          target_country?: string
+          target_latitude?: number | null
+          target_longitude?: number | null
+        }
+        Relationships: []
+      }
       id_verifications: {
         Row: {
           created_at: string
