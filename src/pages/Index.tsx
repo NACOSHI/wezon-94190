@@ -52,7 +52,7 @@ const Index = () => {
 
           {/* Quick Access Links */}
           <div className="px-4 sm:px-6 pb-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {quickLinks.map((link) => (
                 <button
                   key={link.path}
