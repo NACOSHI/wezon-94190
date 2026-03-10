@@ -9,7 +9,7 @@ import { ReviewsTestimonials } from "@/components/home/ReviewsTestimonials";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Building, Car, UtensilsCrossed, MapPin, ArrowRight } from "lucide-react";
+import { Building, Car, UtensilsCrossed, MapPin, ArrowRight, Globe } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const Index = () => {
