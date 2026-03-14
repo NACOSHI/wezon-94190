@@ -152,7 +152,7 @@ export const useRealtimeNotifications = (userId: string | null) => {
       const subscription = await (registration as any).pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(
-          process.env.VITE_VAPID_PUBLIC_KEY || ''
+          import.meta.env.VITE_VAPID_PUBLIC_KEY || ''
         )
       });
 

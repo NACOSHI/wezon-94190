@@ -34,7 +34,7 @@ export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }
   }, [userId]);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (countdown > 0) {
       interval = setInterval(() => {
         setCountdown(prev => {
