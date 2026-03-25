@@ -358,7 +358,7 @@ const Auth = () => {
               </TabsContent>
             </Tabs>
 
-            <div className="mt-6 text-center text-sm text-gray-500">
+            <div className="mt-6 text-center text-sm text-muted-foreground">
               <p className="flex items-center justify-center gap-1">
                 <Shield className="h-3 w-3" />
                 Connexion 100% sécurisée
