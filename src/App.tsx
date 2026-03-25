@@ -106,7 +106,7 @@ const TelemetryWrapper = ({ children }: { children: React.ReactNode }) => {
 // Helper for protected lazy routes
 const ProtectedLazy = ({ children }: { children: React.ReactNode }) => (
   <AuthGuard>
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<PageLoaderFallback />}>
       {children}
     </Suspense>
   </AuthGuard>
