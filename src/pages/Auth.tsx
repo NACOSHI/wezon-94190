@@ -182,14 +182,19 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50 flex items-center justify-center p-4">
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="min-h-screen bg-gradient-to-br from-primary/5 via-accent/5 to-primary/10 flex items-center justify-center p-4"
+    >
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="mx-auto w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center mb-4">
-            <Shield className="h-6 w-6 text-white" />
+          <div className="mx-auto w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-full flex items-center justify-center mb-4">
+            <Shield className="h-6 w-6 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Wezon</h1>
-          <p className="text-gray-600 mt-2">Votre plateforme de voyage sécurisée</p>
+          <h1 className="text-2xl font-bold text-foreground">Wezon</h1>
+          <p className="text-muted-foreground mt-2">Votre plateforme de voyage sécurisée</p>
         </div>
 
         <Card>
