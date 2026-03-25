@@ -349,7 +349,7 @@ const Auth = () => {
                   
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-to-r from-orange-500 to-red-500"
+                    className="w-full"
                     disabled={isLoading}
                   >
                     {isLoading ? 'Création...' : 'Créer un compte'}
