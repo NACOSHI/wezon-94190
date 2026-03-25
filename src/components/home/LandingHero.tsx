@@ -116,12 +116,12 @@ export const LandingHero = () => {
             >
               <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
                 <feature.icon className="h-6 w-6 text-primary" />
-        </motion.div>
+              </div>
               <h3 className="font-semibold text-foreground">{feature.label}</h3>
               <p className="text-sm text-muted-foreground">{feature.sublabel}</p>
             </div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Countries strip */}
         <div className="text-center">
