@@ -47,7 +47,12 @@ export const LandingHero = () => {
       
       <div className="relative z-10 py-12 lg:py-20">
         {/* Top badges */}
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
+        <motion.div 
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-wrap justify-center gap-2 mb-8"
+        >
           <Badge variant="secondary" className="px-4 py-1.5 text-sm bg-primary/10 text-primary border-primary/20">
             <Sparkles className="h-3.5 w-3.5 mr-1.5" />
             #1 Plateforme Voyage Afrique de l'Ouest
