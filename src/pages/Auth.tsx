@@ -315,7 +315,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Mot de passe</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-password"
                         type="password"
@@ -327,7 +327,24 @@ const Auth = () => {
                         autoComplete="new-password"
                       />
                     </div>
-                    <p className="text-xs text-gray-500">Minimum 6 caractères</p>
+                    {/* Password strength indicator */}
+                    {password.length > 0 && (
+                      <div className="space-y-1">
+                        <div className="flex gap-1">
+                          {[1,2,3,4,5].map(i => (
+                            <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${
+                              passwordStrength >= i 
+                                ? i <= 2 ? 'bg-destructive' : i <= 3 ? 'bg-accent' : 'bg-green-500'
+                                : 'bg-muted'
+                            }`} />
+                          ))}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {passwordStrength <= 2 ? 'Faible' : passwordStrength <= 3 ? 'Moyen' : passwordStrength <= 4 ? 'Fort' : 'Très fort'}
+                          {' — '} Min 8 car., majuscule, chiffre, caractère spécial
+                        </p>
+                      </div>
+                    )}
                   </div>
                   
                   <Button 
