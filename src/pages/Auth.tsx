@@ -269,7 +269,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-name">Nom complet</Label>
                     <div className="relative">
-                      <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-name"
                         type="text"
