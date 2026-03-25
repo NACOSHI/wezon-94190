@@ -6,10 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Shield, Mail, Lock, User, AlertCircle, Smartphone } from 'lucide-react';
+import { Shield, Mail, Lock, User, AlertCircle, Smartphone, CheckCircle2 } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useDeviceFingerprint } from "@/hooks/useDeviceFingerprint";
+import { signInSchema, signUpSchema } from "@/lib/validations";
+import { motion } from 'framer-motion';
 
 const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -58,32 +60,54 @@ const Auth = () => {
     return () => subscription.unsubscribe();
   }, [navigate, toast, checkDevice]);
 
-  const validateInput = (email: string, password: string, isSignUp: boolean = false) => {
-    if (!email || !password) {
-      return "Veuillez remplir tous les champs obligatoires";
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const validateSignIn = () => {
+    const result = signInSchema.safeParse({ email, password });
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      result.error.errors.forEach(err => {
+        errors[err.path[0] as string] = err.message;
+      });
+      setFieldErrors(errors);
+      return result.error.errors[0].message;
     }
-    
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return "Veuillez entrer une adresse email valide";
-    }
-    
-    if (password.length < 6) {
-      return "Le mot de passe doit contenir au moins 6 caractères";
-    }
-    
-    if (isSignUp && !fullName.trim()) {
-      return "Veuillez entrer votre nom complet";
-    }
-    
+    setFieldErrors({});
     return null;
   };
+
+  const validateSignUp = () => {
+    const result = signUpSchema.safeParse({ email, password, fullName, phone: phone || undefined });
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      result.error.errors.forEach(err => {
+        errors[err.path[0] as string] = err.message;
+      });
+      setFieldErrors(errors);
+      return result.error.errors[0].message;
+    }
+    setFieldErrors({});
+    return null;
+  };
+
+  // Password strength indicator
+  const getPasswordStrength = (pw: string) => {
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[a-z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return score;
+  };
+
+  const passwordStrength = getPasswordStrength(password);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     
-    const validationError = validateInput(email, password);
+    const validationError = validateSignIn();
     if (validationError) {
       setError(validationError);
       return;
@@ -115,7 +139,7 @@ const Auth = () => {
     e.preventDefault();
     setError('');
     
-    const validationError = validateInput(email, password, true);
+    const validationError = validateSignUp();
     if (validationError) {
       setError(validationError);
       return;
@@ -158,14 +182,19 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50 flex items-center justify-center p-4">
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="min-h-screen bg-gradient-to-br from-primary/5 via-accent/5 to-primary/10 flex items-center justify-center p-4"
+    >
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="mx-auto w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center mb-4">
-            <Shield className="h-6 w-6 text-white" />
+          <div className="mx-auto w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-full flex items-center justify-center mb-4">
+            <Shield className="h-6 w-6 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Wezon</h1>
-          <p className="text-gray-600 mt-2">Votre plateforme de voyage sécurisée</p>
+          <h1 className="text-2xl font-bold text-foreground">Wezon</h1>
+          <p className="text-muted-foreground mt-2">Votre plateforme de voyage sécurisée</p>
         </div>
 
         <Card>
@@ -194,7 +223,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signin-email">Email</Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signin-email"
                         type="email"
@@ -211,7 +240,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signin-password">Mot de passe</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signin-password"
                         type="password"
@@ -227,7 +256,7 @@ const Auth = () => {
                   
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-to-r from-orange-500 to-red-500"
+                    className="w-full"
                     disabled={isLoading}
                   >
                     {isLoading ? 'Connexion...' : 'Se connecter'}
@@ -240,7 +269,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-name">Nom complet</Label>
                     <div className="relative">
-                      <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-name"
                         type="text"
@@ -257,7 +286,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-email"
                         type="email"
@@ -286,7 +315,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Mot de passe</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-password"
                         type="password"
@@ -298,12 +327,29 @@ const Auth = () => {
                         autoComplete="new-password"
                       />
                     </div>
-                    <p className="text-xs text-gray-500">Minimum 6 caractères</p>
+                    {/* Password strength indicator */}
+                    {password.length > 0 && (
+                      <div className="space-y-1">
+                        <div className="flex gap-1">
+                          {[1,2,3,4,5].map(i => (
+                            <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${
+                              passwordStrength >= i 
+                                ? i <= 2 ? 'bg-destructive' : i <= 3 ? 'bg-accent' : 'bg-green-500'
+                                : 'bg-muted'
+                            }`} />
+                          ))}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {passwordStrength <= 2 ? 'Faible' : passwordStrength <= 3 ? 'Moyen' : passwordStrength <= 4 ? 'Fort' : 'Très fort'}
+                          {' — '} Min 8 car., majuscule, chiffre, caractère spécial
+                        </p>
+                      </div>
+                    )}
                   </div>
                   
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-to-r from-orange-500 to-red-500"
+                    className="w-full"
                     disabled={isLoading}
                   >
                     {isLoading ? 'Création...' : 'Créer un compte'}
@@ -312,7 +358,7 @@ const Auth = () => {
               </TabsContent>
             </Tabs>
 
-            <div className="mt-6 text-center text-sm text-gray-500">
+            <div className="mt-6 text-center text-sm text-muted-foreground">
               <p className="flex items-center justify-center gap-1">
                 <Shield className="h-3 w-3" />
                 Connexion 100% sécurisée
@@ -321,7 +367,7 @@ const Auth = () => {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

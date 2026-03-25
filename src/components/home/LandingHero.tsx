@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -46,7 +47,12 @@ export const LandingHero = () => {
       
       <div className="relative z-10 py-12 lg:py-20">
         {/* Top badges */}
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
+        <motion.div 
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-wrap justify-center gap-2 mb-8"
+        >
           <Badge variant="secondary" className="px-4 py-1.5 text-sm bg-primary/10 text-primary border-primary/20">
             <Sparkles className="h-3.5 w-3.5 mr-1.5" />
             #1 Plateforme Voyage Afrique de l'Ouest
@@ -55,10 +61,14 @@ export const LandingHero = () => {
             <Star className="h-3.5 w-3.5 mr-1.5 fill-accent text-accent" />
             4.9/5 - 10,000+ avis
           </Badge>
-        </div>
+        </motion.div>
 
-        {/* Main headline */}
-        <div className="text-center max-w-4xl mx-auto mb-10">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="text-center max-w-4xl mx-auto mb-10"
+        >
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
             Découvrez l'
             <span className="text-gradient">Afrique de l'Ouest</span>
@@ -91,10 +101,14 @@ export const LandingHero = () => {
               Voir les Expériences
             </Button>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Feature cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12"
+        >
           {features.map((feature, index) => (
             <div 
               key={index}
@@ -107,7 +121,7 @@ export const LandingHero = () => {
               <p className="text-sm text-muted-foreground">{feature.sublabel}</p>
             </div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Countries strip */}
         <div className="text-center">

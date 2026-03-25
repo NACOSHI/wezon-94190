@@ -56,8 +56,10 @@ const CarRentalServices = lazy(() => import("./components/CarRentalServices"));
 const WezonServicesOverview = lazy(() => import("./components/WezonServicesOverview"));
 const GuestMap = lazy(() => import("./pages/GuestMap"));
 
-// Loading fallback
-const PageLoader = () => (
+// Loading fallback with skeleton
+const PageLoader = React.lazy(() => import("@/components/optimization/EnhancedPageLoader").then(m => ({ default: m.EnhancedPageLoader })));
+
+const PageLoaderFallback = () => (
   <div className="flex items-center justify-center min-h-[60vh]">
     <div className="flex flex-col items-center gap-4">
       <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
@@ -104,7 +106,7 @@ const TelemetryWrapper = ({ children }: { children: React.ReactNode }) => {
 // Helper for protected lazy routes
 const ProtectedLazy = ({ children }: { children: React.ReactNode }) => (
   <AuthGuard>
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<PageLoaderFallback />}>
       {children}
     </Suspense>
   </AuthGuard>
