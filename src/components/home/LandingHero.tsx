@@ -63,8 +63,12 @@ export const LandingHero = () => {
           </Badge>
         </motion.div>
 
-        {/* Main headline */}
-        <div className="text-center max-w-4xl mx-auto mb-10">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="text-center max-w-4xl mx-auto mb-10"
+        >
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
             Découvrez l'
             <span className="text-gradient">Afrique de l'Ouest</span>
