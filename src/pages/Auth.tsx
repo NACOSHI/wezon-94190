@@ -107,7 +107,7 @@ const Auth = () => {
     e.preventDefault();
     setError('');
     
-    const validationError = validateInput(email, password);
+    const validationError = validateSignIn();
     if (validationError) {
       setError(validationError);
       return;
