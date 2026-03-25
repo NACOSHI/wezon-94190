@@ -140,7 +140,7 @@ export const LandingHero = () => {
                 {country.name}
               </Badge>
             ))}
-          </div>
+        </motion.div>
         </div>
 
         {/* Trust indicators */}
