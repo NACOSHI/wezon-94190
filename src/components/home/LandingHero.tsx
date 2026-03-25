@@ -103,8 +103,12 @@ export const LandingHero = () => {
           </div>
         </div>
 
-        {/* Feature cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12"
+        >
           {features.map((feature, index) => (
             <div 
               key={index}
