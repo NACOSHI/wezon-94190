@@ -60,26 +60,48 @@ const Auth = () => {
     return () => subscription.unsubscribe();
   }, [navigate, toast, checkDevice]);
 
-  const validateInput = (email: string, password: string, isSignUp: boolean = false) => {
-    if (!email || !password) {
-      return "Veuillez remplir tous les champs obligatoires";
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const validateSignIn = () => {
+    const result = signInSchema.safeParse({ email, password });
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      result.error.errors.forEach(err => {
+        errors[err.path[0] as string] = err.message;
+      });
+      setFieldErrors(errors);
+      return result.error.errors[0].message;
     }
-    
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return "Veuillez entrer une adresse email valide";
-    }
-    
-    if (password.length < 6) {
-      return "Le mot de passe doit contenir au moins 6 caractères";
-    }
-    
-    if (isSignUp && !fullName.trim()) {
-      return "Veuillez entrer votre nom complet";
-    }
-    
+    setFieldErrors({});
     return null;
   };
+
+  const validateSignUp = () => {
+    const result = signUpSchema.safeParse({ email, password, fullName, phone: phone || undefined });
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      result.error.errors.forEach(err => {
+        errors[err.path[0] as string] = err.message;
+      });
+      setFieldErrors(errors);
+      return result.error.errors[0].message;
+    }
+    setFieldErrors({});
+    return null;
+  };
+
+  // Password strength indicator
+  const getPasswordStrength = (pw: string) => {
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[a-z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return score;
+  };
+
+  const passwordStrength = getPasswordStrength(password);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
