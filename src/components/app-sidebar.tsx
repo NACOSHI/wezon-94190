@@ -36,6 +36,7 @@ import {
 
 const navigationItems = [
   { title: 'Accueil', url: '/', icon: Home },
+  { title: 'Mes Réservations', url: '/bookings', icon: CreditCard },
   { title: 'Logements', url: '/properties', icon: Building },
   { title: 'Restaurants', url: '/restaurants', icon: UtensilsCrossed },
   { title: 'Location Voitures', url: '/car-rentals', icon: Car },
@@ -47,7 +48,6 @@ const navigationItems = [
 
 const userItems = [
   { title: 'Mon Profil', url: '/profile', icon: User },
-  { title: 'Mes Réservations', url: '/bookings', icon: CreditCard },
   { title: 'Programme Fidélité', url: '/loyalty', icon: Gift },
   { title: 'Notifications', url: '/notifications', icon: Bell },
   { title: 'Sécurité', url: '/security', icon: Shield },
