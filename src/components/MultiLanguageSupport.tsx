@@ -704,7 +704,7 @@ const MultiLanguageSupport = () => {
 
         <div className="mt-4 text-xs text-gray-600">
           <div className="flex flex-wrap gap-2">
-            <Badge variant="outline">13 langues</Badge>
+            <Badge variant="outline">25 langues</Badge>
             <Badge variant="outline">Interface traduite</Badge>
             <Badge variant="outline">Support RTL</Badge>
             <Badge variant="outline">Support client</Badge>
