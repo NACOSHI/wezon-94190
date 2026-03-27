@@ -606,6 +606,16 @@ const MultiLanguageSupport = () => {
   const languages = [
     { code: 'fr', name: 'Français', flag: '🇫🇷', region: 'International' },
     { code: 'en', name: 'English', flag: '🇬🇧', region: 'International' },
+    { code: 'es', name: 'Español', flag: '🇪🇸', region: 'International' },
+    { code: 'pt', name: 'Português', flag: '🇧🇷', region: 'International' },
+    { code: 'de', name: 'Deutsch', flag: '🇩🇪', region: 'Europe' },
+    { code: 'it', name: 'Italiano', flag: '🇮🇹', region: 'Europe' },
+    { code: 'nl', name: 'Nederlands', flag: '🇳🇱', region: 'Europe' },
+    { code: 'pl', name: 'Polski', flag: '🇵🇱', region: 'Europe' },
+    { code: 'tr', name: 'Türkçe', flag: '🇹🇷', region: 'Europe/Asia' },
+    { code: 'ja', name: '日本語', flag: '🇯🇵', region: 'Asia' },
+    { code: 'ko', name: '한국어', flag: '🇰🇷', region: 'Asia' },
+    { code: 'hi', name: 'हिन्दी', flag: '🇮🇳', region: 'Asia' },
     { code: 'zh', name: '简体中文', flag: '🇨🇳', region: 'China' },
     { code: 'zht', name: '繁體中文', flag: '🇹🇼', region: 'Taiwan/Hong Kong' },
     { code: 'ru', name: 'Русский', flag: '🇷🇺', region: 'Russia' },
@@ -616,7 +626,8 @@ const MultiLanguageSupport = () => {
     { code: 'twi', name: 'Twi (Akan)', flag: '🇬🇭', region: 'Ghana Centre' },
     { code: 'dioula', name: 'Dioula', flag: '🇨🇮', region: 'Côte d\'Ivoire Nord' },
     { code: 'moore', name: 'Mooré', flag: '🇧🇫', region: 'Burkina Faso' },
-    { code: 'fon', name: 'Fon (Fɔ̀ngbè)', flag: '🇧🇯', region: 'Bénin Sud' }
+    { code: 'fon', name: 'Fon (Fɔ̀ngbè)', flag: '🇧🇯', region: 'Bénin Sud' },
+    { code: 'wolof', name: 'Wolof', flag: '🇸🇳', region: 'Sénégal' },
   ];
 
   return (

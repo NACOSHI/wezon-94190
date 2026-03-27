@@ -56,7 +56,7 @@ const LanguageSelector = () => {
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40">
+      <DropdownMenuContent align="end" className="w-48 max-h-80 overflow-y-auto">
         {languages.map((language) => (
           <DropdownMenuItem
             key={language.code}
