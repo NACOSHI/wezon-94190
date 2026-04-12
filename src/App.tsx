@@ -16,6 +16,7 @@ import { SearchProvider } from "./contexts/SearchContext";
 import { CountryProvider } from "./contexts/CountryContext";
 import AuthGuard from "./components/AuthGuard";
 import LovableAIAssistant from "./components/LovableAIAssistant";
+import { AdminAccessGate } from "./components/security/AdminAccessGate";
 
 // Eagerly loaded (critical path)
 import Auth from "./pages/Auth";
@@ -170,20 +171,28 @@ const App = () => (
                         </ProtectedLazy>
                       } />
                       
-                      {/* Admin */}
-                      <Route path="/admin/agents" element={<ProtectedLazy><AdminAgents /></ProtectedLazy>} />
+                      {/* Admin — Protected by Master Password */}
+                      <Route path="/admin/agents" element={
+                        <ProtectedLazy>
+                          <AdminAccessGate><AdminAgents /></AdminAccessGate>
+                        </ProtectedLazy>
+                      } />
                       <Route path="/admin/availability-check" element={
                         <ProtectedLazy>
-                          <div className="container mx-auto p-6">
-                            <AvailabilityCheckSystem isAdminView={true} />
-                          </div>
+                          <AdminAccessGate>
+                            <div className="container mx-auto p-6">
+                              <AvailabilityCheckSystem isAdminView={true} />
+                            </div>
+                          </AdminAccessGate>
                         </ProtectedLazy>
                       } />
                       <Route path="/admin/payment-tracking" element={
                         <ProtectedLazy>
-                          <div className="container mx-auto p-6">
-                            <WestAfricanPaymentTracking isAdminView={true} />
-                          </div>
+                          <AdminAccessGate>
+                            <div className="container mx-auto p-6">
+                              <WestAfricanPaymentTracking isAdminView={true} />
+                            </div>
+                          </AdminAccessGate>
                         </ProtectedLazy>
                       } />
                       
