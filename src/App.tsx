@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ServiceWorkerProvider } from "@/components/optimization/ServiceWorker";
 import { AccessibilityWrapper } from "@/components/AccessibilityWrapper";
+import { AntiTrackingShield } from "@/components/security/AntiTrackingShield";
 import { useCrashTelemetry } from "@/hooks/useCrashTelemetry";
 import { SOSButton } from "@/components/SOSButton";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
@@ -114,6 +115,7 @@ const ProtectedLazy = ({ children }: { children: React.ReactNode }) => (
 
 const App = () => (
   <ServiceWorkerProvider>
+    <AntiTrackingShield />
     <QueryClientProvider client={queryClient}>
       <AccessibilityWrapper>
         <ThemeProvider
