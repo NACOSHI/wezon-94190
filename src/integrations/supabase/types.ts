@@ -547,6 +547,65 @@ export type Database = {
           },
         ]
       }
+      diaspora_claim_codes: {
+        Row: {
+          beneficiary_name: string | null
+          beneficiary_phone: string
+          booker_id: string
+          checked_in_at: string | null
+          claim_code: string
+          claimed_at: string | null
+          created_at: string
+          diaspora_booking_id: string | null
+          expires_at: string
+          id: string
+          metadata: Json | null
+          payout_released_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          beneficiary_name?: string | null
+          beneficiary_phone: string
+          booker_id: string
+          checked_in_at?: string | null
+          claim_code: string
+          claimed_at?: string | null
+          created_at?: string
+          diaspora_booking_id?: string | null
+          expires_at?: string
+          id?: string
+          metadata?: Json | null
+          payout_released_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          beneficiary_name?: string | null
+          beneficiary_phone?: string
+          booker_id?: string
+          checked_in_at?: string | null
+          claim_code?: string
+          claimed_at?: string | null
+          created_at?: string
+          diaspora_booking_id?: string | null
+          expires_at?: string
+          id?: string
+          metadata?: Json | null
+          payout_released_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_claim_codes_diaspora_booking_id_fkey"
+            columns: ["diaspora_booking_id"]
+            isOneToOne: false
+            referencedRelation: "diaspora_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diaspora_notifications: {
         Row: {
           created_at: string
@@ -1418,6 +1477,59 @@ export type Database = {
         }
         Relationships: []
       }
+      proof_of_presence: {
+        Row: {
+          agent_id: string
+          bundle_hash: string
+          captured_at: string
+          created_at: string
+          device_metadata: Json | null
+          id: string
+          latitude: number
+          longitude: number
+          photo_hash: string
+          photo_url: string
+          property_id: string
+          verification_id: string | null
+        }
+        Insert: {
+          agent_id: string
+          bundle_hash: string
+          captured_at: string
+          created_at?: string
+          device_metadata?: Json | null
+          id?: string
+          latitude: number
+          longitude: number
+          photo_hash: string
+          photo_url: string
+          property_id: string
+          verification_id?: string | null
+        }
+        Update: {
+          agent_id?: string
+          bundle_hash?: string
+          captured_at?: string
+          created_at?: string
+          device_metadata?: Json | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          photo_hash?: string
+          photo_url?: string
+          property_id?: string
+          verification_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proof_of_presence_verification_id_fkey"
+            columns: ["verification_id"]
+            isOneToOne: false
+            referencedRelation: "property_verifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       properties: {
         Row: {
           amenities: string[] | null
@@ -1607,6 +1719,36 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      search_outbox: {
+        Row: {
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          operation: string
+          payload: Json | null
+          processed: boolean
+        }
+        Insert: {
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          operation: string
+          payload?: Json | null
+          processed?: boolean
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          operation?: string
+          payload?: Json | null
+          processed?: boolean
         }
         Relationships: []
       }
@@ -2029,6 +2171,33 @@ export type Database = {
           updated_at?: string
           vehicle_type?: string
           year?: number
+        }
+        Relationships: []
+      }
+      webhook_events: {
+        Row: {
+          event_type: string
+          external_event_id: string
+          id: string
+          payload: Json | null
+          processed_at: string
+          provider: string
+        }
+        Insert: {
+          event_type: string
+          external_event_id: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string
+          provider: string
+        }
+        Update: {
+          event_type?: string
+          external_event_id?: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string
+          provider?: string
         }
         Relationships: []
       }
