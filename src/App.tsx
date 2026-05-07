@@ -44,6 +44,8 @@ const AdminAgents = lazy(() => import("./pages/AdminAgents"));
 const LoyaltyPage = lazy(() => import("./pages/LoyaltyPage"));
 const Donations = lazy(() => import("./pages/Donations"));
 const Tools = lazy(() => import("./pages/Tools"));
+const AgentVerification = lazy(() => import("./pages/AgentVerification"));
+const ClaimGift = lazy(() => import("./pages/ClaimGift"));
 
 // Lazy loaded components used as pages
 const HostImageUpload = lazy(() => import("./components/HostImageUpload"));
@@ -218,6 +220,10 @@ const App = () => (
                         <ProtectedLazy><div className="container mx-auto p-6"><WezonServicesOverview /></div></ProtectedLazy>
                       } />
                       <Route path="/guest-map" element={<ProtectedLazy><GuestMap /></ProtectedLazy>} />
+                      <Route path="/agent" element={<ProtectedLazy><AgentVerification /></ProtectedLazy>} />
+                      <Route path="/claim" element={
+                        <Suspense fallback={<PageLoaderFallback />}><ClaimGift /></Suspense>
+                      } />
                       
                       <Route path="*" element={<NotFound />} />
                     </Routes>
