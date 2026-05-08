@@ -5,7 +5,11 @@ import { LazyImage } from "@/components/optimization/LazyImage";
 import { Star, MapPin, Wifi, Car, Utensils, Snowflake, Sparkles } from 'lucide-react';
 import { CurrencyDisplay } from '@/components/CurrencyDisplay';
 import { AgentVerifiedBadge } from '@/components/VerificationBadge';
+import { VerificationStatusBadge } from '@/components/VerificationStatusBadge';
+import { useVerificationStatus } from '@/hooks/useVerificationStatus';
 import { PropertyBookingDialog } from './PropertyBookingDialog';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Service {
   name: string;
@@ -34,6 +38,8 @@ interface PropertyCardProps {
 
 const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const propertyUuid = typeof property.id === 'string' && UUID_RE.test(property.id) ? property.id : null;
+  const { verification } = useVerificationStatus(propertyUuid);
 
   const getAmenityIcon = useMemo(() => (amenity: string) => {
     switch (amenity.toLowerCase()) {
@@ -78,11 +84,17 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
           <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-background/90 text-foreground hover:bg-background text-xs">
             {property.type}
           </Badge>
-          {property.isVerifiedByAgent && (
-            <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
-              <AgentVerifiedBadge size="sm" />
-            </div>
-          )}
+          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 flex flex-col gap-1 items-start">
+            {property.isVerifiedByAgent && <AgentVerifiedBadge size="sm" />}
+            {verification && (
+              <VerificationStatusBadge
+                status={verification.status}
+                rejectionReason={verification.rejection_reason}
+                verifiedAt={verification.verified_at}
+                size="sm"
+              />
+            )}
+          </div>
           <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-background/90 rounded-full px-2 py-1 flex items-center gap-1">
             <Star className="h-3 w-3 fill-accent text-accent" />
             <span className="text-xs font-medium text-foreground">{property.rating}</span>
