@@ -41,6 +41,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const Security = lazy(() => import("./pages/Security"));
 const Help = lazy(() => import("./pages/Help"));
 const AdminAgents = lazy(() => import("./pages/AdminAgents"));
+const AdminVerifications = lazy(() => import("./pages/AdminVerifications"));
 const LoyaltyPage = lazy(() => import("./pages/LoyaltyPage"));
 const Donations = lazy(() => import("./pages/Donations"));
 const Tools = lazy(() => import("./pages/Tools"));
@@ -177,6 +178,11 @@ const App = () => (
                       <Route path="/admin/agents" element={
                         <ProtectedLazy>
                           <AdminAccessGate><AdminAgents /></AdminAccessGate>
+                        </ProtectedLazy>
+                      } />
+                      <Route path="/admin/verifications" element={
+                        <ProtectedLazy>
+                          <AdminAccessGate><AdminVerifications /></AdminAccessGate>
                         </ProtectedLazy>
                       } />
                       <Route path="/admin/availability-check" element={
