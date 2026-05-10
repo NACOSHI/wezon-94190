@@ -47,6 +47,10 @@ const Donations = lazy(() => import("./pages/Donations"));
 const Tools = lazy(() => import("./pages/Tools"));
 const AgentVerification = lazy(() => import("./pages/AgentVerification"));
 const ClaimGift = lazy(() => import("./pages/ClaimGift"));
+const Safety = lazy(() => import("./pages/Safety"));
+const AdminFraud = lazy(() => import("./pages/AdminFraud"));
+const TripShareView = lazy(() => import("./pages/TripShareView"));
+const IDCaptureFlow = lazy(() => import("./components/identity/IDCaptureFlow"));
 
 // Lazy loaded components used as pages
 const HostImageUpload = lazy(() => import("./components/HostImageUpload"));
@@ -229,6 +233,16 @@ const App = () => (
                       <Route path="/agent" element={<ProtectedLazy><AgentVerification /></ProtectedLazy>} />
                       <Route path="/claim" element={
                         <Suspense fallback={<PageLoaderFallback />}><ClaimGift /></Suspense>
+                      } />
+                      <Route path="/safety" element={<ProtectedLazy><Safety /></ProtectedLazy>} />
+                      <Route path="/identity" element={
+                        <ProtectedLazy><div className="container mx-auto p-6 max-w-2xl"><IDCaptureFlow /></div></ProtectedLazy>
+                      } />
+                      <Route path="/trip/:token" element={
+                        <Suspense fallback={<PageLoaderFallback />}><TripShareView /></Suspense>
+                      } />
+                      <Route path="/admin/fraud" element={
+                        <ProtectedLazy><AdminAccessGate><AdminFraud /></AdminAccessGate></ProtectedLazy>
                       } />
                       
                       <Route path="*" element={<NotFound />} />
