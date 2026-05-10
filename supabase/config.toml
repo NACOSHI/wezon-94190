@@ -41,3 +41,21 @@ verify_jwt = false
 
 [functions.mobile-money-webhook]
 verify_jwt = false
+
+[functions.risk-score]
+verify_jwt = false
+
+[functions.image-dedup]
+verify_jwt = false
+
+[functions.id-ocr]
+verify_jwt = false
+
+[functions.face-compare]
+verify_jwt = false
+
+[functions.sos-dispatch]
+verify_jwt = false
+
+[functions.turnstile-verify]
+verify_jwt = false
