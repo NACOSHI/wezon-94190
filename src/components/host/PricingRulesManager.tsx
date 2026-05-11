@@ -22,6 +22,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { PricingAnomalyNudge } from './PricingAnomalyNudge';
 
 interface PricingRule {
   id?: string;
@@ -226,6 +227,7 @@ export const PricingRulesManager: React.FC<PricingRulesManagerProps> = ({
 
   return (
     <div className="space-y-6">
+      <PricingAnomalyNudge propertyId={propertyId} />
       <Tabs defaultValue="rules" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="rules" className="flex items-center gap-2">
