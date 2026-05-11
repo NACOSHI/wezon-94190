@@ -1,87 +1,100 @@
-# Trust, Safety & Fraud Suite
+# Wezon — Voice, Pricing, Cleaning, Restaurants & Infra Plan
 
-This is a large initiative spanning fraud detection, identity verification, and traveler safety. I'll ship it in 3 phases so each one is reviewable and functional. Confirm the plan (or trim phases) and I'll start with Phase 1.
+This is a large, multi-domain request. I'll ship in **5 phases**, each independently usable. Approve all-at-once or pick which phases to start with.
 
-## Phase 1 — Fraud & Risk Engine (Sift-style)
+---
 
-**Database (new tables)**
-- `risk_signals` — every event scored (login, booking, payout, listing change) with feature vector + score 0–100
-- `device_fingerprints` — extends `known_devices` with hash, IP ASN, GPU, audio, fonts, suspected emulator/VPN flags
-- `image_hashes` — perceptual hash (pHash) of every property/listing image to detect duplicates across hosts
-- `pricing_baselines` — rolling median price by city/type; flag listings >3σ from baseline
-- `velocity_counters` — per-user/IP counters (bookings/hr, signups/IP/day, payout requests/week)
-- `payout_reviews` — payouts queued for manual review when risk > threshold
-- `fraud_rules` — admin-tunable rules (threshold, action: allow/review/block)
+## Phase A — Image Dedup + Pricing Anomaly Alerts
+**(Builds on existing `image_hashes` + `pricing_baselines` work — finishes the loop.)**
 
-**Edge functions**
-- `risk-score` — central scorer; receives event, returns score + decision (allow/challenge/block)
-- `image-dedup` — pHash on upload, queries Postgres for collisions
-- `pricing-anomaly` — nightly cron updates baselines, flags outliers
-- `payout-monitor` — checks new bookings on host, KYC status, dispute rate, geo-mismatch
-- `turnstile-verify` — server-side validation of Cloudflare Turnstile tokens
+1. **Property upload pHash gate**
+   - Wire `HostImageUpload.tsx` to call `image-dedup` edge function on every photo before save.
+   - Show inline warning + block submission if Hamming distance ≤ 6 against another host's listing (allow same host re-use).
+   - Admin override panel inside `/admin/fraud` → "Image Collisions" tab.
 
-**Client**
-- `<TurnstileWidget>` on signup, login (after 2 fails), booking, payout request
-- `useRiskScore()` hook reports session events
-- Enhanced `useDeviceFingerprint` with FingerprintJS-style entropy (canvas, audio, WebGL, fonts)
-- Admin `/admin/fraud` console: live risk feed, rule editor, payout review queue
+2. **Abnormal pricing detection**
+   - New edge function `pricing-anomaly`: for each property, compute z-score of `price_per_night` vs rolling 30-day baseline grouped by `(city, property_type)`.
+   - New table `pricing_baselines` (city, type, mean, stddev, sample_size, computed_at) — refreshed nightly via `pg_cron`.
+   - New table `pricing_alerts` (property_id, z_score, baseline_mean, severity, status).
+   - Alert thresholds: |z|>2 = warn, |z|>3 = block-listing-until-reviewed.
+   - Surface in `PricingRulesManager.tsx` (host-facing nudge: "Your price is 3.2× the city avg") + `/admin/fraud` "Pricing Outliers" tab.
 
-**Secrets needed**: `TURNSTILE_SITE_KEY` (public, in code), `TURNSTILE_SECRET_KEY`
+---
 
-## Phase 2 — Identity Verification (OCR + Face Match)
+## Phase B — Voice & AI Booking Suite
+Languages prioritized: **Ewe, Hausa, Twi, Fon** + French/English fallback.
 
-**Storage bucket**: `identity-documents` (private, signed URLs only)
+1. **Speech-to-booking flow**
+   - New edge function `voice-to-booking`: accepts audio blob → Gemini 2.5 Pro (multimodal audio) → extracts `{intent, city, dates, guests, budget}` JSON → returns prefilled booking draft.
+   - Frontend: `<VoiceBookingButton>` component (mic + waveform), drops into `GlobalSearchBar` and `PropertyBookingDialog`.
 
-**Edge functions**
-- `id-ocr` — uses Lovable AI (`google/gemini-2.5-pro` vision) to extract MRZ/fields from passport/national ID; validates checksums
-- `face-compare` — extracts face embedding from ID + selfie via Gemini vision, returns similarity score
-- `kyc-decide` — combines OCR confidence + face match + risk score → verified / review / rejected
+2. **Voice search in local languages**
+   - Same pipeline as above but routes result into `SearchContext` (no booking commit).
+   - Language auto-detection; if confidence low, ask user to confirm transcript before searching.
 
-**Tables**
-- Extend `id_verifications` with `mrz_data`, `ocr_confidence`, `face_match_score`, `liveness_score`
-- `kyc_review_queue` for borderline cases
+3. **WhatsApp voice booking**
+   - Extend existing `WhatsAppBooking.tsx` flow: when user sends a voice note via WhatsApp Cloud API webhook → new edge function `whatsapp-voice-handler` downloads audio → reuses `voice-to-booking` → replies with bookable link.
+   - Requires: `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (will request via add_secret in Phase B kickoff).
 
-**Client**
-- `<IDCaptureFlow>` — guided capture (front, back, selfie with liveness prompt: blink/turn)
-- Status timeline shown to user
-- Admin review UI in `/admin/verifications` (extends existing page)
+4. **AI call assistant**
+   - Twilio `<Stream>` webhook → bidirectional audio to Gemini Live → handles inbound calls in local languages, books via same backend.
+   - New edge function `call-assistant-twiml` returning TwiML.
+   - Requires: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`.
 
-## Phase 3 — Traveler Safety Suite
+---
 
-**Tables**
-- `emergency_contacts` — user's trusted contacts (name, phone, relationship, notify_on_sos)
-- `embassy_directory` — seeded list of embassies for 7 WA countries × major source countries
-- `trip_shares` — live location share tokens (TTL, recipient list)
-- `safe_zones` — curated safe areas (police, hospitals, hotels) with geo
-- `sos_events` — every SOS press logged with location, recipients notified
-- `ride_preferences` — `women_only_driver`, language, accessibility
+## Phase C — Dynamic Pricing Engine v2
+Extends existing `calculate-dynamic-price`.
 
-**Edge functions**
-- `sos-dispatch` — sends SMS + WhatsApp + push to contacts + nearest embassy + Wezon ops
-- `trip-share-broadcast` — pushes location updates via Realtime to share recipients
-- `safe-zone-recommend` — given lat/lng, returns nearest safe zones + risk overlay
+1. **Event-based pricing** — already partially wired via `local_events`; add UI in `LocalEventsManager` for impact heatmap.
+2. **Seasonal demand** — new `demand_curves` table (city × month × demand_index); nightly job recomputes from booking history.
+3. **Airport surge detection** — new edge function `airport-surge-monitor` polls airport_transfers volume; when arrivals in next 7d > 1.5× baseline for an airport_code, applies surge multiplier to nearby properties (radius 25km).
+4. **Occupancy optimization** — pricing function reads `bookings` 30d-forward occupancy %; auto-suggests price adjustments to host (not auto-applied) via `pricing_suggestions` table + dashboard widget.
 
-**Client pages/components**
-- Enhance existing `<SOSButton>` — countdown, hold-to-cancel, sends GPS
-- `/safety` page hub:
-  - Emergency contacts manager
-  - Embassy directory with one-tap call
-  - Live trip sharing toggle + share link
-  - Safe zone map overlay
-- Ride booking flow gets a "Women-only driver" toggle (filters drivers with `gender=female` + `accepts_women_only=true`)
+---
 
-## Tech Notes
+## Phase D — Smart Cleaning Dispatch v2
 
-- Turnstile chosen over reCAPTCHA: lower friction, privacy-first, free.
-- All ML inference uses Lovable AI (no extra keys needed for OCR/face).
-- pHash via `blockhash-core` (pure JS, runs in edge function).
-- Realtime trip sharing uses Supabase Realtime channels with TTL'd RLS.
-- Diaspora/tourist women-only filter respects local driver opt-in (we don't infer gender; drivers self-declare in profile).
+1. **AI scheduling** — `cleaning-ai-dispatch` edge function: solves cleaner-to-job assignment using nearest-cleaner + rating + availability; runs on `cleaning_schedules` insert trigger.
+2. **Route optimization** — Mapbox Optimization API (already have `MAPBOX_PUBLIC_TOKEN`) clusters daily jobs per cleaner into optimal routes; surfaces in new `CleanerRouteMap` component.
+3. **Cleaner rating system** — extend `community_reviews` with `entity_type='cleaner'`; add post-clean rating prompt to host dashboard.
+4. **Auto-photo inspection** — cleaner uploads before/after photos → Gemini Vision compares → produces `cleanliness_score` + flag list (stored in `cleaning_inspections`).
+5. **Inventory tracking** — new `property_inventory` table (item, qty, threshold); cleaner marks consumed items; auto-alert host when below threshold.
 
-## Open Questions
+---
 
-1. **Face match model** — Gemini Vision is fast but not specialized. Acceptable for MVP, or do you want me to wire a dedicated provider (AWS Rekognition / Azure Face) later? Defaulting to Gemini.
-2. **Turnstile keys** — I'll request them after you approve Phase 1 (need a Cloudflare account, free).
-3. **Ship order** — proceed Phase 1 → 2 → 3, or prioritize differently (e.g. Safety first since user-visible)?
+## Phase E — Restaurant Social & Diaspora Features
 
-Reply with **"go"** to start Phase 1, or tell me which phase to start with.
+1. **Chef livestreams via host's social media** — new `chef_livestreams` table (restaurant_id, platform: youtube/instagram/tiktok/facebook, stream_url, scheduled_at). Embed live player in `RestaurantCard`. No streaming infra — we just aggregate.
+2. **Local dish discovery** — new `local_dishes` table (name, region, ingredients, restaurants[]); `/dishes` page with country filter.
+3. **AI food recommendations** — `food-recommend` edge function: takes user history + location + diet → Gemini → returns ranked dishes/restaurants. Widget on `Restaurants.tsx`.
+4. **Food influencer integration** — `food_influencers` table; influencers can claim a profile, tag restaurants in posts (Instagram oEmbed), earn affiliate cut on bookings.
+5. **Diaspora "send meals home"** — extends `diaspora_bookings`: new `meal_gift` flag → booker pays, beneficiary receives meal code redeemable at partner restaurant. Reuses `diaspora_claim_codes` infra.
+
+---
+
+## Phase F — Infrastructure Recommendations
+These are **ops decisions**, not code I can ship without external accounts. I'll prep integration code for each but you'll need to provide keys/DNS:
+
+| Tool | What I'll do | What you provide |
+|---|---|---|
+| **Cloudflare CDN + WAF** | Document DNS cutover; add `cf-connecting-ip` to firewall logs | Cloudflare account, point DNS |
+| **Sentry** | Add `@sentry/react` + edge function error capture | `SENTRY_DSN` |
+| **PostHog** | Add SDK with auto-capture + feature flags hook | `POSTHOG_API_KEY` |
+| **Resend** | Wire transactional email scaffold (booking confirms, payouts) | `RESEND_API_KEY` + verified domain |
+| **Twilio SMS fallback** | Wire fallback when Mixx SMS fails | `TWILIO_*` (shared with Phase B) |
+| **ClickHouse** | Add async event forwarder edge function | ClickHouse Cloud creds |
+
+---
+
+## Recommended ship order
+**A → C → D → B → E → F**
+Rationale: A & C are pure backend/UI on existing schemas (zero new secrets, ships today). D needs Mapbox (already have). B & E need new external keys. F is ops.
+
+## Open questions before I start
+1. **Confirm ship order** above, or different priority?
+2. **Phase B keys**: ready to add WhatsApp Cloud API + Twilio creds, or defer Phase B?
+3. **Phase F**: which infra tools do you want now vs later? (Sentry + PostHog + Resend are quick wins.)
+4. **Voice languages**: Gemini handles Ewe/Twi/Hausa/Fon variably — OK to fall back to French transcript when confidence < 70%?
+
+Reply with answers (or just "proceed all, defer keys until needed") and I'll start with Phase A immediately.

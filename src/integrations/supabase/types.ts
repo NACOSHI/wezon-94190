@@ -1672,6 +1672,63 @@ export type Database = {
           },
         ]
       }
+      pricing_alerts: {
+        Row: {
+          baseline_mean: number
+          baseline_stddev: number
+          city: string | null
+          created_at: string
+          current_price: number
+          host_id: string | null
+          id: string
+          property_id: string
+          property_type: string | null
+          resolved_at: string | null
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          severity: string
+          status: string
+          updated_at: string
+          z_score: number
+        }
+        Insert: {
+          baseline_mean: number
+          baseline_stddev: number
+          city?: string | null
+          created_at?: string
+          current_price: number
+          host_id?: string | null
+          id?: string
+          property_id: string
+          property_type?: string | null
+          resolved_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          severity: string
+          status?: string
+          updated_at?: string
+          z_score: number
+        }
+        Update: {
+          baseline_mean?: number
+          baseline_stddev?: number
+          city?: string | null
+          created_at?: string
+          current_price?: number
+          host_id?: string | null
+          id?: string
+          property_id?: string
+          property_type?: string | null
+          resolved_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          severity?: string
+          status?: string
+          updated_at?: string
+          z_score?: number
+        }
+        Relationships: []
+      }
       pricing_baselines: {
         Row: {
           city: string
@@ -2956,6 +3013,7 @@ export type Database = {
         Args: { p_email: string; p_ip_address?: string; p_user_agent?: string }
         Returns: undefined
       }
+      refresh_pricing_baselines: { Args: never; Returns: number }
     }
     Enums: {
       app_role: "admin" | "host" | "user" | "agent"
