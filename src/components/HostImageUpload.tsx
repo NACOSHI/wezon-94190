@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { checkImageDuplicate } from '@/hooks/useImageDedup';
 
 interface ImageFile {
   id: string;
@@ -170,11 +171,29 @@ const HostImageUpload: React.FC<HostImageUploadProps> = ({
     const steps = 10;
     for (let i = 0; i <= steps; i++) {
       await new Promise(resolve => setTimeout(resolve, 200));
-      setImages(prev => prev.map(img => 
-        img.id === imageId 
+      setImages(prev => prev.map(img =>
+        img.id === imageId
           ? { ...img, progress: (i / steps) * 100, status: i === steps ? 'uploaded' : 'uploading' }
           : img
       ));
+    }
+
+    // After upload, run duplicate detection (best-effort, non-blocking)
+    const img = images.find(i => i.id === imageId);
+    if (img?.preview) {
+      try {
+        const result = await checkImageDuplicate({ image_url: img.preview, property_id: listingId });
+        if (result?.duplicate) {
+          toast.warning(`Image possiblement déjà utilisée ailleurs (${result.matches.length} correspondance(s))`, {
+            description: 'Cette photo ressemble à une image déjà publiée. Vérifiez avant de publier.',
+          });
+          setImages(prev => prev.map(i =>
+            i.id === imageId ? { ...i, status: 'failed' } : i
+          ));
+        }
+      } catch {
+        // dedup is non-blocking
+      }
     }
   };
 
