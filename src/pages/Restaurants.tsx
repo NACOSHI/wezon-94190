@@ -68,6 +68,11 @@ const Restaurants = () => {
           </header>
           
           <RestaurantGrid restaurants={mockRestaurants} />
+
+          <div className="mt-10 space-y-10">
+            <ChefLivestreams />
+            <LocalDishDiscovery />
+          </div>
         </div>
       </CompactLayout>
     </>
