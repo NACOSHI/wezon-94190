@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { MultiPropertyDashboard } from '@/components/host/MultiPropertyDashboard';
+import PricingSuggestions from '@/components/host/PricingSuggestions';
+import InventoryTracker from '@/components/host/InventoryTracker';
 import { Button } from '@/components/ui/button';
 import { Loader2, LogIn } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
