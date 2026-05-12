@@ -2,6 +2,8 @@ import React from 'react';
 import { CompactLayout } from "@/components/CompactLayout";
 import { SEOHead } from "@/components/optimization/SEOHead";
 import { RestaurantGrid } from "@/components/listings/RestaurantGrid";
+import ChefLivestreams from "@/components/restaurants/ChefLivestreams";
+import LocalDishDiscovery from "@/components/restaurants/LocalDishDiscovery";
 
 const mockRestaurants = [
   {
