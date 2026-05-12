@@ -98,6 +98,36 @@ export type Database = {
         }
         Relationships: []
       }
+      airport_surge: {
+        Row: {
+          active_until: string
+          airport_code: string
+          arrivals_7d: number
+          baseline: number
+          computed_at: string
+          id: string
+          surge_multiplier: number
+        }
+        Insert: {
+          active_until: string
+          airport_code: string
+          arrivals_7d?: number
+          baseline?: number
+          computed_at?: string
+          id?: string
+          surge_multiplier?: number
+        }
+        Update: {
+          active_until?: string
+          airport_code?: string
+          arrivals_7d?: number
+          baseline?: number
+          computed_at?: string
+          id?: string
+          surge_multiplier?: number
+        }
+        Relationships: []
+      }
       airport_transfers: {
         Row: {
           airline: string | null
@@ -313,6 +343,162 @@ export type Database = {
           },
         ]
       }
+      chef_livestreams: {
+        Row: {
+          chef_id: string | null
+          created_at: string
+          ended_at: string | null
+          id: string
+          is_live: boolean
+          platform: string
+          restaurant_id: string | null
+          scheduled_at: string | null
+          stream_url: string
+          thumbnail_url: string | null
+          title: string
+        }
+        Insert: {
+          chef_id?: string | null
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          is_live?: boolean
+          platform: string
+          restaurant_id?: string | null
+          scheduled_at?: string | null
+          stream_url: string
+          thumbnail_url?: string | null
+          title: string
+        }
+        Update: {
+          chef_id?: string | null
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          is_live?: boolean
+          platform?: string
+          restaurant_id?: string | null
+          scheduled_at?: string | null
+          stream_url?: string
+          thumbnail_url?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      cleaner_profiles: {
+        Row: {
+          city: string | null
+          created_at: string
+          currency: string
+          full_name: string
+          hourly_rate: number | null
+          id: string
+          is_available: boolean
+          latitude: number | null
+          longitude: number | null
+          phone: string | null
+          rating: number
+          total_jobs: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          currency?: string
+          full_name: string
+          hourly_rate?: number | null
+          id?: string
+          is_available?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          phone?: string | null
+          rating?: number
+          total_jobs?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          currency?: string
+          full_name?: string
+          hourly_rate?: number | null
+          id?: string
+          is_available?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          phone?: string | null
+          rating?: number
+          total_jobs?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cleaning_inspections: {
+        Row: {
+          after_photo_urls: string[]
+          ai_notes: string | null
+          before_photo_urls: string[]
+          cleaning_schedule_id: string
+          cleanliness_score: number | null
+          created_at: string
+          flags: Json
+          id: string
+        }
+        Insert: {
+          after_photo_urls?: string[]
+          ai_notes?: string | null
+          before_photo_urls?: string[]
+          cleaning_schedule_id: string
+          cleanliness_score?: number | null
+          created_at?: string
+          flags?: Json
+          id?: string
+        }
+        Update: {
+          after_photo_urls?: string[]
+          ai_notes?: string | null
+          before_photo_urls?: string[]
+          cleaning_schedule_id?: string
+          cleanliness_score?: number | null
+          created_at?: string
+          flags?: Json
+          id?: string
+        }
+        Relationships: []
+      }
+      cleaning_routes: {
+        Row: {
+          cleaner_id: string
+          computed_at: string
+          estimated_duration_min: number | null
+          id: string
+          ordered_schedule_ids: string[]
+          route_date: string
+          total_distance_km: number | null
+        }
+        Insert: {
+          cleaner_id: string
+          computed_at?: string
+          estimated_duration_min?: number | null
+          id?: string
+          ordered_schedule_ids?: string[]
+          route_date: string
+          total_distance_km?: number | null
+        }
+        Update: {
+          cleaner_id?: string
+          computed_at?: string
+          estimated_duration_min?: number | null
+          id?: string
+          ordered_schedule_ids?: string[]
+          route_date?: string
+          total_distance_km?: number | null
+        }
+        Relationships: []
+      }
       cleaning_schedules: {
         Row: {
           actual_duration: number | null
@@ -479,6 +665,33 @@ export type Database = {
         }
         Relationships: []
       }
+      demand_curves: {
+        Row: {
+          city: string
+          computed_at: string
+          demand_index: number
+          id: string
+          month: number
+          sample_size: number
+        }
+        Insert: {
+          city: string
+          computed_at?: string
+          demand_index?: number
+          id?: string
+          month: number
+          sample_size?: number
+        }
+        Update: {
+          city?: string
+          computed_at?: string
+          demand_index?: number
+          id?: string
+          month?: number
+          sample_size?: number
+        }
+        Relationships: []
+      }
       diaspora_bookings: {
         Row: {
           agent_escort_confirmed: boolean | null
@@ -497,6 +710,8 @@ export type Database = {
           id: string
           is_gift_booking: boolean | null
           local_currency: string
+          meal_gift: boolean | null
+          meal_redemption_code: string | null
           updated_at: string
         }
         Insert: {
@@ -516,6 +731,8 @@ export type Database = {
           id?: string
           is_gift_booking?: boolean | null
           local_currency?: string
+          meal_gift?: boolean | null
+          meal_redemption_code?: string | null
           updated_at?: string
         }
         Update: {
@@ -535,6 +752,8 @@ export type Database = {
           id?: string
           is_gift_booking?: boolean | null
           local_currency?: string
+          meal_gift?: boolean | null
+          meal_redemption_code?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1086,6 +1305,72 @@ export type Database = {
         }
         Relationships: []
       }
+      food_influencers: {
+        Row: {
+          affiliate_code: string | null
+          affiliate_rate: number | null
+          created_at: string
+          display_name: string
+          follower_count: number | null
+          handle: string | null
+          id: string
+          is_verified: boolean | null
+          platforms: Json
+          user_id: string
+        }
+        Insert: {
+          affiliate_code?: string | null
+          affiliate_rate?: number | null
+          created_at?: string
+          display_name: string
+          follower_count?: number | null
+          handle?: string | null
+          id?: string
+          is_verified?: boolean | null
+          platforms?: Json
+          user_id: string
+        }
+        Update: {
+          affiliate_code?: string | null
+          affiliate_rate?: number | null
+          created_at?: string
+          display_name?: string
+          follower_count?: number | null
+          handle?: string | null
+          id?: string
+          is_verified?: boolean | null
+          platforms?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      food_recommendations_log: {
+        Row: {
+          context: Json | null
+          created_at: string
+          id: string
+          query: string | null
+          recommendations: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          context?: Json | null
+          created_at?: string
+          id?: string
+          query?: string | null
+          recommendations?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string
+          id?: string
+          query?: string | null
+          recommendations?: Json | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       fraud_rules: {
         Row: {
           action: string
@@ -1377,6 +1662,48 @@ export type Database = {
           status?: string
           user_id?: string
           verification_id?: string
+        }
+        Relationships: []
+      }
+      local_dishes: {
+        Row: {
+          country: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          ingredients: string[] | null
+          is_spicy: boolean | null
+          is_vegetarian: boolean | null
+          name: string
+          popularity_score: number | null
+          region: string
+        }
+        Insert: {
+          country: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          ingredients?: string[] | null
+          is_spicy?: boolean | null
+          is_vegetarian?: boolean | null
+          name: string
+          popularity_score?: number | null
+          region: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          ingredients?: string[] | null
+          is_spicy?: boolean | null
+          is_vegetarian?: boolean | null
+          name?: string
+          popularity_score?: number | null
+          region?: string
         }
         Relationships: []
       }
@@ -1822,6 +2149,48 @@ export type Database = {
           },
         ]
       }
+      pricing_suggestions: {
+        Row: {
+          acted_at: string | null
+          created_at: string
+          current_price: number
+          host_id: string
+          id: string
+          occupancy_pct: number | null
+          property_id: string
+          reason: string
+          status: string
+          suggested_price: number
+          suggestion_type: string
+        }
+        Insert: {
+          acted_at?: string | null
+          created_at?: string
+          current_price: number
+          host_id: string
+          id?: string
+          occupancy_pct?: number | null
+          property_id: string
+          reason: string
+          status?: string
+          suggested_price: number
+          suggestion_type: string
+        }
+        Update: {
+          acted_at?: string | null
+          created_at?: string
+          current_price?: number
+          host_id?: string
+          id?: string
+          occupancy_pct?: number | null
+          property_id?: string
+          reason?: string
+          status?: string
+          suggested_price?: number
+          suggestion_type?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1965,6 +2334,42 @@ export type Database = {
           property_type?: Database["public"]["Enums"]["property_type"]
           title?: string
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      property_inventory: {
+        Row: {
+          host_id: string
+          id: string
+          item_name: string
+          last_restocked_at: string | null
+          property_id: string
+          quantity: number
+          threshold: number
+          unit: string | null
+          updated_at: string
+        }
+        Insert: {
+          host_id: string
+          id?: string
+          item_name: string
+          last_restocked_at?: string | null
+          property_id: string
+          quantity?: number
+          threshold?: number
+          unit?: string | null
+          updated_at?: string
+        }
+        Update: {
+          host_id?: string
+          id?: string
+          item_name?: string
+          last_restocked_at?: string | null
+          property_id?: string
+          quantity?: number
+          threshold?: number
+          unit?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
