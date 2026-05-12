@@ -62,3 +62,24 @@ verify_jwt = false
 
 [functions.pricing-anomaly]
 verify_jwt = false
+
+[functions.airport-surge-monitor]
+verify_jwt = false
+
+[functions.occupancy-optimization]
+verify_jwt = false
+
+[functions.cleaning-ai-dispatch]
+verify_jwt = false
+
+[functions.cleaning-photo-inspect]
+verify_jwt = false
+
+[functions.food-recommend]
+verify_jwt = false
+
+[functions.analytics-forward]
+verify_jwt = false
+
+[functions.transactional-email]
+verify_jwt = false

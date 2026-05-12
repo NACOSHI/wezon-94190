@@ -2,6 +2,8 @@ import React from 'react';
 import { CompactLayout } from "@/components/CompactLayout";
 import { SEOHead } from "@/components/optimization/SEOHead";
 import { RestaurantGrid } from "@/components/listings/RestaurantGrid";
+import ChefLivestreams from "@/components/restaurants/ChefLivestreams";
+import LocalDishDiscovery from "@/components/restaurants/LocalDishDiscovery";
 
 const mockRestaurants = [
   {
@@ -66,6 +68,11 @@ const Restaurants = () => {
           </header>
           
           <RestaurantGrid restaurants={mockRestaurants} />
+
+          <div className="mt-10 space-y-10">
+            <ChefLivestreams />
+            <LocalDishDiscovery />
+          </div>
         </div>
       </CompactLayout>
     </>
