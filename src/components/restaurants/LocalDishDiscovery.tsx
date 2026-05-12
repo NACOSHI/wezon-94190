@@ -10,16 +10,16 @@ export default function LocalDishDiscovery() {
   const [dishes, setDishes] = useState<any[]>([]);
   const [recs, setRecs] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const { selectedCountry } = useCountry();
+  const { country } = useCountry();
 
   useEffect(() => {
-    supabase.from('local_dishes').select('*').eq('country', selectedCountry?.code || 'TG').limit(20).then(({ data }) => setDishes(data || []));
-  }, [selectedCountry]);
+    supabase.from('local_dishes').select('*').eq('country', country).limit(20).then(({ data }) => setDishes(data || []));
+  }, [country]);
 
   const getRecs = async () => {
     setLoading(true);
     const { data } = await supabase.functions.invoke('food-recommend', {
-      body: { country: selectedCountry?.code || 'TG', query: 'popular local dishes' },
+      body: { country, query: 'popular local dishes' },
     });
     setRecs(data?.recommendations || []);
     setLoading(false);
