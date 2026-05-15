@@ -275,6 +275,7 @@ const Help = () => {
         </main>
       </div>
     </SidebarProvider>
+    </>
   );
 };
 
