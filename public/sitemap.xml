@@ -14,4 +14,9 @@
   <url><loc>https://wezon-app.lovable.app/safety</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://wezon-app.lovable.app/help</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://wezon-app.lovable.app/guest-map</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://wezon-app.lovable.app/auth</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://wezon-app.lovable.app/bookings</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://wezon-app.lovable.app/ratings</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://wezon-app.lovable.app/profile</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://wezon-app.lovable.app/notifications</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
 </urlset>
