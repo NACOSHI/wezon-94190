@@ -48,12 +48,35 @@ const mockRestaurants = [
 ];
 
 const Restaurants = () => {
+  const restaurantSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Restaurants en Afrique de l'Ouest",
+    "itemListElement": mockRestaurants.map((r, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "item": {
+        "@type": "Restaurant",
+        "name": r.name,
+        "address": { "@type": "PostalAddress", "addressLocality": r.location },
+        "servesCuisine": r.cuisine,
+        "priceRange": r.priceRange,
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": r.rating,
+          "reviewCount": r.reviews
+        }
+      }
+    }))
+  };
+
   return (
     <>
-      <SEOHead 
+      <SEOHead
         title="Restaurants Authentiques d'Afrique de l'Ouest | Wezon"
         description="Savourez la cuisine traditionnelle et moderne dans les meilleurs restaurants du Togo, Bénin et Burkina Faso."
         keywords="restaurants Togo, cuisine africaine, restaurants Lomé, gastronomie Cotonou"
+        structuredData={restaurantSchema}
       />
       
       <CompactLayout>

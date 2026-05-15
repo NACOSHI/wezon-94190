@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import CleaningServices from '@/components/CleaningServices';
 import { Loader2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SEOHead } from '@/components/optimization/SEOHead';
 
 const CleaningServicesPage = () => {
   const [user, setUser] = useState<any>(null);
@@ -57,6 +58,11 @@ const CleaningServicesPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <SEOHead
+        title="Services de Ménage Professionnels | Wezon"
+        description="Réservez un nettoyage de propriété à la demande ou planifié à Lomé, Cotonou, Accra et Abidjan. Inspection photo automatique et inventaire suivi."
+        keywords="ménage Lomé, nettoyage Airbnb, cleaning service West Africa, ménage location courte durée"
+      />
       <div className="container mx-auto py-8">
         <Tabs defaultValue="dashboard" className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-8">
