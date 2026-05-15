@@ -37,6 +37,7 @@ const Safety = () => (
       <div className="md:col-span-2"><WomenOnlyRideToggle /></div>
     </div>
   </motion.div>
+  </>
 );
 
 export default Safety;
