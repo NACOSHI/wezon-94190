@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from '@/components/MultiLanguageSupport';
+import { SEOHead } from '@/components/optimization/SEOHead';
 import Header from '@/components/Header';
 import { 
   Car,
@@ -546,6 +547,11 @@ const CarRentals = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Location de Voitures en Afrique de l'Ouest | Wezon"
+        description="Louez voitures, SUV et motos entre particuliers au Togo, Bénin, Ghana et Côte d'Ivoire. Assurance incluse, prise en charge à l'aéroport."
+        keywords="location voiture Lomé, location voiture Cotonou, car rental West Africa, Turo Afrique"
+      />
       <Header />
       
       {/* Hero Search Section */}
