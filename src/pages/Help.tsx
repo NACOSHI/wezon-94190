@@ -112,6 +112,8 @@ const faqCategories = [
   }
 ];
 
+import { SEOHead, generateFAQStructuredData } from '@/components/optimization/SEOHead';
+
 const Help = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('booking');
@@ -119,13 +121,22 @@ const Help = () => {
   const filteredFaqs = faqCategories.map(category => ({
     ...category,
     faqs: category.faqs.filter(
-      faq => 
+      faq =>
         faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
         faq.answer.toLowerCase().includes(searchQuery.toLowerCase())
     )
   })).filter(category => category.faqs.length > 0);
 
+  const allFaqs = faqCategories.flatMap((c) => c.faqs);
+
   return (
+    <>
+      <SEOHead
+        title="Centre d'Aide Wezon — FAQ réservations & paiements"
+        description="Questions fréquentes sur les réservations, paiements (Mixx, FLOOZ, Stripe), hébergement, location de voitures et sécurité sur Wezon."
+        keywords="aide Wezon, FAQ, support, réservation, paiement, hôte"
+        structuredData={generateFAQStructuredData(allFaqs)}
+      />
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
