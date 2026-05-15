@@ -45,6 +45,12 @@ const TripShareView = () => {
     : null;
 
   return (
+    <>
+    <SEOHead
+      title="Trajet partagé en temps réel | Wezon"
+      description="Suivez en direct la position GPS d'un voyageur Wezon partageant son trajet pour plus de sécurité."
+      keywords="partage trajet, suivi GPS, sécurité voyageur"
+    />
     <div className="container mx-auto p-4 max-w-2xl">
       <Card>
         <CardHeader>
@@ -69,6 +75,7 @@ const TripShareView = () => {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 };
 
