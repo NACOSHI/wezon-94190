@@ -29,18 +29,32 @@ const Index = () => {
         title="Wezon — Voyagez en Afrique de l'Ouest"
         description="Réservez logements, voitures, restaurants et expériences au Togo et en Afrique de l'Ouest. Hôtes locaux vérifiés, paiements sécurisés."
         keywords="Togo voyage, Afrique de l'Ouest hébergement, location voiture Lomé, restaurant Accra, expériences culturelles"
-        structuredData={{
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          "name": "Wezon",
-          "description": "Plateforme de voyage et d'hospitalité pour l'Afrique de l'Ouest",
-          "url": "https://wezon.co",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://wezon.co/properties?q={search_term_string}",
-            "query-input": "required name=search_term_string"
+        structuredData={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Wezon",
+            "description": "Plateforme de voyage et d'hospitalité pour l'Afrique de l'Ouest",
+            "url": "https://wezon-app.lovable.app",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://wezon-app.lovable.app/properties?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "Wezon",
+            "url": "https://wezon-app.lovable.app",
+            "email": "info@wezon.co",
+            "areaServed": ["Togo", "Bénin", "Ghana", "Côte d'Ivoire", "Burkina Faso", "Sénégal", "Nigeria"],
+            "sameAs": [
+              "https://facebook.com/wezon",
+              "https://instagram.com/wezon"
+            ]
           }
-        }}
+        ]}
       />
       
       <CompactLayout>
