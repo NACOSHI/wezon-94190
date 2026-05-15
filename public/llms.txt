@@ -1,0 +1,25 @@
+# Wezon
+
+> Travel and hospitality platform for West Africa — book verified accommodations, car rentals, restaurants, and experiences across Togo, Bénin, Burkina Faso, Ghana, Côte d'Ivoire, Sénégal, and Nigeria. Local mobile-money payments (Mixx by YAS, FLOOZ) plus Stripe.
+
+Wezon connects travelers with locally verified hosts. Properties and vehicles are physically inspected by Wezon agents. The platform supports diaspora bookings, group travel coordination, airport transfers, cleaning dispatch, loyalty rewards, and a built-in safety/SOS system.
+
+## Pages
+
+- [Home](/): Search accommodations, cars, restaurants and experiences across West Africa.
+- [Properties](/properties): Verified villas, apartments and unique stays.
+- [Restaurants](/restaurants): Local and fine-dining venues with hygiene ratings.
+- [Car Rentals](/car-rentals): Turo-style peer car rentals with insurance options.
+- [Experiences](/experiences): Cultural tours and curated activities.
+- [Airport Transfers](/airport-transfers): Pickup/drop-off across major West African airports.
+- [Group Travel](/group-travel): Shared itineraries and split payments.
+- [Cleaning Services](/cleaning-services): On-demand and scheduled property cleaning.
+- [Donations](/donations): Verified fundraising campaigns.
+- [Loyalty](/loyalty): Rewards program — every 5th booking earns a discount.
+- [Tools](/tools): Currency, unit and tip calculators.
+- [Safety](/safety): SOS, emergency contacts, embassy directory, trip sharing.
+- [Help](/help): FAQ on bookings, payments, hosting, car rentals and security.
+
+## Optional
+
+- [Guest Map](/guest-map): Live map of guest activity.
