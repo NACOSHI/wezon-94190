@@ -327,6 +327,39 @@ export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }
         </DialogContent>
       </Dialog>
 
+      <Dialog open={showSettings} onOpenChange={setShowSettings}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <PhoneCall className="w-5 h-5 text-orange-500" />
+              Contact SOS rapide
+            </DialogTitle>
+            <DialogDescription>
+              Définissez le numéro à appeler en un seul appui depuis le bouton SOS.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="sos-name">Nom (optionnel)</Label>
+              <Input id="sos-name" value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="Maman, Ami, Médecin..." maxLength={60} />
+            </div>
+            <div>
+              <Label htmlFor="sos-number">Numéro de téléphone</Label>
+              <Input id="sos-number" type="tel" inputMode="tel" value={draftNumber} onChange={(e) => setDraftNumber(e.target.value)} placeholder="+228 90 00 00 00" maxLength={20} />
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1" onClick={() => setShowSettings(false)}>Annuler</Button>
+              <Button className="flex-1 bg-orange-500 hover:bg-orange-600" onClick={saveQuickContact}>Enregistrer</Button>
+            </div>
+            {quickNumber && (
+              <p className="text-xs text-muted-foreground text-center">
+                Actuel: {quickName ? `${quickName} · ` : ''}{quickNumber}
+              </p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <style dangerouslySetInnerHTML={{
         __html: `
           .pulse-animation {
