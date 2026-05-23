@@ -199,15 +199,40 @@ export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
         {!isSOSActive ? (
-          <Button
-            onClick={handleSOSPress}
-            size="lg"
-            className="h-16 w-16 rounded-full bg-red-600 hover:bg-red-700 text-white shadow-2xl border-4 border-white dark:border-gray-800 pulse-animation"
-          >
-            <AlertTriangle className="w-8 h-8" />
-          </Button>
+          <>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={openSettings}
+                size="icon"
+                variant="secondary"
+                className="h-10 w-10 rounded-full shadow-lg"
+                title="Configurer le contact SOS"
+                aria-label="Configurer le contact SOS"
+              >
+                <Settings2 className="w-4 h-4" />
+              </Button>
+              <Button
+                onClick={callQuickContact}
+                size="lg"
+                className="h-12 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-xl px-4 gap-2"
+                title={quickNumber ? `Appeler ${quickName || quickNumber}` : 'Définir un contact SOS'}
+              >
+                <PhoneCall className="w-5 h-5" />
+                <span className="text-sm font-semibold max-w-[140px] truncate">
+                  {quickNumber ? (quickName || quickNumber) : 'Définir SOS'}
+                </span>
+              </Button>
+            </div>
+            <Button
+              onClick={handleSOSPress}
+              size="lg"
+              className="h-16 w-16 rounded-full bg-red-600 hover:bg-red-700 text-white shadow-2xl border-4 border-white dark:border-gray-800 pulse-animation"
+            >
+              <AlertTriangle className="w-8 h-8" />
+            </Button>
+          </>
         ) : (
           <Card className="w-64 bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800">
             <CardHeader className="pb-2">
