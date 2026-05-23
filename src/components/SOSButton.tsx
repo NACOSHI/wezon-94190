@@ -23,7 +23,38 @@ export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }
   const [countdown, setCountdown] = useState(0);
   const [emergencyContacts, setEmergencyContacts] = useState<any[]>([]);
   const [location, setLocation] = useState<GeolocationPosition | null>(null);
+  const [quickNumber, setQuickNumber] = useState<string>(() => (typeof window !== 'undefined' ? localStorage.getItem(SOS_NUMBER_KEY) ?? '' : ''));
+  const [quickName, setQuickName] = useState<string>(() => (typeof window !== 'undefined' ? localStorage.getItem(SOS_NAME_KEY) ?? '' : ''));
+  const [showSettings, setShowSettings] = useState(false);
+  const [draftNumber, setDraftNumber] = useState('');
+  const [draftName, setDraftName] = useState('');
   const { toast } = useToast();
+
+  const saveQuickContact = () => {
+    const sanitized = draftNumber.replace(/[^\d+\s-]/g, '').trim().slice(0, 20);
+    if (!sanitized) {
+      toast({ title: 'Numéro invalide', description: 'Entrez un numéro de téléphone valide.', variant: 'destructive' });
+      return;
+    }
+    const name = draftName.trim().slice(0, 60);
+    localStorage.setItem(SOS_NUMBER_KEY, sanitized);
+    localStorage.setItem(SOS_NAME_KEY, name);
+    setQuickNumber(sanitized);
+    setQuickName(name);
+    setShowSettings(false);
+    toast({ title: 'Contact SOS enregistré', description: name ? `${name} · ${sanitized}` : sanitized });
+  };
+
+  const openSettings = () => {
+    setDraftNumber(quickNumber);
+    setDraftName(quickName);
+    setShowSettings(true);
+  };
+
+  const callQuickContact = () => {
+    if (!quickNumber) { openSettings(); return; }
+    window.open(`tel:${quickNumber}`, '_self');
+  };
 
   useEffect(() => {
     // Get user location
