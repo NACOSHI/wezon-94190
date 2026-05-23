@@ -6,7 +6,6 @@ import { MapPin, Clock } from 'lucide-react';
 import { SEOHead } from '@/components/optimization/SEOHead';
 
 interface Share {
-  user_id: string;
   current_latitude: number | null;
   current_longitude: number | null;
   last_update_at: string | null;
@@ -22,18 +21,18 @@ const TripShareView = () => {
 
   React.useEffect(() => {
     if (!token) return;
+    let cancelled = false;
     const load = async () => {
-      const { data } = await supabase.from('trip_shares').select('*').eq('share_token', token).maybeSingle();
-      setShare(data as Share | null);
+      const { data } = await supabase.rpc('get_trip_share_public', { p_token: token });
+      if (cancelled) return;
+      setShare((data?.[0] as Share) ?? null);
       setLoading(false);
     };
     load();
-    const channel = supabase.channel(`trip_${token}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trip_shares', filter: `share_token=eq.${token}` },
-        (payload) => setShare(payload.new as Share))
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    const interval = setInterval(load, 5000);
+    return () => { cancelled = true; clearInterval(interval); };
   }, [token]);
+
 
   if (loading) return <div className="p-8 text-center">Chargement…</div>;
   if (!share || !share.is_active || new Date(share.expires_at) < new Date()) {
