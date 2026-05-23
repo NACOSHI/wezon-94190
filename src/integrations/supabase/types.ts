@@ -1011,6 +1011,13 @@ export type Database = {
             referencedRelation: "donation_campaigns"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "donations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "public_donation_campaigns"
+            referencedColumns: ["id"]
+          },
         ]
       }
       driver_profiles: {
@@ -3308,6 +3315,114 @@ export type Database = {
         }
         Relationships: []
       }
+      public_cleaner_profiles: {
+        Row: {
+          city: string | null
+          created_at: string | null
+          currency: string | null
+          full_name: string | null
+          hourly_rate: number | null
+          id: string | null
+          is_available: boolean | null
+          latitude: number | null
+          longitude: number | null
+          rating: number | null
+          total_jobs: number | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string | null
+          currency?: string | null
+          full_name?: string | null
+          hourly_rate?: number | null
+          id?: string | null
+          is_available?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
+          rating?: number | null
+          total_jobs?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string | null
+          currency?: string | null
+          full_name?: string | null
+          hourly_rate?: number | null
+          id?: string | null
+          is_available?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
+          rating?: number | null
+          total_jobs?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      public_donation_campaigns: {
+        Row: {
+          beneficiary_name: string | null
+          category: string | null
+          cover_image: string | null
+          created_at: string | null
+          creator_id: string | null
+          currency: string | null
+          current_amount: number | null
+          description: string | null
+          donor_count: number | null
+          end_date: string | null
+          id: string | null
+          is_active: boolean | null
+          is_verified: boolean | null
+          start_date: string | null
+          target_amount: number | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          beneficiary_name?: string | null
+          category?: string | null
+          cover_image?: string | null
+          created_at?: string | null
+          creator_id?: string | null
+          currency?: string | null
+          current_amount?: number | null
+          description?: string | null
+          donor_count?: number | null
+          end_date?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          start_date?: string | null
+          target_amount?: number | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          beneficiary_name?: string | null
+          category?: string | null
+          cover_image?: string | null
+          created_at?: string | null
+          creator_id?: string | null
+          currency?: string | null
+          current_amount?: number | null
+          description?: string | null
+          donor_count?: number | null
+          end_date?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          start_date?: string | null
+          target_amount?: number | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       public_profiles: {
         Row: {
           avatar_url: string | null
@@ -3390,6 +3505,17 @@ export type Database = {
         Returns: {
           expires_at: string
           signed_url: string
+        }[]
+      }
+      get_trip_share_public: {
+        Args: { p_token: string }
+        Returns: {
+          current_latitude: number
+          current_longitude: number
+          destination_label: string
+          expires_at: string
+          is_active: boolean
+          last_update_at: string
         }[]
       }
       get_user_primary_role: { Args: { p_user_id: string }; Returns: string }
