@@ -3,14 +3,19 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { AlertTriangle, Phone, MapPin, Clock, Shield, Users } from 'lucide-react';
+import { AlertTriangle, Phone, MapPin, Clock, Shield, Users, Settings2, PhoneCall } from 'lucide-react';
 
 interface SOSButtonProps {
   userId: string;
   currentBookingId?: string;
 }
+
+const SOS_NUMBER_KEY = 'wezon_sos_quick_number';
+const SOS_NAME_KEY = 'wezon_sos_quick_name';
 
 export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }) => {
   const [isSOSActive, setIsSOSActive] = useState(false);
@@ -18,7 +23,38 @@ export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }
   const [countdown, setCountdown] = useState(0);
   const [emergencyContacts, setEmergencyContacts] = useState<any[]>([]);
   const [location, setLocation] = useState<GeolocationPosition | null>(null);
+  const [quickNumber, setQuickNumber] = useState<string>(() => (typeof window !== 'undefined' ? localStorage.getItem(SOS_NUMBER_KEY) ?? '' : ''));
+  const [quickName, setQuickName] = useState<string>(() => (typeof window !== 'undefined' ? localStorage.getItem(SOS_NAME_KEY) ?? '' : ''));
+  const [showSettings, setShowSettings] = useState(false);
+  const [draftNumber, setDraftNumber] = useState('');
+  const [draftName, setDraftName] = useState('');
   const { toast } = useToast();
+
+  const saveQuickContact = () => {
+    const sanitized = draftNumber.replace(/[^\d+\s-]/g, '').trim().slice(0, 20);
+    if (!sanitized) {
+      toast({ title: 'Numéro invalide', description: 'Entrez un numéro de téléphone valide.', variant: 'destructive' });
+      return;
+    }
+    const name = draftName.trim().slice(0, 60);
+    localStorage.setItem(SOS_NUMBER_KEY, sanitized);
+    localStorage.setItem(SOS_NAME_KEY, name);
+    setQuickNumber(sanitized);
+    setQuickName(name);
+    setShowSettings(false);
+    toast({ title: 'Contact SOS enregistré', description: name ? `${name} · ${sanitized}` : sanitized });
+  };
+
+  const openSettings = () => {
+    setDraftNumber(quickNumber);
+    setDraftName(quickName);
+    setShowSettings(true);
+  };
+
+  const callQuickContact = () => {
+    if (!quickNumber) { openSettings(); return; }
+    window.open(`tel:${quickNumber}`, '_self');
+  };
 
   useEffect(() => {
     // Get user location
@@ -163,15 +199,40 @@ export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
         {!isSOSActive ? (
-          <Button
-            onClick={handleSOSPress}
-            size="lg"
-            className="h-16 w-16 rounded-full bg-red-600 hover:bg-red-700 text-white shadow-2xl border-4 border-white dark:border-gray-800 pulse-animation"
-          >
-            <AlertTriangle className="w-8 h-8" />
-          </Button>
+          <>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={openSettings}
+                size="icon"
+                variant="secondary"
+                className="h-10 w-10 rounded-full shadow-lg"
+                title="Configurer le contact SOS"
+                aria-label="Configurer le contact SOS"
+              >
+                <Settings2 className="w-4 h-4" />
+              </Button>
+              <Button
+                onClick={callQuickContact}
+                size="lg"
+                className="h-12 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-xl px-4 gap-2"
+                title={quickNumber ? `Appeler ${quickName || quickNumber}` : 'Définir un contact SOS'}
+              >
+                <PhoneCall className="w-5 h-5" />
+                <span className="text-sm font-semibold max-w-[140px] truncate">
+                  {quickNumber ? (quickName || quickNumber) : 'Définir SOS'}
+                </span>
+              </Button>
+            </div>
+            <Button
+              onClick={handleSOSPress}
+              size="lg"
+              className="h-16 w-16 rounded-full bg-red-600 hover:bg-red-700 text-white shadow-2xl border-4 border-white dark:border-gray-800 pulse-animation"
+            >
+              <AlertTriangle className="w-8 h-8" />
+            </Button>
+          </>
         ) : (
           <Card className="w-64 bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800">
             <CardHeader className="pb-2">
@@ -262,6 +323,39 @@ export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }
                 Envoyer Maintenant
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showSettings} onOpenChange={setShowSettings}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <PhoneCall className="w-5 h-5 text-orange-500" />
+              Contact SOS rapide
+            </DialogTitle>
+            <DialogDescription>
+              Définissez le numéro à appeler en un seul appui depuis le bouton SOS.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="sos-name">Nom (optionnel)</Label>
+              <Input id="sos-name" value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="Maman, Ami, Médecin..." maxLength={60} />
+            </div>
+            <div>
+              <Label htmlFor="sos-number">Numéro de téléphone</Label>
+              <Input id="sos-number" type="tel" inputMode="tel" value={draftNumber} onChange={(e) => setDraftNumber(e.target.value)} placeholder="+228 90 00 00 00" maxLength={20} />
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1" onClick={() => setShowSettings(false)}>Annuler</Button>
+              <Button className="flex-1 bg-orange-500 hover:bg-orange-600" onClick={saveQuickContact}>Enregistrer</Button>
+            </div>
+            {quickNumber && (
+              <p className="text-xs text-muted-foreground text-center">
+                Actuel: {quickName ? `${quickName} · ` : ''}{quickNumber}
+              </p>
+            )}
           </div>
         </DialogContent>
       </Dialog>
