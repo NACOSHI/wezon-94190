@@ -3,14 +3,19 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { AlertTriangle, Phone, MapPin, Clock, Shield, Users } from 'lucide-react';
+import { AlertTriangle, Phone, MapPin, Clock, Shield, Users, Settings2, PhoneCall } from 'lucide-react';
 
 interface SOSButtonProps {
   userId: string;
   currentBookingId?: string;
 }
+
+const SOS_NUMBER_KEY = 'wezon_sos_quick_number';
+const SOS_NAME_KEY = 'wezon_sos_quick_name';
 
 export const SOSButton: React.FC<SOSButtonProps> = ({ userId, currentBookingId }) => {
   const [isSOSActive, setIsSOSActive] = useState(false);
