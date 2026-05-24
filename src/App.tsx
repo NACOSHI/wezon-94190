@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ServiceWorkerProvider } from "@/components/optimization/ServiceWorker";
 import { AccessibilityWrapper } from "@/components/AccessibilityWrapper";
 import { AntiTrackingShield } from "@/components/security/AntiTrackingShield";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useCrashTelemetry } from "@/hooks/useCrashTelemetry";
 import { SOSButton } from "@/components/SOSButton";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
@@ -137,9 +138,16 @@ const App = () => (
               <Toaster />
               <Sonner />
               <BrowserRouter>
-                <TelemetryWrapper>
-                  <SearchProvider>
-                    <Routes>
+                <ErrorBoundary
+                  onError={(error, errorInfo) => {
+                    // Log to your error tracking service
+                    console.error('App Error:', error);
+                    console.error('Error Info:', errorInfo);
+                  }}
+                >
+                  <TelemetryWrapper>
+                    <SearchProvider>
+                      <Routes>
                       <Route path="/auth" element={<Auth />} />
                       <Route path="/" element={
                         <AuthGuard><Index /></AuthGuard>
@@ -252,6 +260,7 @@ const App = () => (
                     <LovableAIAssistant />
                   </SearchProvider>
                 </TelemetryWrapper>
+                </ErrorBoundary>
               </BrowserRouter>
             </CountryProvider>
           </LanguageProvider>

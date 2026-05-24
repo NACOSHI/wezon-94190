@@ -3,6 +3,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { getPaymentStrategy, type StrategyKey } from '@/services/payments';
 
+/**
+ * Payment data interface for processing transactions
+ * @interface PaymentData
+ * @property {number} amount - Amount to charge in smallest currency unit
+ * @property {string} currency - ISO 4217 currency code (e.g., 'USD', 'XOF')
+ * @property {string} bookingId - Reference to the booking being paid for
+ * @property {'mobile_money' | 'bank_transfer' | 'cash' | 'stripe'} paymentMethod - Selected payment method
+ * @property {any} [providerData] - Additional provider-specific data
+ */
 interface PaymentData {
   amount: number;
   currency: string;
@@ -11,6 +20,14 @@ interface PaymentData {
   providerData?: any;
 }
 
+/**
+ * Payment result interface returned after processing
+ * @interface PaymentResult
+ * @property {boolean} success - Whether the payment was successful
+ * @property {string} [transactionId] - ID of the transaction if successful
+ * @property {string} [error] - Error message if payment failed
+ * @property {string} [redirectUrl] - URL to redirect user to (for external payment processors)
+ */
 interface PaymentResult {
   success: boolean;
   transactionId?: string;
@@ -25,6 +42,39 @@ const STRATEGY_MAP: Record<PaymentData['paymentMethod'], StrategyKey | null> = {
   bank_transfer: null, // handled inline below — no external strategy yet
 };
 
+/**
+ * usePaymentGateway Hook
+ * 
+ * Manages payment processing with support for multiple payment methods:
+ * - Stripe (credit/debit cards)
+ * - Mobile Money (Orange Money, MTN Money, Moov Money)
+ * - Cash payments (in-person)
+ * - Bank transfers
+ * 
+ * Handles transaction creation, validation, and status updates.
+ * Integrates with Supabase for persistence and audit trail.
+ * 
+ * @returns {Object} Payment gateway utilities
+ * @returns {Function} processPayment - Process a payment with given data
+ * @returns {boolean} loading - Loading state during payment processing
+ * 
+ * @example
+ * ```tsx
+ * const { processPayment, loading } = usePaymentGateway();
+ * 
+ * const result = await processPayment({
+ *   amount: 50000,
+ *   currency: 'XOF',
+ *   bookingId: 'booking-123',
+ *   paymentMethod: 'mobile_money',
+ *   providerData: { phoneNumber: '+228XXXXXXXX' }
+ * });
+ * 
+ * if (result.success) {
+ *   console.log('Payment completed:', result.transactionId);
+ * }
+ * ```
+ */
 export const usePaymentGateway = () => {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();

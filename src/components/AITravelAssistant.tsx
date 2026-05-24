@@ -24,6 +24,14 @@ import {
 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
+/**
+ * Message interface for chat history
+ * @interface Message
+ * @property {string} id - Unique identifier for the message
+ * @property {'user' | 'assistant'} role - Sender of the message
+ * @property {string} content - Message text content
+ * @property {Date} timestamp - When the message was created
+ */
 interface Message {
   id: string;
   role: 'user' | 'assistant';
@@ -33,6 +41,26 @@ interface Message {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/travel-assistant`;
 
+/**
+ * AITravelAssistant Component
+ * 
+ * A conversational AI assistant for travel planning across West Africa.
+ * Features include:
+ * - Real-time streaming responses from Claude AI
+ * - Quick action buttons for common queries
+ * - Voice input/output capabilities (Web Speech API)
+ * - Text-to-speech for responses
+ * - Minimizable chat interface
+ * - Error handling and rate limit management
+ * 
+ * @component
+ * @returns {JSX.Element} The AI travel assistant chat interface
+ * 
+ * @example
+ * ```tsx
+ * <AITravelAssistant />
+ * ```
+ */
 const AITravelAssistant = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState('');
