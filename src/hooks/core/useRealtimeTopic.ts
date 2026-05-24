@@ -90,8 +90,8 @@ export function useRealtimeTopic<T = any>(
         channelRef.current = supabase.channel(channel);
 
         // Subscribe to events
-        const subscription = channelRef.current
-          .on<T>('postgres_changes', { event, schema: 'public' }, (payload) => {
+        const subscription = (channelRef.current as any)
+          .on('postgres_changes', { event, schema: 'public' }, (payload: any) => {
             if (!isMounted) return;
 
             const newData = payload.new as T;
@@ -113,11 +113,12 @@ export function useRealtimeTopic<T = any>(
             if (isMounted) setIsConnected(false);
           });
 
-        const status = await subscription.subscribe();
-        if (isMounted) {
-          setIsConnected(status === 'SUBSCRIBED');
-          setIsLoading(false);
-        }
+        subscription.subscribe((status: string) => {
+          if (isMounted) {
+            setIsConnected(status === 'SUBSCRIBED');
+            setIsLoading(false);
+          }
+        });
       } catch (err) {
         const error = err instanceof Error ? err : new Error('Subscription failed');
         if (isMounted) {
@@ -166,8 +167,8 @@ export function useRealtimeMultiEvent<T = any>(
       try {
         setIsLoading(true);
 
-        const subscription = supabase.channel(channel)
-          .on<T>('postgres_changes', { event: '*', schema: 'public' }, (payload) => {
+        const subscription = (supabase.channel(channel) as any)
+          .on('postgres_changes', { event: '*', schema: 'public' }, (payload: any) => {
             if (!isMounted) return;
 
             const newData = payload.new as T;
@@ -185,11 +186,12 @@ export function useRealtimeMultiEvent<T = any>(
             if (isMounted) setIsConnected(false);
           });
 
-        const status = await subscription.subscribe();
-        if (isMounted) {
-          setIsConnected(status === 'SUBSCRIBED');
-          setIsLoading(false);
-        }
+        subscription.subscribe((status: string) => {
+          if (isMounted) {
+            setIsConnected(status === 'SUBSCRIBED');
+            setIsLoading(false);
+          }
+        });
       } catch (err) {
         const error = err instanceof Error ? err : new Error('Subscription failed');
         if (isMounted) {
