@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://wezon-app.lovable.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://wezon-app.lovable.app/properties</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://wezon-app.lovable.app/restaurants</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://wezon-app.lovable.app/car-rentals</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://wezon-app.lovable.app/experiences</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://wezon-app.lovable.app/airport-transfers</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://wezon-app.lovable.app/group-travel</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://wezon-app.lovable.app/cleaning-services</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://wezon-app.lovable.app/donations</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://wezon-app.lovable.app/loyalty</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://wezon-app.lovable.app/tools</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://wezon-app.lovable.app/safety</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://wezon-app.lovable.app/help</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://wezon-app.lovable.app/guest-map</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://wezon-app.lovable.app/auth</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://wezon-app.lovable.app/bookings</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://wezon-app.lovable.app/ratings</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://wezon-app.lovable.app/profile</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://wezon-app.lovable.app/notifications</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
+</urlset>

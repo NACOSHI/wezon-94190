@@ -3,11 +3,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
 import Header from '@/components/Header';
+import DeviceManagement from '@/components/security/DeviceManagement';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -222,46 +222,8 @@ const Security = () => {
                 </CardContent>
               </Card>
 
-              {/* Active Sessions */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Smartphone className="h-5 w-5" />
-                    Sessions actives
-                  </CardTitle>
-                  <CardDescription>
-                    Appareils connectés à votre compte
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between p-4 rounded-lg border bg-primary/5">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Smartphone className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="font-medium">Cet appareil</p>
-                          <Badge variant="secondary" className="text-xs">Actuel</Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Connecté maintenant
-                        </p>
-                      </div>
-                    </div>
-                    <CheckCircle2 className="h-5 w-5 text-green-500" />
-                  </div>
-
-                  <Button 
-                    variant="outline" 
-                    className="w-full text-destructive hover:text-destructive"
-                    onClick={handleSignOutAllDevices}
-                  >
-                    <LogOut className="h-4 w-4 mr-2" />
-                    Déconnecter tous les appareils
-                  </Button>
-                </CardContent>
-              </Card>
+              {/* Device Management */}
+              <DeviceManagement />
 
               {/* Security Tips */}
               <Card>

@@ -1,10 +1,11 @@
-
 import React, { memo } from 'react';
 import { Star, MapPin, Clock, Utensils } from 'lucide-react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LazyImage } from "@/components/optimization/LazyImage";
+import { HygieneRatingBadge, AgentVerifiedBadge } from '@/components/VerificationBadge';
+import { CurrencyDisplay } from '@/components/CurrencyDisplay';
 
 interface Restaurant {
   id: number;
@@ -22,6 +23,8 @@ interface Restaurant {
     price: number;
     description: string;
   }>;
+  isVerifiedByAgent?: boolean;
+  hygieneRating?: number;
 }
 
 interface RestaurantCardProps {
@@ -42,6 +45,16 @@ const RestaurantCard = memo(({ restaurant }: RestaurantCardProps) => {
             {restaurant.type}
           </Badge>
         </div>
+        {restaurant.isVerifiedByAgent && (
+          <div className="absolute bottom-3 left-3">
+            <AgentVerifiedBadge size="sm" />
+          </div>
+        )}
+        {restaurant.hygieneRating && (
+          <div className="absolute bottom-3 right-3">
+            <HygieneRatingBadge rating={restaurant.hygieneRating} size="sm" />
+          </div>
+        )}
         <div className="absolute top-3 right-3">
           <div className="flex items-center bg-white/90 rounded-full px-2 py-1">
             <Star className="h-3 w-3 fill-yellow-400 text-yellow-400 mr-1" />
@@ -92,7 +105,7 @@ const RestaurantCard = memo(({ restaurant }: RestaurantCardProps) => {
                 {restaurant.services.slice(0, 2).map((service, index) => (
                   <div key={index} className="flex justify-between items-center text-xs">
                     <span className="text-gray-600">{service.name}</span>
-                    <span className="font-medium text-orange-600">{service.price.toLocaleString()} FCFA</span>
+                    <CurrencyDisplay amount={service.price} priceClassName="text-xs font-medium text-orange-600" />
                   </div>
                 ))}
               </div>

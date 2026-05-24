@@ -2,43 +2,59 @@ import React from 'react';
 import { CompactLayout } from "@/components/CompactLayout";
 import { LandingHero } from "@/components/home/LandingHero";
 import { VIPServices } from "@/components/home/VIPServices";
-import { VIPBookingSystem } from "@/components/VIPBookingSystem";
 import { GlobalSearchBar } from "@/components/search/GlobalSearchBar";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { SEOHead } from "@/components/optimization/SEOHead";
-import SmartRecommendations from "@/components/SmartRecommendations";
-import { ProfileVerificationStatus } from "@/components/ProfileVerificationStatus";
-import ARPropertyPreview from "@/components/ARPropertyPreview";
-import AITravelAssistant from "@/components/AITravelAssistant";
 import { ReviewsTestimonials } from "@/components/home/ReviewsTestimonials";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, ArrowRight, Sparkles } from "lucide-react";
+import { Building, Car, UtensilsCrossed, MapPin, ArrowRight, Globe } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const Index = () => {
   const navigate = useNavigate();
 
+  const quickLinks = [
+    { label: 'Logements', icon: Building, path: '/properties', color: 'bg-primary/10 text-primary' },
+    { label: 'Voitures', icon: Car, path: '/car-rentals', color: 'bg-accent/10 text-accent-foreground' },
+    { label: 'Restaurants', icon: UtensilsCrossed, path: '/restaurants', color: 'bg-primary/10 text-primary' },
+    { label: 'Expériences', icon: MapPin, path: '/experiences', color: 'bg-accent/10 text-accent-foreground' },
+    { label: 'Carte Voyageurs', icon: Globe, path: '/guest-map', color: 'bg-primary/10 text-primary' },
+  ];
+
   return (
     <>
       <SEOHead 
-        title="Wezon - Discover West Africa's Best Travel Experiences"
-        description="Book unique accommodations, restaurants, and cultural experiences across Togo and West Africa. Authentic local hosts, secure payments, verified properties."
-        keywords="Togo travel, West Africa accommodation, local restaurants, cultural experiences, vacation rentals, authentic travel, African hospitality"
-        structuredData={{
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          "name": "Wezon",
-          "description": "Travel & Hospitality Platform for West Africa",
-          "url": "https://wezon.co",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://wezon.co/search?q={search_term_string}",
-            "query-input": "required name=search_term_string"
+        title="Wezon — Voyagez en Afrique de l'Ouest"
+        description="Réservez logements, voitures, restaurants et expériences au Togo et en Afrique de l'Ouest. Hôtes locaux vérifiés, paiements sécurisés."
+        keywords="Togo voyage, Afrique de l'Ouest hébergement, location voiture Lomé, restaurant Accra, expériences culturelles"
+        structuredData={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Wezon",
+            "description": "Plateforme de voyage et d'hospitalité pour l'Afrique de l'Ouest",
+            "url": "https://wezon-app.lovable.app",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://wezon-app.lovable.app/properties?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "Wezon",
+            "url": "https://wezon-app.lovable.app",
+            "email": "info@wezon.co",
+            "areaServed": ["Togo", "Bénin", "Ghana", "Côte d'Ivoire", "Burkina Faso", "Sénégal", "Nigeria"],
+            "sameAs": [
+              "https://facebook.com/wezon",
+              "https://instagram.com/wezon"
+            ]
           }
-        }}
+        ]}
       />
       
       <CompactLayout>
@@ -46,6 +62,22 @@ const Index = () => {
           {/* Search Bar */}
           <div className="p-4 sm:p-6 pb-4">
             <GlobalSearchBar />
+          </div>
+
+          {/* Quick Access Links */}
+          <div className="px-4 sm:px-6 pb-6">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {quickLinks.map((link) => (
+                <button
+                  key={link.path}
+                  onClick={() => navigate(link.path)}
+                  className={`flex items-center gap-3 p-4 rounded-2xl border border-border/40 hover:border-primary/30 transition-all hover:shadow-md ${link.color}`}
+                >
+                  <link.icon className="h-5 w-5 shrink-0" />
+                  <span className="font-medium text-sm">{link.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
           
           {/* Landing Hero Section */}
@@ -58,11 +90,6 @@ const Index = () => {
             <VIPServices />
           </div>
 
-          {/* VIP Booking System */}
-          <div className="px-4 sm:px-6 pb-6 sm:pb-10">
-            <VIPBookingSystem />
-          </div>
-
           {/* Reviews & Testimonials */}
           <div className="px-4 sm:px-6 pb-6 sm:pb-10">
             <ReviewsTestimonials />
@@ -71,79 +98,28 @@ const Index = () => {
           {/* Dashboard Grid */}
           <DashboardGrid />
         
-          {/* Enhanced Features Banner */}
-          <div className="px-4 sm:px-6 mb-4 sm:mb-6">
-            <Card className="bg-gradient-to-r from-purple-600 via-blue-600 to-teal-600 text-white overflow-hidden relative">
-              <div className="absolute inset-0 bg-black/20"></div>
-              <CardContent className="p-6 relative z-10">
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Badge className="bg-white/20 text-white border-white/30">
-                        <Sparkles className="h-3 w-3 mr-1" />
-                        NEW
-                      </Badge>
-                      <Badge className="bg-white/20 text-white border-white/30">
-                        <Star className="h-3 w-3 mr-1" />
-                        Premium
-                      </Badge>
-                    </div>
-                    <h2 className="text-xl font-bold mb-2">🚀 WEZON Enhanced Platform</h2>
-                    <p className="text-sm opacity-90 mb-4">
-                      Experience next-generation features: AI search, blockchain verification, 
-                      IoT controls, advanced analytics & sustainability tracking.
-                    </p>
-                    <Button 
-                      onClick={() => navigate('/enhanced-dashboard')}
-                      className="bg-white text-purple-600 hover:bg-gray-100 font-semibold"
-                    >
-                      Explore Advanced Features
-                      <ArrowRight className="h-4 w-4 ml-2" />
-                    </Button>
-                  </div>
-                  <div className="hidden md:block text-6xl opacity-30">
-                    🌟
-                  </div>
+          {/* Host CTA */}
+          <div className="px-4 sm:px-6 mb-6">
+            <Card className="border-border/40 overflow-hidden">
+              <CardContent className="p-6 flex items-center justify-between gap-4">
+                <div>
+                  <Badge variant="secondary" className="mb-2">Hôtes</Badge>
+                  <h3 className="text-lg font-semibold text-foreground">Devenez hôte sur Wezon</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Partagez votre logement, voiture ou expérience et gagnez un revenu supplémentaire.
+                  </p>
                 </div>
+                <Button 
+                  onClick={() => navigate('/host-dashboard')}
+                  className="shrink-0"
+                >
+                  Commencer
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
               </CardContent>
             </Card>
           </div>
-          
-          {/* Additional Features in Accordion */}
-          <div className="px-4 sm:px-6 pb-4 sm:pb-6">
-            <Accordion type="single" collapsible className="space-y-4">
-              <AccordionItem value="recommendations" className="luxury-card">
-                <AccordionTrigger className="px-4 hover:no-underline">
-                  <CardTitle className="text-left">Recommandations Intelligentes</CardTitle>
-                </AccordionTrigger>
-                <AccordionContent className="px-4 pb-4">
-                  <SmartRecommendations />
-                </AccordionContent>
-              </AccordionItem>
-              
-              <AccordionItem value="verification" className="luxury-card">
-                <AccordionTrigger className="px-4 hover:no-underline">
-                  <CardTitle className="text-left">Statut de Vérification</CardTitle>
-                </AccordionTrigger>
-                <AccordionContent className="px-4 pb-4">
-                  <ProfileVerificationStatus showIDVerification={true} />
-                </AccordionContent>
-              </AccordionItem>
-              
-              <AccordionItem value="ar-preview" className="luxury-card">
-                <AccordionTrigger className="px-4 hover:no-underline">
-                  <CardTitle className="text-left">Aperçu AR des Propriétés</CardTitle>
-                </AccordionTrigger>
-                <AccordionContent className="px-4 pb-4">
-                  <ARPropertyPreview />
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </div>
         </div>
-        
-        {/* AI Travel Assistant Chatbot */}
-        <AITravelAssistant />
       </CompactLayout>
     </>
   );

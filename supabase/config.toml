@@ -29,3 +29,57 @@ verify_jwt = false
 
 [functions.get-mapbox-token]
 verify_jwt = false
+
+[functions.send-push-notification]
+verify_jwt = false
+
+[functions.admin-auth]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.mobile-money-webhook]
+verify_jwt = false
+
+[functions.risk-score]
+verify_jwt = false
+
+[functions.image-dedup]
+verify_jwt = false
+
+[functions.id-ocr]
+verify_jwt = false
+
+[functions.face-compare]
+verify_jwt = false
+
+[functions.sos-dispatch]
+verify_jwt = false
+
+[functions.turnstile-verify]
+verify_jwt = false
+
+[functions.pricing-anomaly]
+verify_jwt = false
+
+[functions.airport-surge-monitor]
+verify_jwt = false
+
+[functions.occupancy-optimization]
+verify_jwt = false
+
+[functions.cleaning-ai-dispatch]
+verify_jwt = false
+
+[functions.cleaning-photo-inspect]
+verify_jwt = false
+
+[functions.food-recommend]
+verify_jwt = false
+
+[functions.analytics-forward]
+verify_jwt = false
+
+[functions.transactional-email]
+verify_jwt = false

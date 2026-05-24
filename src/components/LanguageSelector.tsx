@@ -15,6 +15,20 @@ const LanguageSelector = () => {
   const languages = [
     { code: 'fr', name: 'Français', flag: '🇫🇷' },
     { code: 'en', name: 'English', flag: '🇬🇧' },
+    { code: 'es', name: 'Español', flag: '🇪🇸' },
+    { code: 'pt', name: 'Português', flag: '🇧🇷' },
+    { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+    { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+    { code: 'ja', name: '日本語', flag: '🇯🇵' },
+    { code: 'ko', name: '한국어', flag: '🇰🇷' },
+    { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' },
+    { code: 'tr', name: 'Türkçe', flag: '🇹🇷' },
+    { code: 'nl', name: 'Nederlands', flag: '🇳🇱' },
+    { code: 'pl', name: 'Polski', flag: '🇵🇱' },
+    { code: 'zh', name: '简体中文', flag: '🇨🇳' },
+    { code: 'zht', name: '繁體中文', flag: '🇹🇼' },
+    { code: 'ru', name: 'Русский', flag: '🇷🇺' },
+    { code: 'ar', name: 'العربية', flag: '🇸🇦' },
     { code: 'ewe', name: 'Eʋegbe', flag: '🇹🇬' },
     { code: 'kabye', name: 'Kabɩyɛ', flag: '🇹🇬' },
     { code: 'hausa', name: 'Hausa', flag: '🇳🇬' },
@@ -42,7 +56,7 @@ const LanguageSelector = () => {
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40">
+      <DropdownMenuContent align="end" className="w-48 max-h-80 overflow-y-auto">
         {languages.map((language) => (
           <DropdownMenuItem
             key={language.code}

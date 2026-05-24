@@ -1,42 +1,34 @@
-import React, { useEffect, type ReactNode } from 'react';
-import { toast } from '@/hooks/use-toast';
+import { useEffect } from 'react';
 
-export const ServiceWorkerProvider = ({ children }: { children: ReactNode }) => {
+export const ServiceWorkerProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', async () => {
-        try {
-          const registration = await navigator.serviceWorker.register('/sw.js');
-          console.log('Service Worker registered:', registration);
+    if (!('serviceWorker' in navigator)) return;
 
-          // Check for updates
-          registration.addEventListener('updatefound', () => {
-            const newWorker = registration.installing;
-            if (newWorker) {
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  toast({
-                    title: "App Updated",
-                    description: "A new version is available. Refresh to update.",
-                    action: (
-                      <button 
-                        onClick={() => window.location.reload()}
-                        className="bg-primary text-primary-foreground px-3 py-1 rounded text-sm"
-                      >
-                        Refresh
-                      </button>
-                    )
-                  });
-                }
-              });
-            }
-          });
+    const isInIframe = (() => {
+      try {
+        return window.self !== window.top;
+      } catch {
+        return true;
+      }
+    })();
 
-        } catch (error) {
-          console.error('Service Worker registration failed:', error);
-        }
-      });
+    const isPreviewHost =
+      window.location.hostname.includes('lovableproject.com') ||
+      window.location.hostname.includes('lovable.app') ||
+      window.location.hostname.includes('id-preview--');
+
+    if (isInIframe || isPreviewHost) {
+      // Unregister any stale SW in preview/iframe to avoid serving cached chunks
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister());
+      }).catch(() => {});
+      caches?.keys?.().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+      return;
     }
+
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.error('SW registration failed:', err);
+    });
   }, []);
 
   return <>{children}</>;

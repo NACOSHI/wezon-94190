@@ -14,10 +14,12 @@ import {
   Users,
   Car,
   Sparkles,
-  Brush
+  Brush,
+  Rss
 } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
+import TechNewsFeed from "@/components/TechNewsFeed";
 
 interface QuickStatsProps {
   title: string;
@@ -212,7 +214,7 @@ export const DashboardGrid: React.FC = () => {
       {/* Main Content Tabs */}
       <Tabs defaultValue="properties" className="space-y-4">
         <div className="flex items-center justify-between">
-          <TabsList className="luxury-card grid grid-cols-5 w-full max-w-2xl">
+          <TabsList className="luxury-card grid grid-cols-6 w-full max-w-3xl">
             <TabsTrigger value="properties" className="flex items-center gap-2">
               <Building className="h-4 w-4" />
               <span className="hidden sm:inline">Logements</span>
@@ -232,6 +234,10 @@ export const DashboardGrid: React.FC = () => {
             <TabsTrigger value="experiences" className="flex items-center gap-2">
               <MapPin className="h-4 w-4" />
               <span className="hidden sm:inline">Expériences</span>
+            </TabsTrigger>
+            <TabsTrigger value="tech-news" className="flex items-center gap-2">
+              <Rss className="h-4 w-4" />
+              <span className="hidden sm:inline">Tech News</span>
             </TabsTrigger>
           </TabsList>
           
@@ -395,6 +401,10 @@ export const DashboardGrid: React.FC = () => {
               </p>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="tech-news" className="space-y-4">
+          <TechNewsFeed maxItems={15} />
         </TabsContent>
       </Tabs>
     </div>

@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from '@/components/MultiLanguageSupport';
+import { SEOHead } from '@/components/optimization/SEOHead';
 import Header from '@/components/Header';
 import { 
   Car,
@@ -19,7 +20,6 @@ import {
   Calendar,
   Users,
   Fuel,
-  Shield,
   Star,
   Search,
   Filter,
@@ -35,6 +35,8 @@ import {
   Clock,
   Settings
 } from 'lucide-react';
+import { SafetyInspectedBadge } from '@/components/VerificationBadge';
+import { CurrencyDisplay } from '@/components/CurrencyDisplay';
 
 interface Vehicle {
   id: string;
@@ -98,6 +100,10 @@ const CarRentals = () => {
     additionalDriver: false,
     fullInsurance: false
   });
+  
+  // Drop-off location state
+  const [dropOffType, setDropOffType] = useState<'same' | 'in-person' | 'airport' | 'port' | 'custom'>('same');
+  const [customDropOffLocation, setCustomDropOffLocation] = useState('');
   
   // Favorites
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -361,6 +367,31 @@ const CarRentals = () => {
     );
   };
 
+  // Calculate minimum pickup date (5 days in advance)
+  const getMinPickupDate = () => {
+    const minDate = new Date();
+    minDate.setDate(minDate.getDate() + 5);
+    return minDate.toISOString().split('T')[0];
+  };
+
+  // Get drop-off location based on type
+  const getDropOffLocation = () => {
+    switch (dropOffType) {
+      case 'same':
+        return selectedVehicle?.address || `${selectedVehicle?.city}, ${selectedVehicle?.country}`;
+      case 'in-person':
+        return 'Remise en personne';
+      case 'airport':
+        return 'Aéroport';
+      case 'port':
+        return 'Parking du port';
+      case 'custom':
+        return customDropOffLocation;
+      default:
+        return selectedVehicle?.address || '';
+    }
+  };
+
   const handleBooking = async () => {
     if (!user) {
       toast({
@@ -376,6 +407,28 @@ const CarRentals = () => {
       toast({
         title: "Dates manquantes",
         description: "Veuillez sélectionner les dates de prise en charge et de retour",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate 5-day advance booking
+    const minDate = new Date();
+    minDate.setDate(minDate.getDate() + 5);
+    if (new Date(pickupDate) < minDate) {
+      toast({
+        title: "Réservation trop proche",
+        description: "Les véhicules doivent être réservés au moins 5 jours à l'avance",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate drop-off location for custom type
+    if (dropOffType === 'custom' && !customDropOffLocation.trim()) {
+      toast({
+        title: "Lieu de retour requis",
+        description: "Veuillez indiquer le lieu de retour souhaité",
         variant: "destructive"
       });
       return;
@@ -401,6 +454,7 @@ const CarRentals = () => {
       }
 
       const totalPrice = days * selectedVehicle.price_per_day;
+      const dropOffLocation = getDropOffLocation();
 
       const { data, error } = await supabase
         .from('vehicle_bookings')
@@ -411,13 +465,13 @@ const CarRentals = () => {
           pickup_date: pickupDate,
           return_date: returnDate,
           pickup_location: selectedVehicle.address || `${selectedVehicle.city}, ${selectedVehicle.country}`,
-          return_location: selectedVehicle.address || `${selectedVehicle.city}, ${selectedVehicle.country}`,
+          return_location: dropOffLocation,
           total_days: days,
           daily_rate: selectedVehicle.price_per_day,
           total_price: totalPrice,
           deposit_amount: selectedVehicle.deposit,
           currency: selectedVehicle.currency,
-          extras: extras
+          extras: { ...extras, dropOffType, customDropOffLocation }
         })
         .select()
         .single();
@@ -432,6 +486,8 @@ const CarRentals = () => {
       setBookingDialog(false);
       setSelectedVehicle(null);
       setExtras({ gps: false, childSeat: false, additionalDriver: false, fullInsurance: false });
+      setDropOffType('same');
+      setCustomDropOffLocation('');
     } catch (error) {
       console.error('Booking error:', error);
       toast({
@@ -491,6 +547,11 @@ const CarRentals = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Location de Voitures en Afrique de l'Ouest | Wezon"
+        description="Louez voitures, SUV et motos entre particuliers au Togo, Bénin, Ghana et Côte d'Ivoire. Assurance incluse, prise en charge à l'aéroport."
+        keywords="location voiture Lomé, location voiture Cotonou, car rental West Africa, Turo Afrique"
+      />
       <Header />
       
       {/* Hero Search Section */}
@@ -524,8 +585,9 @@ const CarRentals = () => {
                     value={pickupDate}
                     onChange={(e) => setPickupDate(e.target.value)}
                     className="pl-10"
-                    min={new Date().toISOString().split('T')[0]}
+                    min={getMinPickupDate()}
                   />
+                  <p className="text-xs text-muted-foreground mt-1 ml-1">Min. 5 jours à l'avance</p>
                 </div>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -671,10 +733,11 @@ const CarRentals = () => {
                       <span className="ml-1 capitalize">{vehicle.vehicle_type}</span>
                     </Badge>
                     {vehicle.is_verified && (
-                      <Badge className="bg-primary text-primary-foreground">
-                        <CheckCircle className="h-3 w-3 mr-1" />
-                        Vérifié
-                      </Badge>
+                      <SafetyInspectedBadge 
+                        isInspected={true} 
+                        rating={vehicle.rating >= 4.5 ? 5 : 4}
+                        size="sm" 
+                      />
                     )}
                   </div>
                   
@@ -747,7 +810,7 @@ const CarRentals = () => {
                     </span>
                     {vehicle.insurance_included && (
                       <span className="flex items-center gap-1 text-green-600">
-                        <Shield className="h-3 w-3" />
+                        <CheckCircle className="h-3 w-3" />
                         Assuré
                       </span>
                     )}
@@ -756,10 +819,13 @@ const CarRentals = () => {
                   {/* Price */}
                   <div className="flex items-center justify-between pt-3 border-t">
                     <div>
-                      <span className="text-xl font-bold text-primary">
-                        {formatPrice(vehicle.price_per_day)}
-                      </span>
-                      <span className="text-muted-foreground text-sm"> /jour</span>
+                      <CurrencyDisplay
+                        amount={vehicle.price_per_day}
+                        showPerNight={false}
+                        priceClassName="text-xl font-bold text-primary"
+                        unitClassName="text-muted-foreground text-sm"
+                      />
+                      <span className="text-muted-foreground text-sm">/jour</span>
                     </div>
                     <Button size="sm">
                       Réserver
@@ -828,8 +894,9 @@ const CarRentals = () => {
                     type="date"
                     value={pickupDate}
                     onChange={(e) => setPickupDate(e.target.value)}
-                    min={new Date().toISOString().split('T')[0]}
+                    min={getMinPickupDate()}
                   />
+                  <p className="text-xs text-muted-foreground mt-1">Min. 5 jours à l'avance</p>
                 </div>
                 <div>
                   <Label>Date de retour</Label>
@@ -837,9 +904,43 @@ const CarRentals = () => {
                     type="date"
                     value={returnDate}
                     onChange={(e) => setReturnDate(e.target.value)}
-                    min={pickupDate || new Date().toISOString().split('T')[0]}
+                    min={pickupDate || getMinPickupDate()}
                   />
                 </div>
+              </div>
+              
+              {/* Drop-off Location - Required */}
+              <div className="space-y-2">
+                <Label className="flex items-center gap-1">
+                  Lieu de retour du véhicule <span className="text-destructive">*</span>
+                </Label>
+                <Select value={dropOffType} onValueChange={(value: typeof dropOffType) => setDropOffType(value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sélectionnez le lieu de retour" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="same">Même lieu que la prise en charge</SelectItem>
+                    <SelectItem value="in-person">Remise en personne</SelectItem>
+                    <SelectItem value="airport">Dépôt à l'aéroport</SelectItem>
+                    <SelectItem value="port">Parking du port</SelectItem>
+                    <SelectItem value="custom">Autre lieu (à préciser)</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                {dropOffType === 'custom' && (
+                  <Input
+                    placeholder="Indiquez l'adresse de retour souhaitée..."
+                    value={customDropOffLocation}
+                    onChange={(e) => setCustomDropOffLocation(e.target.value)}
+                    className="mt-2"
+                  />
+                )}
+                
+                {dropOffType !== 'same' && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                    ⚠️ Des frais supplémentaires peuvent s'appliquer pour un retour dans un lieu différent
+                  </p>
+                )}
               </div>
               
               {/* Extras */}

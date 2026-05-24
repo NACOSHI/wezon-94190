@@ -11,12 +11,30 @@ import { Loader2 } from "lucide-react";
 const Properties = () => {
   const { data: properties = [], isLoading } = useFilteredProperties();
 
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Logements Premium en Afrique de l'Ouest",
+    "itemListElement": properties.slice(0, 20).map((p: any, i: number) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "item": {
+        "@type": "LodgingBusiness",
+        "name": p.title,
+        "address": { "@type": "PostalAddress", "addressLocality": p.location },
+        "priceRange": p.price_per_night ? `${p.price_per_night} FCFA` : undefined,
+        "image": Array.isArray(p.images) ? p.images[0] : undefined
+      }
+    }))
+  };
+
   return (
     <>
-      <SEOHead 
+      <SEOHead
         title="Logements Premium en Afrique de l'Ouest | Wezon"
-        description="Découvrez des villas de luxe, appartements modernes et hébergements authentiques au Togo, Bénin et dans toute l'Afrique de l'Ouest."
+        description="Découvrez villas de luxe, appartements modernes et hébergements authentiques au Togo, Bénin et dans toute l'Afrique de l'Ouest."
         keywords="logements Togo, villas Lomé, appartements Cotonou, hébergements Afrique de l'Ouest"
+        structuredData={itemListSchema}
       />
       
       <CompactLayout>

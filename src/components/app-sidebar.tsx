@@ -13,7 +13,11 @@ import {
   Shield,
   Users,
   Wifi,
-  WifiOff
+  WifiOff,
+  Gift,
+  Plane,
+  Heart,
+  LayoutDashboard,
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import wezonLogo from '@/assets/wezon-logo.png';
@@ -32,24 +36,25 @@ import {
 
 const navigationItems = [
   { title: 'Accueil', url: '/', icon: Home },
+  { title: 'Mes Réservations', url: '/bookings', icon: CreditCard },
   { title: 'Logements', url: '/properties', icon: Building },
   { title: 'Restaurants', url: '/restaurants', icon: UtensilsCrossed },
   { title: 'Location Voitures', url: '/car-rentals', icon: Car },
+  { title: 'Transferts Aéroport', url: '/airport-transfers', icon: Plane },
   { title: 'Expériences', url: '/experiences', icon: MapPin },
   { title: 'Voyage en Groupe', url: '/group-travel', icon: Users },
+  { title: 'Dons', url: '/donations', icon: Heart },
 ];
-
-import { Gift } from 'lucide-react';
 
 const userItems = [
   { title: 'Mon Profil', url: '/profile', icon: User },
-  { title: 'Mes Réservations', url: '/bookings', icon: CreditCard },
   { title: 'Programme Fidélité', url: '/loyalty', icon: Gift },
   { title: 'Notifications', url: '/notifications', icon: Bell },
   { title: 'Sécurité', url: '/security', icon: Shield },
 ];
 
 const supportItems = [
+  { title: 'Tableau de Bord Hôte', url: '/host-dashboard', icon: LayoutDashboard },
   { title: 'Aide', url: '/help', icon: HelpCircle },
   { title: 'Paramètres', url: '/settings', icon: Settings },
 ];
@@ -101,7 +106,7 @@ export function AppSidebar() {
             />
             {!collapsed && (
               <div className="flex flex-col">
-                <span className="text-lg font-bold bg-gradient-to-r from-amber-600 to-amber-500 bg-clip-text text-transparent">
+                <span className="text-lg font-bold text-gradient">
                   WEZON
                 </span>
                 <span className="text-xs text-muted-foreground">The Number One</span>
@@ -112,13 +117,13 @@ export function AppSidebar() {
           <div className={`mt-3 flex items-center gap-2 text-xs ${collapsed ? 'justify-center' : ''}`}>
             {isOnline ? (
               <>
-                <Wifi className="h-3 w-3 text-green-500" />
-                {!collapsed && <span className="text-green-600">En ligne</span>}
+                <Wifi className="h-3 w-3 text-primary" />
+                {!collapsed && <span className="text-primary">En ligne</span>}
               </>
             ) : (
               <>
-                <WifiOff className="h-3 w-3 text-amber-500" />
-                {!collapsed && <span className="text-amber-600">Mode hors ligne</span>}
+                <WifiOff className="h-3 w-3 text-accent-foreground" />
+                {!collapsed && <span className="text-accent-foreground">Mode hors ligne</span>}
               </>
             )}
           </div>
@@ -127,7 +132,7 @@ export function AppSidebar() {
         {/* Main Navigation */}
         <SidebarGroup>
           <SidebarGroupLabel className={collapsed ? 'sr-only' : ''}>
-            Navigation
+            Services
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -177,7 +182,7 @@ export function AppSidebar() {
         {/* Support Section */}
         <SidebarGroup>
           <SidebarGroupLabel className={collapsed ? 'sr-only' : ''}>
-            Support
+            Gestion & Support
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>

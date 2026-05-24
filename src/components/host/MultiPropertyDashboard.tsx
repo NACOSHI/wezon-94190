@@ -22,6 +22,8 @@ import { useHostAnalytics, PropertyAnalytics } from '@/hooks/useHostAnalytics';
 import { supabase } from '@/integrations/supabase/client';
 import { CleaningScheduleManager } from './CleaningScheduleManager';
 import { RevenueAnalytics } from './RevenueAnalytics';
+import { VerificationStatusBadge } from '@/components/VerificationStatusBadge';
+import { useVerificationStatusMap } from '@/hooks/useVerificationStatus';
 
 export const MultiPropertyDashboard: React.FC = () => {
   const [userId, setUserId] = useState<string | null>(null);
@@ -34,6 +36,7 @@ export const MultiPropertyDashboard: React.FC = () => {
   }, []);
 
   const { properties, cleaningSchedules, revenueHistory, totals, loading } = useHostAnalytics(userId);
+  const verificationMap = useVerificationStatusMap(properties.map(p => p.property_id));
 
   if (loading) {
     return (
@@ -185,6 +188,7 @@ export const MultiPropertyDashboard: React.FC = () => {
                 onSelect={() => setSelectedProperty(property.property_id)}
                 isSelected={selectedProperty === property.property_id}
                 formatCurrency={formatCurrency}
+                verificationMap={verificationMap}
               />
             ))}
             
@@ -232,14 +236,17 @@ interface PropertyCardProps {
   onSelect: () => void;
   isSelected: boolean;
   formatCurrency: (amount: number) => string;
+  verificationMap: ReturnType<typeof useVerificationStatusMap>;
 }
 
 const PropertyCard: React.FC<PropertyCardProps> = ({ 
   property, 
   onSelect, 
   isSelected,
-  formatCurrency 
+  formatCurrency,
+  verificationMap,
 }) => {
+  const verification = verificationMap[property.property_id];
   const occupancyRate = property.total_bookings > 0 
     ? (property.active_bookings / Math.max(property.total_bookings, 1)) * 100 
     : 0;
@@ -263,6 +270,14 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
           <Badge variant={property.active_bookings > 0 ? 'default' : 'secondary'}>
             {property.active_bookings > 0 ? 'Active' : 'Available'}
           </Badge>
+        </div>
+        <div className="mt-2">
+          <VerificationStatusBadge
+            status={verification?.status ?? 'none'}
+            rejectionReason={verification?.rejection_reason}
+            verifiedAt={verification?.verified_at}
+            size="sm"
+          />
         </div>
       </CardHeader>
       <CardContent>

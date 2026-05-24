@@ -98,6 +98,36 @@ export type Database = {
         }
         Relationships: []
       }
+      airport_surge: {
+        Row: {
+          active_until: string
+          airport_code: string
+          arrivals_7d: number
+          baseline: number
+          computed_at: string
+          id: string
+          surge_multiplier: number
+        }
+        Insert: {
+          active_until: string
+          airport_code: string
+          arrivals_7d?: number
+          baseline?: number
+          computed_at?: string
+          id?: string
+          surge_multiplier?: number
+        }
+        Update: {
+          active_until?: string
+          airport_code?: string
+          arrivals_7d?: number
+          baseline?: number
+          computed_at?: string
+          id?: string
+          surge_multiplier?: number
+        }
+        Relationships: []
+      }
       airport_transfers: {
         Row: {
           airline: string | null
@@ -313,6 +343,162 @@ export type Database = {
           },
         ]
       }
+      chef_livestreams: {
+        Row: {
+          chef_id: string | null
+          created_at: string
+          ended_at: string | null
+          id: string
+          is_live: boolean
+          platform: string
+          restaurant_id: string | null
+          scheduled_at: string | null
+          stream_url: string
+          thumbnail_url: string | null
+          title: string
+        }
+        Insert: {
+          chef_id?: string | null
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          is_live?: boolean
+          platform: string
+          restaurant_id?: string | null
+          scheduled_at?: string | null
+          stream_url: string
+          thumbnail_url?: string | null
+          title: string
+        }
+        Update: {
+          chef_id?: string | null
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          is_live?: boolean
+          platform?: string
+          restaurant_id?: string | null
+          scheduled_at?: string | null
+          stream_url?: string
+          thumbnail_url?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      cleaner_profiles: {
+        Row: {
+          city: string | null
+          created_at: string
+          currency: string
+          full_name: string
+          hourly_rate: number | null
+          id: string
+          is_available: boolean
+          latitude: number | null
+          longitude: number | null
+          phone: string | null
+          rating: number
+          total_jobs: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          currency?: string
+          full_name: string
+          hourly_rate?: number | null
+          id?: string
+          is_available?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          phone?: string | null
+          rating?: number
+          total_jobs?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          currency?: string
+          full_name?: string
+          hourly_rate?: number | null
+          id?: string
+          is_available?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          phone?: string | null
+          rating?: number
+          total_jobs?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cleaning_inspections: {
+        Row: {
+          after_photo_urls: string[]
+          ai_notes: string | null
+          before_photo_urls: string[]
+          cleaning_schedule_id: string
+          cleanliness_score: number | null
+          created_at: string
+          flags: Json
+          id: string
+        }
+        Insert: {
+          after_photo_urls?: string[]
+          ai_notes?: string | null
+          before_photo_urls?: string[]
+          cleaning_schedule_id: string
+          cleanliness_score?: number | null
+          created_at?: string
+          flags?: Json
+          id?: string
+        }
+        Update: {
+          after_photo_urls?: string[]
+          ai_notes?: string | null
+          before_photo_urls?: string[]
+          cleaning_schedule_id?: string
+          cleanliness_score?: number | null
+          created_at?: string
+          flags?: Json
+          id?: string
+        }
+        Relationships: []
+      }
+      cleaning_routes: {
+        Row: {
+          cleaner_id: string
+          computed_at: string
+          estimated_duration_min: number | null
+          id: string
+          ordered_schedule_ids: string[]
+          route_date: string
+          total_distance_km: number | null
+        }
+        Insert: {
+          cleaner_id: string
+          computed_at?: string
+          estimated_duration_min?: number | null
+          id?: string
+          ordered_schedule_ids?: string[]
+          route_date: string
+          total_distance_km?: number | null
+        }
+        Update: {
+          cleaner_id?: string
+          computed_at?: string
+          estimated_duration_min?: number | null
+          id?: string
+          ordered_schedule_ids?: string[]
+          route_date?: string
+          total_distance_km?: number | null
+        }
+        Relationships: []
+      }
       cleaning_schedules: {
         Row: {
           actual_duration: number | null
@@ -479,6 +665,454 @@ export type Database = {
         }
         Relationships: []
       }
+      demand_curves: {
+        Row: {
+          city: string
+          computed_at: string
+          demand_index: number
+          id: string
+          month: number
+          sample_size: number
+        }
+        Insert: {
+          city: string
+          computed_at?: string
+          demand_index?: number
+          id?: string
+          month: number
+          sample_size?: number
+        }
+        Update: {
+          city?: string
+          computed_at?: string
+          demand_index?: number
+          id?: string
+          month?: number
+          sample_size?: number
+        }
+        Relationships: []
+      }
+      diaspora_bookings: {
+        Row: {
+          agent_escort_confirmed: boolean | null
+          agent_escort_requested: boolean | null
+          agent_id: string | null
+          amount_local: number
+          amount_paid_international: number
+          booker_country: string
+          booker_currency: string
+          booker_id: string
+          booking_id: string | null
+          created_at: string
+          exchange_rate: number
+          gift_message: string | null
+          gift_occasion: string | null
+          id: string
+          is_gift_booking: boolean | null
+          local_currency: string
+          meal_gift: boolean | null
+          meal_redemption_code: string | null
+          updated_at: string
+        }
+        Insert: {
+          agent_escort_confirmed?: boolean | null
+          agent_escort_requested?: boolean | null
+          agent_id?: string | null
+          amount_local: number
+          amount_paid_international: number
+          booker_country: string
+          booker_currency?: string
+          booker_id: string
+          booking_id?: string | null
+          created_at?: string
+          exchange_rate: number
+          gift_message?: string | null
+          gift_occasion?: string | null
+          id?: string
+          is_gift_booking?: boolean | null
+          local_currency?: string
+          meal_gift?: boolean | null
+          meal_redemption_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agent_escort_confirmed?: boolean | null
+          agent_escort_requested?: boolean | null
+          agent_id?: string | null
+          amount_local?: number
+          amount_paid_international?: number
+          booker_country?: string
+          booker_currency?: string
+          booker_id?: string
+          booking_id?: string | null
+          created_at?: string
+          exchange_rate?: number
+          gift_message?: string | null
+          gift_occasion?: string | null
+          id?: string
+          is_gift_booking?: boolean | null
+          local_currency?: string
+          meal_gift?: boolean | null
+          meal_redemption_code?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_bookings_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diaspora_claim_codes: {
+        Row: {
+          beneficiary_name: string | null
+          beneficiary_phone: string
+          booker_id: string
+          checked_in_at: string | null
+          claim_code: string
+          claimed_at: string | null
+          created_at: string
+          diaspora_booking_id: string | null
+          expires_at: string
+          id: string
+          metadata: Json | null
+          payout_released_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          beneficiary_name?: string | null
+          beneficiary_phone: string
+          booker_id: string
+          checked_in_at?: string | null
+          claim_code: string
+          claimed_at?: string | null
+          created_at?: string
+          diaspora_booking_id?: string | null
+          expires_at?: string
+          id?: string
+          metadata?: Json | null
+          payout_released_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          beneficiary_name?: string | null
+          beneficiary_phone?: string
+          booker_id?: string
+          checked_in_at?: string | null
+          claim_code?: string
+          claimed_at?: string | null
+          created_at?: string
+          diaspora_booking_id?: string | null
+          expires_at?: string
+          id?: string
+          metadata?: Json | null
+          payout_released_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_claim_codes_diaspora_booking_id_fkey"
+            columns: ["diaspora_booking_id"]
+            isOneToOne: false
+            referencedRelation: "diaspora_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diaspora_notifications: {
+        Row: {
+          created_at: string
+          delivered_at: string | null
+          diaspora_booking_id: string | null
+          family_contact_id: string | null
+          id: string
+          language: string | null
+          message_content: string
+          notification_type: string
+          sent_at: string | null
+          status: string | null
+        }
+        Insert: {
+          created_at?: string
+          delivered_at?: string | null
+          diaspora_booking_id?: string | null
+          family_contact_id?: string | null
+          id?: string
+          language?: string | null
+          message_content: string
+          notification_type: string
+          sent_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          created_at?: string
+          delivered_at?: string | null
+          diaspora_booking_id?: string | null
+          family_contact_id?: string | null
+          id?: string
+          language?: string | null
+          message_content?: string
+          notification_type?: string
+          sent_at?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_notifications_diaspora_booking_id_fkey"
+            columns: ["diaspora_booking_id"]
+            isOneToOne: false
+            referencedRelation: "diaspora_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diaspora_notifications_family_contact_id_fkey"
+            columns: ["family_contact_id"]
+            isOneToOne: false
+            referencedRelation: "family_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      donation_campaigns: {
+        Row: {
+          beneficiary_location: string | null
+          beneficiary_name: string | null
+          beneficiary_phone: string | null
+          category: string
+          cover_image: string | null
+          created_at: string
+          creator_id: string
+          currency: string
+          current_amount: number
+          description: string | null
+          donor_count: number
+          end_date: string | null
+          id: string
+          is_active: boolean
+          is_verified: boolean
+          start_date: string
+          target_amount: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          beneficiary_location?: string | null
+          beneficiary_name?: string | null
+          beneficiary_phone?: string | null
+          category?: string
+          cover_image?: string | null
+          created_at?: string
+          creator_id: string
+          currency?: string
+          current_amount?: number
+          description?: string | null
+          donor_count?: number
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          is_verified?: boolean
+          start_date?: string
+          target_amount?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          beneficiary_location?: string | null
+          beneficiary_name?: string | null
+          beneficiary_phone?: string | null
+          category?: string
+          cover_image?: string | null
+          created_at?: string
+          creator_id?: string
+          currency?: string
+          current_amount?: number
+          description?: string | null
+          donor_count?: number
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          is_verified?: boolean
+          start_date?: string
+          target_amount?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      donations: {
+        Row: {
+          amount: number
+          campaign_id: string
+          created_at: string
+          currency: string
+          donor_email: string | null
+          donor_id: string | null
+          donor_name: string | null
+          donor_phone: string | null
+          id: string
+          is_anonymous: boolean
+          is_recurring: boolean
+          message: string | null
+          payment_method: string
+          payment_status: string
+          recurring_frequency: string | null
+          transaction_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          campaign_id: string
+          created_at?: string
+          currency?: string
+          donor_email?: string | null
+          donor_id?: string | null
+          donor_name?: string | null
+          donor_phone?: string | null
+          id?: string
+          is_anonymous?: boolean
+          is_recurring?: boolean
+          message?: string | null
+          payment_method: string
+          payment_status?: string
+          recurring_frequency?: string | null
+          transaction_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          campaign_id?: string
+          created_at?: string
+          currency?: string
+          donor_email?: string | null
+          donor_id?: string | null
+          donor_name?: string | null
+          donor_phone?: string | null
+          id?: string
+          is_anonymous?: boolean
+          is_recurring?: boolean
+          message?: string | null
+          payment_method?: string
+          payment_status?: string
+          recurring_frequency?: string | null
+          transaction_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "donation_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "public_donation_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      driver_profiles: {
+        Row: {
+          accepts_women_only: boolean | null
+          created_at: string
+          declared_gender: string | null
+          id: string
+          is_verified: boolean | null
+          languages: string[] | null
+          rating: number | null
+          total_rides: number | null
+          updated_at: string
+          user_id: string
+          vehicle_info: Json | null
+        }
+        Insert: {
+          accepts_women_only?: boolean | null
+          created_at?: string
+          declared_gender?: string | null
+          id?: string
+          is_verified?: boolean | null
+          languages?: string[] | null
+          rating?: number | null
+          total_rides?: number | null
+          updated_at?: string
+          user_id: string
+          vehicle_info?: Json | null
+        }
+        Update: {
+          accepts_women_only?: boolean | null
+          created_at?: string
+          declared_gender?: string | null
+          id?: string
+          is_verified?: boolean | null
+          languages?: string[] | null
+          rating?: number | null
+          total_rides?: number | null
+          updated_at?: string
+          user_id?: string
+          vehicle_info?: Json | null
+        }
+        Relationships: []
+      }
+      embassy_directory: {
+        Row: {
+          address: string | null
+          city: string
+          created_at: string
+          email: string | null
+          embassy_name: string
+          emergency_phone: string | null
+          host_country: string
+          hours: string | null
+          id: string
+          latitude: number | null
+          longitude: number | null
+          phone_number: string
+          source_country: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          city: string
+          created_at?: string
+          email?: string | null
+          embassy_name: string
+          emergency_phone?: string | null
+          host_country: string
+          hours?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          phone_number: string
+          source_country: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string
+          created_at?: string
+          email?: string | null
+          embassy_name?: string
+          emergency_phone?: string | null
+          host_country?: string
+          hours?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          phone_number?: string
+          source_country?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       emergency_alerts: {
         Row: {
           alert_type: string
@@ -639,14 +1273,213 @@ export type Database = {
         }
         Relationships: []
       }
+      family_contacts: {
+        Row: {
+          can_receive_sms: boolean | null
+          country: string | null
+          created_at: string
+          id: string
+          is_primary: boolean | null
+          name: string
+          phone_number: string
+          preferred_language: string | null
+          relationship: string
+          user_id: string
+        }
+        Insert: {
+          can_receive_sms?: boolean | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          name: string
+          phone_number: string
+          preferred_language?: string | null
+          relationship: string
+          user_id: string
+        }
+        Update: {
+          can_receive_sms?: boolean | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          name?: string
+          phone_number?: string
+          preferred_language?: string | null
+          relationship?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      food_influencers: {
+        Row: {
+          affiliate_code: string | null
+          affiliate_rate: number | null
+          created_at: string
+          display_name: string
+          follower_count: number | null
+          handle: string | null
+          id: string
+          is_verified: boolean | null
+          platforms: Json
+          user_id: string
+        }
+        Insert: {
+          affiliate_code?: string | null
+          affiliate_rate?: number | null
+          created_at?: string
+          display_name: string
+          follower_count?: number | null
+          handle?: string | null
+          id?: string
+          is_verified?: boolean | null
+          platforms?: Json
+          user_id: string
+        }
+        Update: {
+          affiliate_code?: string | null
+          affiliate_rate?: number | null
+          created_at?: string
+          display_name?: string
+          follower_count?: number | null
+          handle?: string | null
+          id?: string
+          is_verified?: boolean | null
+          platforms?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      food_recommendations_log: {
+        Row: {
+          context: Json | null
+          created_at: string
+          id: string
+          query: string | null
+          recommendations: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          context?: Json | null
+          created_at?: string
+          id?: string
+          query?: string | null
+          recommendations?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string
+          id?: string
+          query?: string | null
+          recommendations?: Json | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      fraud_rules: {
+        Row: {
+          action: string
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          threshold: number
+          updated_at: string
+        }
+        Insert: {
+          action?: string
+          category: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          threshold?: number
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          threshold?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      guest_activity_map: {
+        Row: {
+          booking_intent: string | null
+          created_at: string
+          guest_city: string | null
+          guest_country: string | null
+          guest_id: string | null
+          guest_latitude: number | null
+          guest_longitude: number | null
+          id: string
+          service_type: string
+          session_id: string | null
+          target_city: string
+          target_country: string
+          target_latitude: number | null
+          target_longitude: number | null
+        }
+        Insert: {
+          booking_intent?: string | null
+          created_at?: string
+          guest_city?: string | null
+          guest_country?: string | null
+          guest_id?: string | null
+          guest_latitude?: number | null
+          guest_longitude?: number | null
+          id?: string
+          service_type?: string
+          session_id?: string | null
+          target_city: string
+          target_country: string
+          target_latitude?: number | null
+          target_longitude?: number | null
+        }
+        Update: {
+          booking_intent?: string | null
+          created_at?: string
+          guest_city?: string | null
+          guest_country?: string | null
+          guest_id?: string | null
+          guest_latitude?: number | null
+          guest_longitude?: number | null
+          id?: string
+          service_type?: string
+          session_id?: string | null
+          target_city?: string
+          target_country?: string
+          target_latitude?: number | null
+          target_longitude?: number | null
+        }
+        Relationships: []
+      }
       id_verifications: {
         Row: {
+          auto_decision: string | null
           created_at: string
+          document_back_path: string | null
           document_path: string | null
           document_type: string
           document_url: string
           extracted_data: Json | null
+          face_match_score: number | null
           id: string
+          liveness_score: number | null
+          mrz_data: Json | null
+          ocr_confidence: number | null
+          selfie_path: string | null
           updated_at: string
           url_expires_at: string | null
           user_id: string
@@ -654,12 +1487,19 @@ export type Database = {
           verified_at: string | null
         }
         Insert: {
+          auto_decision?: string | null
           created_at?: string
+          document_back_path?: string | null
           document_path?: string | null
           document_type: string
           document_url: string
           extracted_data?: Json | null
+          face_match_score?: number | null
           id?: string
+          liveness_score?: number | null
+          mrz_data?: Json | null
+          ocr_confidence?: number | null
+          selfie_path?: string | null
           updated_at?: string
           url_expires_at?: string | null
           user_id: string
@@ -667,17 +1507,210 @@ export type Database = {
           verified_at?: string | null
         }
         Update: {
+          auto_decision?: string | null
           created_at?: string
+          document_back_path?: string | null
           document_path?: string | null
           document_type?: string
           document_url?: string
           extracted_data?: Json | null
+          face_match_score?: number | null
           id?: string
+          liveness_score?: number | null
+          mrz_data?: Json | null
+          ocr_confidence?: number | null
+          selfie_path?: string | null
           updated_at?: string
           url_expires_at?: string | null
           user_id?: string
           verification_status?: string
           verified_at?: string | null
+        }
+        Relationships: []
+      }
+      image_hashes: {
+        Row: {
+          bytes: number | null
+          created_at: string
+          height: number | null
+          id: string
+          image_url: string
+          phash: string
+          property_id: string | null
+          uploader_id: string | null
+          width: number | null
+        }
+        Insert: {
+          bytes?: number | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          image_url: string
+          phash: string
+          property_id?: string | null
+          uploader_id?: string | null
+          width?: number | null
+        }
+        Update: {
+          bytes?: number | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          image_url?: string
+          phash?: string
+          property_id?: string | null
+          uploader_id?: string | null
+          width?: number | null
+        }
+        Relationships: []
+      }
+      known_devices: {
+        Row: {
+          asn: string | null
+          audio_hash: string | null
+          browser: string | null
+          canvas_hash: string | null
+          country: string | null
+          created_at: string
+          device_fingerprint: string
+          device_name: string | null
+          entropy_score: number | null
+          first_seen_at: string
+          id: string
+          ip_address: string | null
+          is_trusted: boolean | null
+          last_seen_at: string
+          login_count: number | null
+          os: string | null
+          suspected_emulator: boolean | null
+          suspected_vpn: boolean | null
+          user_id: string
+          webgl_vendor: string | null
+        }
+        Insert: {
+          asn?: string | null
+          audio_hash?: string | null
+          browser?: string | null
+          canvas_hash?: string | null
+          country?: string | null
+          created_at?: string
+          device_fingerprint: string
+          device_name?: string | null
+          entropy_score?: number | null
+          first_seen_at?: string
+          id?: string
+          ip_address?: string | null
+          is_trusted?: boolean | null
+          last_seen_at?: string
+          login_count?: number | null
+          os?: string | null
+          suspected_emulator?: boolean | null
+          suspected_vpn?: boolean | null
+          user_id: string
+          webgl_vendor?: string | null
+        }
+        Update: {
+          asn?: string | null
+          audio_hash?: string | null
+          browser?: string | null
+          canvas_hash?: string | null
+          country?: string | null
+          created_at?: string
+          device_fingerprint?: string
+          device_name?: string | null
+          entropy_score?: number | null
+          first_seen_at?: string
+          id?: string
+          ip_address?: string | null
+          is_trusted?: boolean | null
+          last_seen_at?: string
+          login_count?: number | null
+          os?: string | null
+          suspected_emulator?: boolean | null
+          suspected_vpn?: boolean | null
+          user_id?: string
+          webgl_vendor?: string | null
+        }
+        Relationships: []
+      }
+      kyc_review_queue: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          id: string
+          priority: number
+          reason: string
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          status: string
+          user_id: string
+          verification_id: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          priority?: number
+          reason: string
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          status?: string
+          user_id: string
+          verification_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          priority?: number
+          reason?: string
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          status?: string
+          user_id?: string
+          verification_id?: string
+        }
+        Relationships: []
+      }
+      local_dishes: {
+        Row: {
+          country: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          ingredients: string[] | null
+          is_spicy: boolean | null
+          is_vegetarian: boolean | null
+          name: string
+          popularity_score: number | null
+          region: string
+        }
+        Insert: {
+          country: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          ingredients?: string[] | null
+          is_spicy?: boolean | null
+          is_vegetarian?: boolean | null
+          name: string
+          popularity_score?: number | null
+          region: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          ingredients?: string[] | null
+          is_spicy?: boolean | null
+          is_vegetarian?: boolean | null
+          name?: string
+          popularity_score?: number | null
+          region?: string
         }
         Relationships: []
       }
@@ -883,6 +1916,48 @@ export type Database = {
           },
         ]
       }
+      payout_reviews: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          decided_at: string | null
+          host_id: string
+          id: string
+          reasons: Json
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          risk_score: number
+          status: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          decided_at?: string | null
+          host_id: string
+          id?: string
+          reasons?: Json
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          risk_score: number
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          decided_at?: string | null
+          host_id?: string
+          id?: string
+          reasons?: Json
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          risk_score?: number
+          status?: string
+        }
+        Relationships: []
+      }
       price_history: {
         Row: {
           base_price: number
@@ -930,6 +2005,93 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pricing_alerts: {
+        Row: {
+          baseline_mean: number
+          baseline_stddev: number
+          city: string | null
+          created_at: string
+          current_price: number
+          host_id: string | null
+          id: string
+          property_id: string
+          property_type: string | null
+          resolved_at: string | null
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          severity: string
+          status: string
+          updated_at: string
+          z_score: number
+        }
+        Insert: {
+          baseline_mean: number
+          baseline_stddev: number
+          city?: string | null
+          created_at?: string
+          current_price: number
+          host_id?: string | null
+          id?: string
+          property_id: string
+          property_type?: string | null
+          resolved_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          severity: string
+          status?: string
+          updated_at?: string
+          z_score: number
+        }
+        Update: {
+          baseline_mean?: number
+          baseline_stddev?: number
+          city?: string | null
+          created_at?: string
+          current_price?: number
+          host_id?: string | null
+          id?: string
+          property_id?: string
+          property_type?: string | null
+          resolved_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          severity?: string
+          status?: string
+          updated_at?: string
+          z_score?: number
+        }
+        Relationships: []
+      }
+      pricing_baselines: {
+        Row: {
+          city: string
+          computed_at: string
+          id: string
+          median_price: number
+          property_type: string
+          sample_size: number
+          std_dev: number
+        }
+        Insert: {
+          city: string
+          computed_at?: string
+          id?: string
+          median_price: number
+          property_type: string
+          sample_size?: number
+          std_dev?: number
+        }
+        Update: {
+          city?: string
+          computed_at?: string
+          id?: string
+          median_price?: number
+          property_type?: string
+          sample_size?: number
+          std_dev?: number
+        }
+        Relationships: []
       }
       pricing_rules: {
         Row: {
@@ -994,6 +2156,48 @@ export type Database = {
           },
         ]
       }
+      pricing_suggestions: {
+        Row: {
+          acted_at: string | null
+          created_at: string
+          current_price: number
+          host_id: string
+          id: string
+          occupancy_pct: number | null
+          property_id: string
+          reason: string
+          status: string
+          suggested_price: number
+          suggestion_type: string
+        }
+        Insert: {
+          acted_at?: string | null
+          created_at?: string
+          current_price: number
+          host_id: string
+          id?: string
+          occupancy_pct?: number | null
+          property_id: string
+          reason: string
+          status?: string
+          suggested_price: number
+          suggestion_type: string
+        }
+        Update: {
+          acted_at?: string | null
+          created_at?: string
+          current_price?: number
+          host_id?: string
+          id?: string
+          occupancy_pct?: number | null
+          property_id?: string
+          reason?: string
+          status?: string
+          suggested_price?: number
+          suggestion_type?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1026,6 +2230,59 @@ export type Database = {
           verification_level?: string | null
         }
         Relationships: []
+      }
+      proof_of_presence: {
+        Row: {
+          agent_id: string
+          bundle_hash: string
+          captured_at: string
+          created_at: string
+          device_metadata: Json | null
+          id: string
+          latitude: number
+          longitude: number
+          photo_hash: string
+          photo_url: string
+          property_id: string
+          verification_id: string | null
+        }
+        Insert: {
+          agent_id: string
+          bundle_hash: string
+          captured_at: string
+          created_at?: string
+          device_metadata?: Json | null
+          id?: string
+          latitude: number
+          longitude: number
+          photo_hash: string
+          photo_url: string
+          property_id: string
+          verification_id?: string | null
+        }
+        Update: {
+          agent_id?: string
+          bundle_hash?: string
+          captured_at?: string
+          created_at?: string
+          device_metadata?: Json | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          photo_hash?: string
+          photo_url?: string
+          property_id?: string
+          verification_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proof_of_presence_verification_id_fkey"
+            columns: ["verification_id"]
+            isOneToOne: false
+            referencedRelation: "property_verifications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       properties: {
         Row: {
@@ -1086,6 +2343,108 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      property_inventory: {
+        Row: {
+          host_id: string
+          id: string
+          item_name: string
+          last_restocked_at: string | null
+          property_id: string
+          quantity: number
+          threshold: number
+          unit: string | null
+          updated_at: string
+        }
+        Insert: {
+          host_id: string
+          id?: string
+          item_name: string
+          last_restocked_at?: string | null
+          property_id: string
+          quantity?: number
+          threshold?: number
+          unit?: string | null
+          updated_at?: string
+        }
+        Update: {
+          host_id?: string
+          id?: string
+          item_name?: string
+          last_restocked_at?: string | null
+          property_id?: string
+          quantity?: number
+          threshold?: number
+          unit?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      property_verifications: {
+        Row: {
+          agent_id: string
+          agent_location_id: string | null
+          checklist: Json | null
+          created_at: string
+          id: string
+          notes: string | null
+          photos: Json | null
+          property_id: string
+          rejection_reason: string | null
+          scheduled_date: string | null
+          status: string
+          updated_at: string
+          verification_type: string
+          verified_at: string | null
+        }
+        Insert: {
+          agent_id: string
+          agent_location_id?: string | null
+          checklist?: Json | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          photos?: Json | null
+          property_id: string
+          rejection_reason?: string | null
+          scheduled_date?: string | null
+          status?: string
+          updated_at?: string
+          verification_type?: string
+          verified_at?: string | null
+        }
+        Update: {
+          agent_id?: string
+          agent_location_id?: string | null
+          checklist?: Json | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          photos?: Json | null
+          property_id?: string
+          rejection_reason?: string | null
+          scheduled_date?: string | null
+          status?: string
+          updated_at?: string
+          verification_type?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_verifications_agent_location_id_fkey"
+            columns: ["agent_location_id"]
+            isOneToOne: false
+            referencedRelation: "agent_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_verifications_agent_location_id_fkey"
+            columns: ["agent_location_id"]
+            isOneToOne: false
+            referencedRelation: "public_agent_locations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       rate_limits: {
         Row: {
@@ -1150,6 +2509,156 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      ride_preferences: {
+        Row: {
+          accessibility_needs: Json | null
+          created_at: string
+          diaspora_mode: boolean | null
+          id: string
+          preferred_languages: string[] | null
+          updated_at: string
+          user_id: string
+          women_only_driver: boolean | null
+        }
+        Insert: {
+          accessibility_needs?: Json | null
+          created_at?: string
+          diaspora_mode?: boolean | null
+          id?: string
+          preferred_languages?: string[] | null
+          updated_at?: string
+          user_id: string
+          women_only_driver?: boolean | null
+        }
+        Update: {
+          accessibility_needs?: Json | null
+          created_at?: string
+          diaspora_mode?: boolean | null
+          id?: string
+          preferred_languages?: string[] | null
+          updated_at?: string
+          user_id?: string
+          women_only_driver?: boolean | null
+        }
+        Relationships: []
+      }
+      risk_signals: {
+        Row: {
+          created_at: string
+          decision: string
+          device_fingerprint: string | null
+          event_category: string
+          event_type: string
+          features: Json
+          id: string
+          ip_address: string | null
+          resource_id: string | null
+          resource_type: string | null
+          risk_score: number
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          decision?: string
+          device_fingerprint?: string | null
+          event_category: string
+          event_type: string
+          features?: Json
+          id?: string
+          ip_address?: string | null
+          resource_id?: string | null
+          resource_type?: string | null
+          risk_score: number
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          device_fingerprint?: string | null
+          event_category?: string
+          event_type?: string
+          features?: Json
+          id?: string
+          ip_address?: string | null
+          resource_id?: string | null
+          resource_type?: string | null
+          risk_score?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      safe_zones: {
+        Row: {
+          city: string
+          country: string
+          created_at: string
+          id: string
+          latitude: number
+          longitude: number
+          name: string
+          open_24_7: boolean | null
+          phone_number: string | null
+          trust_score: number | null
+          zone_type: string
+        }
+        Insert: {
+          city: string
+          country: string
+          created_at?: string
+          id?: string
+          latitude: number
+          longitude: number
+          name: string
+          open_24_7?: boolean | null
+          phone_number?: string | null
+          trust_score?: number | null
+          zone_type: string
+        }
+        Update: {
+          city?: string
+          country?: string
+          created_at?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          name?: string
+          open_24_7?: boolean | null
+          phone_number?: string | null
+          trust_score?: number | null
+          zone_type?: string
+        }
+        Relationships: []
+      }
+      search_outbox: {
+        Row: {
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          operation: string
+          payload: Json | null
+          processed: boolean
+        }
+        Insert: {
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          operation: string
+          payload?: Json | null
+          processed?: boolean
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          operation?: string
+          payload?: Json | null
+          processed?: boolean
         }
         Relationships: []
       }
@@ -1252,6 +2761,192 @@ export type Database = {
           status?: string
           user_agent?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      sms_notifications: {
+        Row: {
+          created_at: string
+          delivered_at: string | null
+          error_message: string | null
+          external_id: string | null
+          id: string
+          message_content: string
+          message_type: string
+          phone_number: string
+          provider: string | null
+          sent_at: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          external_id?: string | null
+          id?: string
+          message_content: string
+          message_type: string
+          phone_number: string
+          provider?: string | null
+          sent_at?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          external_id?: string | null
+          id?: string
+          message_content?: string
+          message_type?: string
+          phone_number?: string
+          provider?: string | null
+          sent_at?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      sos_events: {
+        Row: {
+          accuracy_meters: number | null
+          contacts_notified: Json
+          created_at: string
+          embassy_notified: string | null
+          id: string
+          latitude: number | null
+          longitude: number | null
+          message: string | null
+          ops_notified: boolean | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          accuracy_meters?: number | null
+          contacts_notified?: Json
+          created_at?: string
+          embassy_notified?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          message?: string | null
+          ops_notified?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          accuracy_meters?: number | null
+          contacts_notified?: Json
+          created_at?: string
+          embassy_notified?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          message?: string | null
+          ops_notified?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trip_shares: {
+        Row: {
+          created_at: string
+          current_latitude: number | null
+          current_longitude: number | null
+          destination_label: string | null
+          expires_at: string
+          id: string
+          is_active: boolean
+          last_update_at: string | null
+          recipients: Json
+          share_token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_latitude?: number | null
+          current_longitude?: number | null
+          destination_label?: string | null
+          expires_at: string
+          id?: string
+          is_active?: boolean
+          last_update_at?: string | null
+          recipients?: Json
+          share_token?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_latitude?: number | null
+          current_longitude?: number | null
+          destination_label?: string | null
+          expires_at?: string
+          id?: string
+          is_active?: boolean
+          last_update_at?: string | null
+          recipients?: Json
+          share_token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_notification_preferences: {
+        Row: {
+          created_at: string
+          email_enabled: boolean | null
+          id: string
+          preferred_sms_language: string | null
+          push_enabled: boolean | null
+          quiet_hours_end: string | null
+          quiet_hours_start: string | null
+          sms_booking_confirmations: boolean | null
+          sms_check_in_reminders: boolean | null
+          sms_enabled: boolean | null
+          sms_payment_alerts: boolean | null
+          sms_promotions: boolean | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email_enabled?: boolean | null
+          id?: string
+          preferred_sms_language?: string | null
+          push_enabled?: boolean | null
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          sms_booking_confirmations?: boolean | null
+          sms_check_in_reminders?: boolean | null
+          sms_enabled?: boolean | null
+          sms_payment_alerts?: boolean | null
+          sms_promotions?: boolean | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email_enabled?: boolean | null
+          id?: string
+          preferred_sms_language?: string | null
+          push_enabled?: boolean | null
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          sms_booking_confirmations?: boolean | null
+          sms_check_in_reminders?: boolean | null
+          sms_enabled?: boolean | null
+          sms_payment_alerts?: boolean | null
+          sms_promotions?: boolean | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1479,6 +3174,63 @@ export type Database = {
         }
         Relationships: []
       }
+      velocity_counters: {
+        Row: {
+          actor_key: string
+          actor_type: string
+          count: number
+          counter_type: string
+          expires_at: string
+          id: string
+          window_start: string
+        }
+        Insert: {
+          actor_key: string
+          actor_type: string
+          count?: number
+          counter_type: string
+          expires_at: string
+          id?: string
+          window_start?: string
+        }
+        Update: {
+          actor_key?: string
+          actor_type?: string
+          count?: number
+          counter_type?: string
+          expires_at?: string
+          id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      webhook_events: {
+        Row: {
+          event_type: string
+          external_event_id: string
+          id: string
+          payload: Json | null
+          processed_at: string
+          provider: string
+        }
+        Insert: {
+          event_type: string
+          external_event_id: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string
+          provider: string
+        }
+        Update: {
+          event_type?: string
+          external_event_id?: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string
+          provider?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       booking_profiles: {
@@ -1563,6 +3315,114 @@ export type Database = {
         }
         Relationships: []
       }
+      public_cleaner_profiles: {
+        Row: {
+          city: string | null
+          created_at: string | null
+          currency: string | null
+          full_name: string | null
+          hourly_rate: number | null
+          id: string | null
+          is_available: boolean | null
+          latitude: number | null
+          longitude: number | null
+          rating: number | null
+          total_jobs: number | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string | null
+          currency?: string | null
+          full_name?: string | null
+          hourly_rate?: number | null
+          id?: string | null
+          is_available?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
+          rating?: number | null
+          total_jobs?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string | null
+          currency?: string | null
+          full_name?: string | null
+          hourly_rate?: number | null
+          id?: string | null
+          is_available?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
+          rating?: number | null
+          total_jobs?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      public_donation_campaigns: {
+        Row: {
+          beneficiary_name: string | null
+          category: string | null
+          cover_image: string | null
+          created_at: string | null
+          creator_id: string | null
+          currency: string | null
+          current_amount: number | null
+          description: string | null
+          donor_count: number | null
+          end_date: string | null
+          id: string | null
+          is_active: boolean | null
+          is_verified: boolean | null
+          start_date: string | null
+          target_amount: number | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          beneficiary_name?: string | null
+          category?: string | null
+          cover_image?: string | null
+          created_at?: string | null
+          creator_id?: string | null
+          currency?: string | null
+          current_amount?: number | null
+          description?: string | null
+          donor_count?: number | null
+          end_date?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          start_date?: string | null
+          target_amount?: number | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          beneficiary_name?: string | null
+          category?: string | null
+          cover_image?: string | null
+          created_at?: string | null
+          creator_id?: string | null
+          currency?: string | null
+          current_amount?: number | null
+          description?: string | null
+          donor_count?: number | null
+          end_date?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          start_date?: string | null
+          target_amount?: number | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       public_profiles: {
         Row: {
           avatar_url: string | null
@@ -1592,6 +3452,15 @@ export type Database = {
       }
     }
     Functions: {
+      bump_velocity_counter: {
+        Args: {
+          p_actor_key: string
+          p_actor_type: string
+          p_counter_type: string
+          p_window_minutes: number
+        }
+        Returns: number
+      }
       check_account_lockout: {
         Args: { p_email: string }
         Returns: {
@@ -1599,6 +3468,16 @@ export type Database = {
           is_locked: boolean
           locked_until: string
         }[]
+      }
+      check_device_fingerprint: {
+        Args: {
+          p_browser?: string
+          p_device_fingerprint: string
+          p_device_name?: string
+          p_ip_address?: string
+          p_os?: string
+        }
+        Returns: Json
       }
       check_rate_limit: {
         Args: {
@@ -1628,6 +3507,17 @@ export type Database = {
           signed_url: string
         }[]
       }
+      get_trip_share_public: {
+        Args: { p_token: string }
+        Returns: {
+          current_latitude: number
+          current_longitude: number
+          destination_label: string
+          expires_at: string
+          is_active: boolean
+          last_update_at: string
+        }[]
+      }
       get_user_primary_role: { Args: { p_user_id: string }; Returns: string }
       has_role: {
         Args: {
@@ -1654,9 +3544,10 @@ export type Database = {
         Args: { p_email: string; p_ip_address?: string; p_user_agent?: string }
         Returns: undefined
       }
+      refresh_pricing_baselines: { Args: never; Returns: number }
     }
     Enums: {
-      app_role: "admin" | "host" | "user"
+      app_role: "admin" | "host" | "user" | "agent"
       booking_status: "pending" | "confirmed" | "cancelled" | "completed"
       property_type: "apartment" | "house" | "villa" | "room" | "hotel"
     }
@@ -1786,7 +3677,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "host", "user"],
+      app_role: ["admin", "host", "user", "agent"],
       booking_status: ["pending", "confirmed", "cancelled", "completed"],
       property_type: ["apartment", "house", "villa", "room", "hotel"],
     },
