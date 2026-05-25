@@ -3157,6 +3157,39 @@ export type Database = {
         }
         Relationships: []
       }
+      tos_acceptances: {
+        Row: {
+          accepted_at: string
+          document_hash: string | null
+          full_name: string | null
+          id: string
+          ip_address: string | null
+          tos_version: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string
+          document_hash?: string | null
+          full_name?: string | null
+          id?: string
+          ip_address?: string | null
+          tos_version: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string
+          document_hash?: string | null
+          full_name?: string | null
+          id?: string
+          ip_address?: string | null
+          tos_version?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       trip_shares: {
         Row: {
           created_at: string
@@ -3819,6 +3852,10 @@ export type Database = {
         }[]
       }
       get_user_primary_role: { Args: { p_user_id: string }; Returns: string }
+      has_accepted_tos: {
+        Args: { _user_id: string; _version: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
