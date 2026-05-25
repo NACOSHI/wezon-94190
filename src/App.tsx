@@ -52,6 +52,8 @@ const Safety = lazy(() => import("./pages/Safety"));
 const AdminFraud = lazy(() => import("./pages/AdminFraud"));
 const TripShareView = lazy(() => import("./pages/TripShareView"));
 const IDCaptureFlow = lazy(() => import("./components/identity/IDCaptureFlow"));
+const DiasporaMembership = lazy(() => import("./pages/DiasporaMembership"));
+const ThankYouCapture = lazy(() => import("./pages/ThankYouCapture"));
 
 // Lazy loaded components used as pages
 const HostImageUpload = lazy(() => import("./components/HostImageUpload"));
@@ -251,6 +253,10 @@ const App = () => (
                       } />
                       <Route path="/admin/fraud" element={
                         <ProtectedLazy><AdminAccessGate><AdminFraud /></AdminAccessGate></ProtectedLazy>
+                      } />
+                      <Route path="/diaspora/membership" element={<ProtectedLazy><DiasporaMembership /></ProtectedLazy>} />
+                      <Route path="/thank-you/:token" element={
+                        <Suspense fallback={<PageLoaderFallback />}><ThankYouCapture /></Suspense>
                       } />
                       
                       <Route path="*" element={<NotFound />} />

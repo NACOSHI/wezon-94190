@@ -825,6 +825,128 @@ export type Database = {
           },
         ]
       }
+      diaspora_concierge_requests: {
+        Row: {
+          assigned_agent_id: string | null
+          created_at: string
+          id: string
+          metadata: Json
+          notes: string | null
+          preferred_date: string | null
+          property_address: string | null
+          request_type: string
+          status: string
+          subscription_id: string | null
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          assigned_agent_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          notes?: string | null
+          preferred_date?: string | null
+          property_address?: string | null
+          request_type: string
+          status?: string
+          subscription_id?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assigned_agent_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          notes?: string | null
+          preferred_date?: string | null
+          property_address?: string | null
+          request_type?: string
+          status?: string
+          subscription_id?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_concierge_requests_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "diaspora_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diaspora_insurance_addons: {
+        Row: {
+          beneficiary_name: string | null
+          beneficiary_phone: string | null
+          coverage_end: string | null
+          coverage_start: string | null
+          created_at: string
+          currency: string
+          diaspora_booking_id: string | null
+          id: string
+          metadata: Json
+          partner_name: string
+          partner_ref: string | null
+          price_local: number | null
+          price_usd: number
+          product_code: string
+          product_name: string
+          status: string
+          transfer_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          beneficiary_name?: string | null
+          beneficiary_phone?: string | null
+          coverage_end?: string | null
+          coverage_start?: string | null
+          created_at?: string
+          currency?: string
+          diaspora_booking_id?: string | null
+          id?: string
+          metadata?: Json
+          partner_name?: string
+          partner_ref?: string | null
+          price_local?: number | null
+          price_usd?: number
+          product_code: string
+          product_name: string
+          status?: string
+          transfer_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          beneficiary_name?: string | null
+          beneficiary_phone?: string | null
+          coverage_end?: string | null
+          coverage_start?: string | null
+          created_at?: string
+          currency?: string
+          diaspora_booking_id?: string | null
+          id?: string
+          metadata?: Json
+          partner_name?: string
+          partner_ref?: string | null
+          price_local?: number | null
+          price_usd?: number
+          product_code?: string
+          product_name?: string
+          status?: string
+          transfer_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       diaspora_notifications: {
         Row: {
           created_at: string
@@ -875,6 +997,184 @@ export type Database = {
             columns: ["family_contact_id"]
             isOneToOne: false
             referencedRelation: "family_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diaspora_referrals: {
+        Row: {
+          beneficiary_name: string | null
+          beneficiary_phone: string | null
+          created_at: string
+          expires_at: string
+          first_shared_at: string | null
+          gift_claim_id: string | null
+          id: string
+          invite_sent_at: string | null
+          referrer_user_id: string
+          share_token: string
+          shares_count: number
+          signups_attributed: number
+        }
+        Insert: {
+          beneficiary_name?: string | null
+          beneficiary_phone?: string | null
+          created_at?: string
+          expires_at?: string
+          first_shared_at?: string | null
+          gift_claim_id?: string | null
+          id?: string
+          invite_sent_at?: string | null
+          referrer_user_id: string
+          share_token: string
+          shares_count?: number
+          signups_attributed?: number
+        }
+        Update: {
+          beneficiary_name?: string | null
+          beneficiary_phone?: string | null
+          created_at?: string
+          expires_at?: string
+          first_shared_at?: string | null
+          gift_claim_id?: string | null
+          id?: string
+          invite_sent_at?: string | null
+          referrer_user_id?: string
+          share_token?: string
+          shares_count?: number
+          signups_attributed?: number
+        }
+        Relationships: []
+      }
+      diaspora_subscription_plans: {
+        Row: {
+          code: string
+          created_at: string
+          description: string | null
+          features: Json
+          id: string
+          inspections_per_year: number
+          is_active: boolean
+          name: string
+          price_eur: number
+          price_xof: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string | null
+          features?: Json
+          id?: string
+          inspections_per_year?: number
+          is_active?: boolean
+          name: string
+          price_eur?: number
+          price_xof?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string | null
+          features?: Json
+          id?: string
+          inspections_per_year?: number
+          is_active?: boolean
+          name?: string
+          price_eur?: number
+          price_xof?: number
+        }
+        Relationships: []
+      }
+      diaspora_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string
+          id: string
+          inspections_used_this_year: number
+          inspections_year: number
+          plan_code: string
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string
+          id?: string
+          inspections_used_this_year?: number
+          inspections_year?: number
+          plan_code: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string
+          id?: string
+          inspections_used_this_year?: number
+          inspections_year?: number
+          plan_code?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_subscriptions_plan_code_fkey"
+            columns: ["plan_code"]
+            isOneToOne: false
+            referencedRelation: "diaspora_subscription_plans"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      diaspora_thank_you_messages: {
+        Row: {
+          created_at: string
+          id: string
+          media_type: string
+          media_url: string | null
+          message_text: string | null
+          referral_id: string
+          sender_name: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          media_type: string
+          media_url?: string | null
+          message_text?: string | null
+          referral_id: string
+          sender_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          media_type?: string
+          media_url?: string | null
+          message_text?: string | null
+          referral_id?: string
+          sender_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diaspora_thank_you_messages_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "diaspora_referrals"
             referencedColumns: ["id"]
           },
         ]
