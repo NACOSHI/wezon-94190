@@ -54,6 +54,7 @@ const TripShareView = lazy(() => import("./pages/TripShareView"));
 const IDCaptureFlow = lazy(() => import("./components/identity/IDCaptureFlow"));
 const DiasporaMembership = lazy(() => import("./pages/DiasporaMembership"));
 const ThankYouCapture = lazy(() => import("./pages/ThankYouCapture"));
+const AcceptTerms = lazy(() => import("./pages/AcceptTerms"));
 
 // Lazy loaded components used as pages
 const HostImageUpload = lazy(() => import("./components/HostImageUpload"));
@@ -151,6 +152,9 @@ const App = () => (
                     <SearchProvider>
                       <Routes>
                       <Route path="/auth" element={<Auth />} />
+                      <Route path="/accept-terms" element={
+                        <Suspense fallback={<PageLoaderFallback />}><AcceptTerms /></Suspense>
+                      } />
                       <Route path="/" element={
                         <AuthGuard><Index /></AuthGuard>
                       } />
