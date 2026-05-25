@@ -36,6 +36,11 @@ export const TierComparisonCard: React.FC<Props> = ({ plan, isCurrent, onSelect,
         {plan.price_xof > 0 && (
           <p className="text-xs text-muted-foreground">{plan.price_xof.toLocaleString()} FCFA / mois</p>
         )}
+        {isPremium && (
+          <p className="text-xs text-amber-600 font-medium mt-1">
+            Tarif sujet à modification à tout moment
+          </p>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         <ul className="space-y-2">
