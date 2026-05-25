@@ -1,9 +1,12 @@
-import React, { useEffect } from 'react';
+import type { ReactNode } from 'react';
 
-export const ServiceWorkerProvider = ({ children }: { children: React.ReactNode }) => {
-  useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
+let serviceWorkerBootstrapped = false;
 
+const bootstrapServiceWorker = () => {
+  if (serviceWorkerBootstrapped || typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+  serviceWorkerBootstrapped = true;
+
+  queueMicrotask(() => {
     const isInIframe = (() => {
       try {
         return window.self !== window.top;
@@ -18,18 +21,20 @@ export const ServiceWorkerProvider = ({ children }: { children: React.ReactNode 
       window.location.hostname.includes('id-preview--');
 
     if (isInIframe || isPreviewHost) {
-      // Unregister any stale SW in preview/iframe to avoid serving cached chunks
       navigator.serviceWorker.getRegistrations().then((regs) => {
         regs.forEach((r) => r.unregister());
       }).catch(() => {});
-      caches?.keys?.().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+      window.caches?.keys?.().then((keys) => keys.forEach((k) => window.caches.delete(k))).catch(() => {});
       return;
     }
 
     navigator.serviceWorker.register('/sw.js').catch((err) => {
       console.error('SW registration failed:', err);
     });
-  }, []);
+  });
+};
 
+export const ServiceWorkerProvider = ({ children }: { children: ReactNode }) => {
+  bootstrapServiceWorker();
   return <>{children}</>;
 };
