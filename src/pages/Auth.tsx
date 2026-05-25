@@ -355,13 +355,31 @@ const Auth = () => {
                     )}
                   </div>
                   
+                  <label className="flex items-start gap-2 p-3 rounded-md border bg-muted/30 cursor-pointer">
+                    <Checkbox
+                      checked={tosChecked}
+                      onCheckedChange={(v) => setTosChecked(!!v)}
+                      className="mt-0.5"
+                    />
+                    <span className="text-xs text-muted-foreground leading-relaxed">
+                      J'ai lu et j'accepte les{' '}
+                      <Link to="/accept-terms" target="_blank" className="text-primary underline">
+                        Conditions Générales d'Utilisation
+                      </Link>{' '}
+                      <span className="font-mono">({TOS_VERSION})</span>, incluant la répartition de responsabilité
+                      entre WEZON et les assureurs tiers (AXA, Sanlam), la limitation de responsabilité, et
+                      l'arbitrage CCJA OHADA. Cette case vaut signature électronique.
+                    </span>
+                  </label>
+
                   <Button 
                     type="submit" 
                     className="w-full"
-                    disabled={isLoading}
+                    disabled={isLoading || !tosChecked}
                   >
-                    {isLoading ? 'Création...' : 'Créer un compte'}
+                    {isLoading ? 'Création...' : 'Accepter & Créer le compte'}
                   </Button>
+
                 </form>
               </TabsContent>
             </Tabs>
