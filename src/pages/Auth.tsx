@@ -158,7 +158,7 @@ const Auth = () => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
-      const { error } = await supabase.auth.signUp({
+      const { data: signUpData, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
@@ -166,6 +166,8 @@ const Auth = () => {
           data: {
             full_name: fullName.trim(),
             phone: phone.trim(),
+            tos_version: TOS_VERSION,
+            tos_accepted_at: new Date().toISOString(),
           }
         }
       });
@@ -177,9 +179,24 @@ const Auth = () => {
           setError(error.message);
         }
       } else {
+        // Persist signed ToS acceptance if session is available immediately
+        if (signUpData?.session?.user) {
+          let ip = "";
+          try {
+            const r = await fetch("https://api.ipify.org?format=json");
+            ip = (await r.json()).ip ?? "";
+          } catch { /* offline ok */ }
+          await supabase.from("tos_acceptances").insert({
+            user_id: signUpData.session.user.id,
+            tos_version: TOS_VERSION,
+            ip_address: ip || null,
+            user_agent: navigator.userAgent.slice(0, 500),
+            full_name: fullName.trim(),
+          });
+        }
         toast({
           title: "Inscription réussie!",
-          description: "Votre compte a été créé avec succès"
+          description: "Votre compte a été créé. CGU signées."
         });
       }
     } catch (err) {
