@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Shield, Mail, Lock, User, AlertCircle, Smartphone, CheckCircle2 } from 'lucide-react';
@@ -11,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useDeviceFingerprint } from "@/hooks/useDeviceFingerprint";
 import { signInSchema, signUpSchema } from "@/lib/validations";
+import { TOS_VERSION } from "@/lib/tos";
 import { motion } from 'framer-motion';
 
 const Auth = () => {
@@ -19,6 +21,7 @@ const Auth = () => {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [tosChecked, setTosChecked] = useState(false);
   const [error, setError] = useState('');
   const [newDeviceWarning, setNewDeviceWarning] = useState(false);
   const navigate = useNavigate();
@@ -138,7 +141,12 @@ const Auth = () => {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    
+
+    if (!tosChecked) {
+      setError("Vous devez accepter les Conditions Générales d'Utilisation pour créer un compte.");
+      return;
+    }
+
     const validationError = validateSignUp();
     if (validationError) {
       setError(validationError);
