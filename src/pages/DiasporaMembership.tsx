@@ -52,6 +52,9 @@ const DiasporaMembership: React.FC = () => {
         <p className="text-muted-foreground">
           La solution pensée pour les Togolais, Béninois, Ivoiriens et Sénégalais à l'étranger
         </p>
+        <p className="text-xs text-amber-600 font-medium">
+          Les tarifs du forfait Premium Concierge (€15–€30/mois) sont susceptibles d'être modifiés à tout moment.
+        </p>
       </header>
 
       {subscription && currentPlan && (
