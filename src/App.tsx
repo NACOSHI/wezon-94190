@@ -52,6 +52,8 @@ const Safety = lazy(() => import("./pages/Safety"));
 const AdminFraud = lazy(() => import("./pages/AdminFraud"));
 const TripShareView = lazy(() => import("./pages/TripShareView"));
 const IDCaptureFlow = lazy(() => import("./components/identity/IDCaptureFlow"));
+const DiasporaMembership = lazy(() => import("./pages/DiasporaMembership"));
+const ThankYouCapture = lazy(() => import("./pages/ThankYouCapture"));
 
 // Lazy loaded components used as pages
 const HostImageUpload = lazy(() => import("./components/HostImageUpload"));
