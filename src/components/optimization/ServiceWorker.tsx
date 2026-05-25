@@ -1,5 +1,4 @@
-import * as React from 'react';
-const { useEffect } = React;
+import React, { useEffect } from 'react';
 
 export const ServiceWorkerProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
