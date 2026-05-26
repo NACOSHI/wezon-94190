@@ -50,6 +50,7 @@ const AgentVerification = lazy(() => import("./pages/AgentVerification"));
 const ClaimGift = lazy(() => import("./pages/ClaimGift"));
 const Safety = lazy(() => import("./pages/Safety"));
 const AdminFraud = lazy(() => import("./pages/AdminFraud"));
+const AdminIntegrations = lazy(() => import("./pages/AdminIntegrations"));
 const TripShareView = lazy(() => import("./pages/TripShareView"));
 const IDCaptureFlow = lazy(() => import("./components/identity/IDCaptureFlow"));
 const DiasporaMembership = lazy(() => import("./pages/DiasporaMembership"));
@@ -257,6 +258,9 @@ const App = () => (
                       } />
                       <Route path="/admin/fraud" element={
                         <ProtectedLazy><AdminAccessGate><AdminFraud /></AdminAccessGate></ProtectedLazy>
+                      } />
+                      <Route path="/admin/integrations" element={
+                        <ProtectedLazy><AdminAccessGate><AdminIntegrations /></AdminAccessGate></ProtectedLazy>
                       } />
                       <Route path="/diaspora/membership" element={<ProtectedLazy><DiasporaMembership /></ProtectedLazy>} />
                       <Route path="/thank-you/:token" element={
