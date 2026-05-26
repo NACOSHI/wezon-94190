@@ -259,6 +259,9 @@ const App = () => (
                       <Route path="/admin/fraud" element={
                         <ProtectedLazy><AdminAccessGate><AdminFraud /></AdminAccessGate></ProtectedLazy>
                       } />
+                      <Route path="/admin/integrations" element={
+                        <ProtectedLazy><AdminAccessGate><AdminIntegrations /></AdminAccessGate></ProtectedLazy>
+                      } />
                       <Route path="/diaspora/membership" element={<ProtectedLazy><DiasporaMembership /></ProtectedLazy>} />
                       <Route path="/thank-you/:token" element={
                         <Suspense fallback={<PageLoaderFallback />}><ThankYouCapture /></Suspense>
