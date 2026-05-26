@@ -128,23 +128,15 @@ serve(async (req) => {
     const token = btoa(JSON.stringify(tokenData)) + '.' + 
       btoa(String.fromCharCode(...new Uint8Array(signature)));
 
-    // Log successful admin auth
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    await supabase.rpc('log_security_event', {
+    await supabaseAdmin.rpc('log_security_event', {
       p_event_type: 'admin_auth_success',
       p_event_category: 'authentication',
       p_action: 'admin_login',
       p_status: 'success',
       p_risk_level: 'high',
-      p_details: {
-        ip: req.headers.get('x-forwarded-for') || 'unknown',
-        timestamp: new Date().toISOString(),
-      }
+      p_details: { ip: clientIp, timestamp: new Date().toISOString() },
     });
+
 
     return new Response(
       JSON.stringify({ 
