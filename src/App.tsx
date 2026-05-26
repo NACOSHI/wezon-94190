@@ -50,6 +50,7 @@ const AgentVerification = lazy(() => import("./pages/AgentVerification"));
 const ClaimGift = lazy(() => import("./pages/ClaimGift"));
 const Safety = lazy(() => import("./pages/Safety"));
 const AdminFraud = lazy(() => import("./pages/AdminFraud"));
+const AdminIntegrations = lazy(() => import("./pages/AdminIntegrations"));
 const TripShareView = lazy(() => import("./pages/TripShareView"));
 const IDCaptureFlow = lazy(() => import("./components/identity/IDCaptureFlow"));
 const DiasporaMembership = lazy(() => import("./pages/DiasporaMembership"));
