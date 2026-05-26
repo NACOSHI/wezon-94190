@@ -87,6 +87,15 @@ serve(async (req) => {
       });
     }
 
+    // Daily AI quota guard (cost circuit-breaker)
+    const { enforceAiQuota } = await import('../_shared/aiQuota.ts');
+    const quota = await enforceAiQuota(authHeader, { userQuota: 30, globalQuota: 10000 });
+    if (!quota.allowed && quota.response) return quota.response;
+
+
+
+
+
     const { messages, language = 'fr' } = await req.json();
     
     // Validate input

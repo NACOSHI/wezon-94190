@@ -27,26 +27,29 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    // Server-side rate limit: 5 attempts / 15 min per IP
     const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
-    const { data: rlAllowed } = await supabaseAdmin.rpc('check_rate_limit', {
-      p_identifier: `admin-auth:${clientIp}`,
-      p_endpoint: 'admin-auth',
-      p_max_requests: 5,
-      p_window_minutes: 15,
-    });
+    const userAgent = req.headers.get('user-agent') || 'unknown';
 
-    if (rlAllowed === false) {
+    // Server-side velocity guard: count failed attempts from this IP in last 15 min
+    const windowStart = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const { count: recentFailures } = await supabaseAdmin
+      .from('admin_auth_attempts')
+      .select('id', { count: 'exact', head: true })
+      .eq('ip_address', clientIp)
+      .eq('is_successful', false)
+      .gte('attempted_at', windowStart);
+
+    if ((recentFailures ?? 0) >= 3) {
       await supabaseAdmin.rpc('log_security_event', {
         p_event_type: 'admin_auth_rate_limited',
         p_event_category: 'authentication',
         p_action: 'admin_login',
         p_status: 'blocked',
         p_risk_level: 'critical',
-        p_details: { ip: clientIp, timestamp: new Date().toISOString() },
+        p_details: { ip: clientIp, failures: recentFailures, timestamp: new Date().toISOString() },
       });
       return new Response(
-        JSON.stringify({ authorized: false, error: 'Too many attempts. Try again in 15 minutes.' }),
+        JSON.stringify({ error: 'Too many attempts. Account locked for 15 minutes.' }),
         { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '900' } }
       );
     }
@@ -60,12 +63,11 @@ serve(async (req) => {
       );
     }
 
-
     // Constant-time comparison to prevent timing attacks
     const encoder = new TextEncoder();
     const a = encoder.encode(password);
     const b = encoder.encode(masterPassword);
-    
+
     let isMatch = a.length === b.length;
     const maxLen = Math.max(a.length, b.length);
     for (let i = 0; i < maxLen; i++) {
@@ -75,23 +77,19 @@ serve(async (req) => {
     }
 
     if (!isMatch) {
-      // Log failed attempt
-      const supabase = createClient(
-        Deno.env.get('SUPABASE_URL') ?? '',
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-      );
+      await supabaseAdmin.from('admin_auth_attempts').insert({
+        ip_address: clientIp,
+        user_agent: userAgent,
+        is_successful: false,
+      });
 
-      await supabase.rpc('log_security_event', {
+      await supabaseAdmin.rpc('log_security_event', {
         p_event_type: 'admin_auth_failed',
         p_event_category: 'authentication',
         p_action: 'admin_login',
         p_status: 'denied',
         p_risk_level: 'critical',
-        p_details: {
-          ip: req.headers.get('x-forwarded-for') || 'unknown',
-          user_agent: req.headers.get('user-agent') || 'unknown',
-          timestamp: new Date().toISOString(),
-        }
+        p_details: { ip: clientIp, user_agent: userAgent, timestamp: new Date().toISOString() },
       });
 
       return new Response(
@@ -99,6 +97,13 @@ serve(async (req) => {
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    await supabaseAdmin.from('admin_auth_attempts').insert({
+      ip_address: clientIp,
+      user_agent: userAgent,
+      is_successful: true,
+    });
+
 
     // Generate a short-lived admin token (1 hour)
     const tokenData = {
@@ -123,23 +128,15 @@ serve(async (req) => {
     const token = btoa(JSON.stringify(tokenData)) + '.' + 
       btoa(String.fromCharCode(...new Uint8Array(signature)));
 
-    // Log successful admin auth
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    await supabase.rpc('log_security_event', {
+    await supabaseAdmin.rpc('log_security_event', {
       p_event_type: 'admin_auth_success',
       p_event_category: 'authentication',
       p_action: 'admin_login',
       p_status: 'success',
       p_risk_level: 'high',
-      p_details: {
-        ip: req.headers.get('x-forwarded-for') || 'unknown',
-        timestamp: new Date().toISOString(),
-      }
+      p_details: { ip: clientIp, timestamp: new Date().toISOString() },
     });
+
 
     return new Response(
       JSON.stringify({ 
