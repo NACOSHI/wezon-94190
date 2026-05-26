@@ -22,6 +22,10 @@ serve(async (req) => {
     let recommendations: any[] = (dishes || []).slice(0, 5);
 
     if (apiKey && (dishes?.length || 0) > 0) {
+      const { enforceAiQuota } = await import('../_shared/aiQuota.ts');
+      const quota = await enforceAiQuota(req.headers.get('Authorization'), { userQuota: 30, globalQuota: 10000 });
+      if (!quota.allowed && quota.response) return quota.response;
+
       const r = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },

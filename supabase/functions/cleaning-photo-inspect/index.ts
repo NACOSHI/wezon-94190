@@ -18,6 +18,10 @@ serve(async (req) => {
     let aiNotes = '';
 
     if (apiKey && afterUrls.length) {
+      const { enforceAiQuota } = await import('../_shared/aiQuota.ts');
+      const quota = await enforceAiQuota(req.headers.get('Authorization'), { userQuota: 30, globalQuota: 10000 });
+      if (!quota.allowed && quota.response) return quota.response;
+
       const messages = [{
         role: 'user',
         content: [
