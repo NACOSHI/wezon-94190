@@ -23,6 +23,10 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'both images required' }), { status: 400, headers: corsHeaders });
     }
     const apiKey = Deno.env.get('LOVABLE_API_KEY');
+    const { enforceAiQuota } = await import('../_shared/aiQuota.ts');
+    const quota = await enforceAiQuota(req.headers.get('Authorization'), { userQuota: 30, globalQuota: 10000 });
+    if (!quota.allowed && quota.response) return quota.response;
+
     const resp = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
