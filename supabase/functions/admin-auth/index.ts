@@ -22,6 +22,35 @@ serve(async (req) => {
       );
     }
 
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+
+    // Server-side rate limit: 5 attempts / 15 min per IP
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+    const { data: rlAllowed } = await supabaseAdmin.rpc('check_rate_limit', {
+      p_identifier: `admin-auth:${clientIp}`,
+      p_endpoint: 'admin-auth',
+      p_max_requests: 5,
+      p_window_minutes: 15,
+    });
+
+    if (rlAllowed === false) {
+      await supabaseAdmin.rpc('log_security_event', {
+        p_event_type: 'admin_auth_rate_limited',
+        p_event_category: 'authentication',
+        p_action: 'admin_login',
+        p_status: 'blocked',
+        p_risk_level: 'critical',
+        p_details: { ip: clientIp, timestamp: new Date().toISOString() },
+      });
+      return new Response(
+        JSON.stringify({ authorized: false, error: 'Too many attempts. Try again in 15 minutes.' }),
+        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '900' } }
+      );
+    }
+
     const masterPassword = Deno.env.get('WEZON_ADMIN_MASTER_PASSWORD');
     if (!masterPassword) {
       console.error('WEZON_ADMIN_MASTER_PASSWORD not configured');
@@ -30,6 +59,7 @@ serve(async (req) => {
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
 
     // Constant-time comparison to prevent timing attacks
     const encoder = new TextEncoder();
