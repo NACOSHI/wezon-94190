@@ -53,6 +53,30 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_auth_attempts: {
+        Row: {
+          attempted_at: string
+          id: string
+          ip_address: string
+          is_successful: boolean
+          user_agent: string | null
+        }
+        Insert: {
+          attempted_at?: string
+          id?: string
+          ip_address: string
+          is_successful?: boolean
+          user_agent?: string | null
+        }
+        Update: {
+          attempted_at?: string
+          id?: string
+          ip_address?: string
+          is_successful?: boolean
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       agent_locations: {
         Row: {
           address: string
@@ -95,6 +119,54 @@ export type Database = {
           longitude?: number | null
           phone_number?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      ai_usage_counters: {
+        Row: {
+          id: string
+          request_count: number
+          tokens_used: number
+          updated_at: string
+          usage_date: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          request_count?: number
+          tokens_used?: number
+          updated_at?: string
+          usage_date?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          request_count?: number
+          tokens_used?: number
+          updated_at?: string
+          usage_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_usage_global: {
+        Row: {
+          request_count: number
+          tokens_used: number
+          updated_at: string
+          usage_date: string
+        }
+        Insert: {
+          request_count?: number
+          tokens_used?: number
+          updated_at?: string
+          usage_date?: string
+        }
+        Update: {
+          request_count?: number
+          tokens_used?: number
+          updated_at?: string
+          usage_date?: string
         }
         Relationships: []
       }
@@ -3800,6 +3872,19 @@ export type Database = {
           attempt_count: number
           is_locked: boolean
           locked_until: string
+        }[]
+      }
+      check_and_bump_ai_quota: {
+        Args: {
+          p_global_quota?: number
+          p_user_id: string
+          p_user_quota?: number
+        }
+        Returns: {
+          allowed: boolean
+          global_count: number
+          reason: string
+          user_count: number
         }[]
       }
       check_device_fingerprint: {
