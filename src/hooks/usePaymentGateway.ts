@@ -16,7 +16,7 @@ interface PaymentData {
   amount: number;
   currency: string;
   bookingId: string;
-  paymentMethod: 'mobile_money' | 'bank_transfer' | 'cash' | 'stripe';
+  paymentMethod: 'mobile_money' | 'bank_transfer' | 'cash' | 'stripe' | 'jim';
   providerData?: any;
 }
 
