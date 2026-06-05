@@ -39,6 +39,7 @@ const STRATEGY_MAP: Record<PaymentData['paymentMethod'], StrategyKey | null> = {
   stripe: 'stripe',
   mobile_money: 'mobile_money',
   cash: 'cash',
+  jim: 'jim',
   bank_transfer: null, // handled inline below — no external strategy yet
 };
 
