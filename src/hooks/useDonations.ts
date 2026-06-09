@@ -258,6 +258,7 @@ export const useDonations = () => {
     fetchMyCampaigns,
     fetchMyDonations,
     createCampaign,
+    getCampaignBeneficiaryPhone,
     makeDonation,
     getCampaignProgress,
     formatAmount,
