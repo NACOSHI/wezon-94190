@@ -3918,6 +3918,22 @@ export type Database = {
         Args: { p_booking_id: string }
         Returns: string
       }
+      get_campaign_beneficiary_phone: {
+        Args: { p_campaign_id: string }
+        Returns: string
+      }
+      get_diaspora_referral_by_token: {
+        Args: { p_token: string }
+        Returns: {
+          beneficiary_name: string
+          expires_at: string
+          id: string
+          referrer_user_id: string
+          share_token: string
+          shares_count: number
+          signups_attributed: number
+        }[]
+      }
       get_id_document_signed_url: {
         Args: { p_verification_id: string }
         Returns: {
