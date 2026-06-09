@@ -69,6 +69,11 @@ export interface CreateDonationData {
   recurring_frequency?: string;
 }
 
+// Safe column list — excludes `beneficiary_phone` which is now column-level locked.
+// Use rpc('get_campaign_beneficiary_phone', { p_campaign_id }) to fetch it for owners/admins.
+const CAMPAIGN_SAFE_COLUMNS =
+  'id,creator_id,title,description,target_amount,current_amount,currency,category,cover_image,start_date,end_date,is_active,is_verified,beneficiary_name,beneficiary_location,donor_count,created_at,updated_at';
+
 export const useDonations = () => {
   const [campaigns, setCampaigns] = useState<DonationCampaign[]>([]);
   const [myCampaigns, setMyCampaigns] = useState<DonationCampaign[]>([]);
@@ -81,7 +86,7 @@ export const useDonations = () => {
     try {
       let query = supabase
         .from('donation_campaigns')
-        .select('*')
+        .select(CAMPAIGN_SAFE_COLUMNS)
         .eq('is_active', true)
         .order('created_at', { ascending: false });
 
@@ -91,7 +96,7 @@ export const useDonations = () => {
 
       const { data, error } = await query;
       if (error) throw error;
-      setCampaigns(data as DonationCampaign[] || []);
+      setCampaigns((data ?? []) as unknown as DonationCampaign[]);
     } catch (error: any) {
       toast({
         title: 'Error fetching campaigns',
@@ -110,12 +115,12 @@ export const useDonations = () => {
 
       const { data, error } = await supabase
         .from('donation_campaigns')
-        .select('*')
+        .select(CAMPAIGN_SAFE_COLUMNS)
         .eq('creator_id', user.id)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setMyCampaigns(data as DonationCampaign[] || []);
+      setMyCampaigns((data ?? []) as unknown as DonationCampaign[]);
     } catch (error: any) {
       console.error('Error fetching my campaigns:', error);
     }
@@ -139,6 +144,17 @@ export const useDonations = () => {
     }
   };
 
+  const getCampaignBeneficiaryPhone = async (campaignId: string): Promise<string | null> => {
+    const { data, error } = await supabase.rpc('get_campaign_beneficiary_phone', {
+      p_campaign_id: campaignId,
+    });
+    if (error) {
+      console.error('Failed to fetch beneficiary phone:', error);
+      return null;
+    }
+    return (data as string | null) ?? null;
+  };
+
   const createCampaign = async (campaignData: CreateCampaignData) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -150,7 +166,7 @@ export const useDonations = () => {
           creator_id: user.id,
           ...campaignData,
         })
-        .select()
+        .select(CAMPAIGN_SAFE_COLUMNS)
         .single();
 
       if (error) throw error;
@@ -242,6 +258,7 @@ export const useDonations = () => {
     fetchMyCampaigns,
     fetchMyDonations,
     createCampaign,
+    getCampaignBeneficiaryPhone,
     makeDonation,
     getCampaignProgress,
     formatAmount,
