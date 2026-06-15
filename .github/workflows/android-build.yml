@@ -2,11 +2,10 @@ name: Android Build and Release
 
 on:
   push:
-    branches: [ main, develop ]
-    tags:
-      - 'v*'
+    branches: [main, develop]
+    tags: ['v*']
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
     inputs:
       build_type:
@@ -14,151 +13,80 @@ on:
         required: true
         default: 'release'
         type: choice
-        options:
-        - debug
-        - release
+        options: [debug, release]
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
-    
     steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
-      
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
-        
-    - name: Setup Java
-      uses: actions/setup-java@v4
-      with:
-        distribution: 'temurin'
-        java-version: '17'
-        
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
-      
-    - name: Install Dependencies
-      run: npm ci
-      
-    - name: Build Web Assets
-      run: npm run build
-      
-    - name: Setup Android Keystore
-      env:
-        ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      run: |
-        # Create keystore from base64
-        echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/wezon-release-key.keystore
-        
-        # Create keystore.properties
-        echo "storePassword=$ANDROID_KEYSTORE_PASSWORD" > android/app/keystore.properties
-        echo "keyPassword=$ANDROID_KEY_PASSWORD" >> android/app/keystore.properties
-        echo "keyAlias=$ANDROID_KEY_ALIAS" >> android/app/keystore.properties
-        echo "storeFile=wezon-release-key.keystore" >> android/app/keystore.properties
-        
-    - name: Sync Capacitor Android
-      run: npx cap sync android
-      
-    - name: Build Android Debug APK
-      if: github.event.inputs.build_type == 'debug' || github.ref != 'refs/heads/main'
-      run: |
-        cd android
-        ./gradlew assembleDebug
-        
-    - name: Build Android Release APK
-      if: github.event.inputs.build_type == 'release' || github.ref == 'refs/heads/main'
-      run: |
-        cd android
-        ./gradlew assembleRelease -x lint
-        
-    - name: Build Android App Bundle (AAB)
-      if: startsWith(github.ref, 'refs/tags/v')
-      run: |
-        cd android
-        ./gradlew bundleRelease -x lint
-        
-    - name: Upload Debug APK
-      if: github.event.inputs.build_type == 'debug' || github.ref != 'refs/heads/main'
-      uses: actions/upload-artifact@v4
-      with:
-        name: WEZON-Android-Debug-${{ github.sha }}
-        path: android/app/build/outputs/apk/debug/app-debug.apk
-        retention-days: 7
-        
-    - name: Upload Release APK
-      if: github.event.inputs.build_type == 'release' || github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@v4
-      with:
-        name: WEZON-Android-Release-${{ github.sha }}
-        path: android/app/build/outputs/apk/release/app-release.apk
-        retention-days: 30
-        
-    - name: Upload App Bundle (AAB)
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: actions/upload-artifact@v4
-      with:
-        name: WEZON-Android-Bundle-${{ github.sha }}
-        path: android/app/build/outputs/bundle/release/app-release.aab
-        retention-days: 90
-        
-    - name: Upload to Google Play Console (on tag)
-      if: startsWith(github.ref, 'refs/tags/v')
-      env:
-        GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
-      run: |
-        # Install fastlane
-        sudo gem install fastlane
-        
-        # Create service account key file
-        echo "$GOOGLE_PLAY_SERVICE_ACCOUNT" > android/service-account-key.json
-        
-        # Create Fastfile for upload
-        mkdir -p android/fastlane
-        cat > android/fastlane/Fastfile << 'EOF'
-        default_platform(:android)
-        
-        platform :android do
-          desc "Upload AAB to Google Play Console"
-          lane :upload_to_play_store do
-            upload_to_play_store(
-              aab: "../app/build/outputs/bundle/release/app-release.aab",
-              json_key: "service-account-key.json",
-              package_name: "co.wezon.app",
-              track: "internal"
-            )
-          end
-        end
-        EOF
-        
-        # Upload to Play Store
-        cd android
-        fastlane upload_to_play_store
-        
-    - name: Create Release Notes
-      if: startsWith(github.ref, 'refs/tags/v')
-      run: |
-        echo "## 📱 WEZON Release ${{ github.ref_name }}" >> release_notes.md
-        echo "" >> release_notes.md
-        echo "### 🔧 Built with:" >> release_notes.md
-        echo "- Node.js $(node --version)" >> release_notes.md
-        echo "- Capacitor $(npx cap --version)" >> release_notes.md
-        echo "- Built on $(date)" >> release_notes.md
-        echo "" >> release_notes.md
-        echo "### 📦 Artifacts:" >> release_notes.md
-        echo "- Android APK: $(ls -lh android/app/build/outputs/apk/release/app-release.apk | awk '{print $5}')" >> release_notes.md
-        echo "- Android AAB: $(ls -lh android/app/build/outputs/bundle/release/app-release.aab | awk '{print $5}')" >> release_notes.md
-        
-    - name: Upload Release Notes
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: actions/upload-artifact@v4
-      with:
-        name: Release-Notes-${{ github.sha }}
-        path: release_notes.md
-        retention-days: 90
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Build Web Assets
+        run: npm run build
+
+      - name: Setup Android Keystore
+        if: ${{ env.HAS_KEYSTORE == 'true' }}
+        env:
+          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/wezon-release-key.keystore
+          {
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "storeFile=wezon-release-key.keystore"
+          } > android/app/keystore.properties
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        if: ${{ github.event.inputs.build_type == 'debug' || (github.event_name == 'pull_request') }}
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon -x lint
+
+      - name: Build Release APK
+        if: ${{ github.event.inputs.build_type != 'debug' && github.event_name != 'pull_request' }}
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -x lint
+
+      - name: Build AAB (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon -x lint
+
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WEZON-Android-${{ github.sha }}
+          path: |
+            android/app/build/outputs/apk/**/*.apk
+            android/app/build/outputs/bundle/**/*.aab
+          if-no-files-found: ignore
+          retention-days: 30

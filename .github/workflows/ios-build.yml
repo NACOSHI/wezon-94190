@@ -2,139 +2,106 @@ name: iOS Build and Release
 
 on:
   push:
-    branches: [ main, develop ]
-    tags:
-      - 'v*'
+    branches: [main, develop]
+    tags: ['v*']
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      build_type:
-        description: 'Build type (debug/release)'
-        required: true
-        default: 'release'
-        type: choice
-        options:
-        - debug
-        - release
 
 jobs:
   build-ios:
-    runs-on: macos-latest
-    
+    runs-on: macos-14
     steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
-      
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
-        
-    - name: Install Dependencies
-      run: npm ci
-      
-    - name: Build Web Assets
-      run: npm run build
-      
-    - name: Setup iOS Certificates and Provisioning Profiles
-      env:
-        IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
-        IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
-        IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
-        KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-      run: |
-        # Create variables
-        CERTIFICATE_PATH=$RUNNER_TEMP/build_certificate.p12
-        PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
-        KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
-        
-        # Import certificate and provisioning profile from secrets
-        echo -n "$IOS_CERTIFICATE_BASE64" | base64 --decode -o $CERTIFICATE_PATH
-        echo -n "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode -o $PP_PATH
-        
-        # Create temporary keychain
-        security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-        security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
-        security unlock-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-        
-        # Import certificate to keychain
-        security import $CERTIFICATE_PATH -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
-        security list-keychain -d user -s $KEYCHAIN_PATH
-        
-        # Apply provisioning profile
-        mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-        cp $PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles
-        
-    - name: Sync Capacitor iOS
-      run: npx cap sync ios
-      
-    - name: Build iOS App
-      run: |
-        cd ios/App
-        xcodebuild -workspace App.xcworkspace \
-                   -scheme App \
-                   -configuration Release \
-                   -destination generic/platform=iOS \
-                   -archivePath $RUNNER_TEMP/App.xcarchive \
-                   archive
-                   
-    - name: Export IPA
-      run: |
-        # Create export options plist
-        cat > $RUNNER_TEMP/ExportOptions.plist << EOF
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-            <key>method</key>
-            <string>app-store</string>
-            <key>teamID</key>
-            <string>\${{ secrets.APPLE_TEAM_ID }}</string>
-            <key>uploadBitcode</key>
-            <false/>
-            <key>uploadSymbols</key>
-            <true/>
-            <key>compileBitcode</key>
-            <false/>
-        </dict>
-        </plist>
-        EOF
-        
-        # Export archive to IPA
-        xcodebuild -exportArchive \
-                   -archivePath $RUNNER_TEMP/App.xcarchive \
-                   -exportPath $RUNNER_TEMP \
-                   -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist
-                   
-    - name: Upload IPA Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: WEZON-iOS-${{ github.sha }}
-        path: ${{ runner.temp }}/App.ipa
-        retention-days: 30
-        
-    - name: Upload to App Store Connect (on tag)
-      if: startsWith(github.ref, 'refs/tags/v')
-      env:
-        APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
-        APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-        APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
-      run: |
-        # Create API key file
-        echo "$APP_STORE_CONNECT_API_PRIVATE_KEY" > $RUNNER_TEMP/AuthKey.p8
-        
-        # Upload to App Store Connect
-        xcrun altool --upload-app \
-                     --type ios \
-                     --file $RUNNER_TEMP/App.ipa \
-                     --apiKey $APP_STORE_CONNECT_API_KEY_ID \
-                     --apiIssuer $APP_STORE_CONNECT_ISSUER_ID \
-                     --verbose
-                     
-    - name: Clean up keychain and provisioning profile
-      if: always()
-      run: |
-        security delete-keychain $RUNNER_TEMP/app-signing.keychain-db || true
-        rm -f ~/Library/MobileDevice/Provisioning\ Profiles/build_pp.mobileprovision || true
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Build Web Assets
+        run: npm run build
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Install CocoaPods
+        working-directory: ios/App
+        run: pod install --repo-update
+
+      - name: Build Unsigned Archive (PR / no certs)
+        if: ${{ secrets.IOS_CERTIFICATE_BASE64 == '' }}
+        working-directory: ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO archive
+
+      - name: Import Certs & Profile
+        if: ${{ secrets.IOS_CERTIFICATE_BASE64 != '' }}
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          CERT="$RUNNER_TEMP/cert.p12"
+          PP="$RUNNER_TEMP/pp.mobileprovision"
+          KC="$RUNNER_TEMP/app-signing.keychain-db"
+          echo -n "$IOS_CERTIFICATE_BASE64" | base64 --decode > "$CERT"
+          echo -n "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PP"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KC"
+          security import "$CERT" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security list-keychain -d user -s "$KC"
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp "$PP" ~/Library/MobileDevice/Provisioning\ Profiles/
+
+      - name: Build Signed Archive
+        if: ${{ secrets.IOS_CERTIFICATE_BASE64 != '' }}
+        working-directory: ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" archive
+
+      - name: Export IPA
+        if: ${{ secrets.IOS_CERTIFICATE_BASE64 != '' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>uploadBitcode</key><false/>
+            <key>uploadSymbols</key><true/>
+            <key>compileBitcode</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportPath "$RUNNER_TEMP" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WEZON-iOS-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/*.ipa
+            ${{ runner.temp }}/App.xcarchive
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Cleanup keychain
+        if: always() && secrets.IOS_CERTIFICATE_BASE64 != ''
+        run: security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" || true
