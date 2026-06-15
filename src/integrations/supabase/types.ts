@@ -3941,6 +3941,14 @@ export type Database = {
           signed_url: string
         }[]
       }
+      get_my_driver_declared_gender: { Args: never; Returns: string }
+      get_my_influencer_affiliate: {
+        Args: never
+        Returns: {
+          affiliate_code: string
+          affiliate_rate: number
+        }[]
+      }
       get_trip_share_public: {
         Args: { p_token: string }
         Returns: {
@@ -3965,6 +3973,20 @@ export type Database = {
         Returns: boolean
       }
       is_ip_blocked: { Args: { p_ip_address: string }; Returns: boolean }
+      list_cleaner_directory: {
+        Args: never
+        Returns: {
+          city: string
+          currency: string
+          full_name: string
+          hourly_rate: number
+          id: string
+          is_available: boolean
+          rating: number
+          total_jobs: number
+          user_id: string
+        }[]
+      }
       log_security_event: {
         Args: {
           p_action: string
