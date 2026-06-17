@@ -1,8 +1,9 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo, useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LazyImage } from "@/components/optimization/LazyImage";
-import { Star, MapPin, Wifi, Car, Utensils, Snowflake, Sparkles, Flame } from 'lucide-react';
+import { Star, MapPin, Wifi, Car, Utensils, Snowflake, Sparkles, Flame, Heart, Award } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 import { CurrencyDisplay } from '@/components/CurrencyDisplay';
 import { AgentVerifiedBadge } from '@/components/VerificationBadge';
