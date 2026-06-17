@@ -274,6 +274,8 @@ const App = () => (
                     <SOSWrapper />
                     <ScrollToTopButton />
                     <LovableAIAssistant />
+                    <FloatingLanguageSwitcher />
+                    <AutoTranslate />
                   </SearchProvider>
                 </TelemetryWrapper>
                 </ErrorBoundary>
