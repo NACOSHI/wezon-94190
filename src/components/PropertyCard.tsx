@@ -139,6 +139,20 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
           <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-background/90 text-foreground hover:bg-background text-xs">
             {property.type}
           </Badge>
+          {isTopRated && (
+            <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 translate-y-7 sm:translate-y-8 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-[10px] sm:text-xs flex items-center gap-1 px-1.5 py-0.5 shadow-md">
+              <Award className="h-3 w-3" />
+              Coup de cœur
+            </Badge>
+          )}
+          <button
+            type="button"
+            onClick={toggleSaved}
+            aria-label={isSaved ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            className="absolute top-2 right-12 sm:top-3 sm:right-14 bg-background/90 hover:bg-background rounded-full p-1.5 shadow-sm transition-colors"
+          >
+            <Heart className={`h-4 w-4 ${isSaved ? 'fill-red-500 text-red-500' : 'text-foreground'}`} />
+          </button>
           <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 flex flex-col gap-1 items-start">
             {property.isVerifiedByAgent && <AgentVerifiedBadge size="sm" />}
             {verification && (
