@@ -13,6 +13,8 @@ import { SOSButton } from "@/components/SOSButton";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageProvider } from "./components/MultiLanguageSupport";
+import { AutoTranslate } from "./components/AutoTranslate";
+import { FloatingLanguageSwitcher } from "./components/FloatingLanguageSwitcher";
 import { SearchProvider } from "./contexts/SearchContext";
 import { CountryProvider } from "./contexts/CountryContext";
 import AuthGuard from "./components/AuthGuard";
