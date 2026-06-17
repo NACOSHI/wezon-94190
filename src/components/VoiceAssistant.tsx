@@ -116,19 +116,13 @@ const VoiceAssistant = () => {
   };
 
   const speakResponse = (text: string) => {
-    if (synthRef.current && text) {
-      setIsSpeaking(true);
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = currentLanguage === 'fr' ? 'fr-FR' : 'en-US';
-      utterance.rate = 0.9;
-      utterance.pitch = 1;
-      
-      utterance.onend = () => {
-        setIsSpeaking(false);
-      };
-
-      synthRef.current.speak(utterance);
-    }
+    if (!text) return;
+    setIsSpeaking(true);
+    speak(text, {
+      lang: currentLanguage,
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const startListening = () => {
