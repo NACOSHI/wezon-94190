@@ -288,16 +288,8 @@ const LovableAIAssistant = () => {
       setMessages(prev => [...prev, aiResponse]);
       
       // Text-to-speech for AI responses (if enabled)
-      if (isAudioEnabled && 'speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(aiResponse.content);
-        utterance.lang = currentLanguage === 'zh' ? 'zh-CN' : 
-                        currentLanguage === 'zht' ? 'zh-TW' :
-                        currentLanguage === 'ar' ? 'ar-SA' :
-                        currentLanguage === 'ru' ? 'ru-RU' :
-                        currentLanguage === 'en' ? 'en-US' : 'fr-FR';
-        utterance.rate = 0.9;
-        utterance.volume = 0.7;
-        speechSynthesis.speak(utterance);
+      if (isAudioEnabled) {
+        speak(aiResponse.content, { lang: currentLanguage });
       }
       
     } catch (error) {
