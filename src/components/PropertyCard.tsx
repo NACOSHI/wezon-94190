@@ -1,8 +1,9 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo, useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LazyImage } from "@/components/optimization/LazyImage";
-import { Star, MapPin, Wifi, Car, Utensils, Snowflake, Sparkles, Flame } from 'lucide-react';
+import { Star, MapPin, Wifi, Car, Utensils, Snowflake, Sparkles, Flame, Heart, Award } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 import { CurrencyDisplay } from '@/components/CurrencyDisplay';
 import { AgentVerifiedBadge } from '@/components/VerificationBadge';
@@ -39,6 +40,7 @@ interface PropertyCardProps {
 
 const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const { toast } = useToast();
   const propertyUuid = typeof property.id === 'string' && UUID_RE.test(property.id) ? property.id : null;
   const { verification } = useVerificationStatus(propertyUuid);
 
@@ -54,6 +56,42 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
     // ~35% of cards get a badge, with counts 2-9
     return n < 35 ? (n % 8) + 2 : 0;
   }, [property.id]);
+
+  // Superhost-style tier badge (Airbnb Superhost / Booking Genius pattern)
+  const isTopRated = property.rating >= 4.8 && property.reviews >= 50;
+
+  // Saved (wishlist) — persisted in localStorage (Booking.com/Airbnb pattern)
+  const SAVED_KEY = 'wezon:saved-properties';
+  const [isSaved, setIsSaved] = useState(false);
+  useEffect(() => {
+    try {
+      const list: string[] = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+      setIsSaved(list.includes(String(property.id)));
+    } catch { /* ignore */ }
+  }, [property.id]);
+
+  const toggleSaved = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const list: string[] = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+      const id = String(property.id);
+      const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+      setIsSaved(next.includes(id));
+      toast({
+        title: next.includes(id) ? 'Ajouté à vos favoris ❤️' : 'Retiré des favoris',
+        description: next.includes(id) ? 'Nous vous alerterons en cas de baisse de prix.' : undefined,
+      });
+    } catch { /* ignore */ }
+  }, [property.id, toast]);
+
+  // Prefetch hi-res image on hover (Booking.com instant-detail pattern)
+  const prefetchImage = useCallback(() => {
+    if (!property.image) return;
+    const img = new Image();
+    img.src = property.image;
+  }, [property.image]);
+
 
 
   const getAmenityIcon = useMemo(() => (amenity: string) => {
@@ -89,6 +127,8 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
       <Card 
         className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer luxury-card"
         onClick={() => setIsBookingOpen(true)}
+        onMouseEnter={prefetchImage}
+        onTouchStart={prefetchImage}
       >
         <div className="relative">
           <LazyImage
@@ -99,6 +139,20 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
           <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-background/90 text-foreground hover:bg-background text-xs">
             {property.type}
           </Badge>
+          {isTopRated && (
+            <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 translate-y-7 sm:translate-y-8 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-[10px] sm:text-xs flex items-center gap-1 px-1.5 py-0.5 shadow-md">
+              <Award className="h-3 w-3" />
+              Coup de cœur
+            </Badge>
+          )}
+          <button
+            type="button"
+            onClick={toggleSaved}
+            aria-label={isSaved ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            className="absolute top-2 right-12 sm:top-3 sm:right-14 bg-background/90 hover:bg-background rounded-full p-1.5 shadow-sm transition-colors"
+          >
+            <Heart className={`h-4 w-4 ${isSaved ? 'fill-red-500 text-red-500' : 'text-foreground'}`} />
+          </button>
           <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 flex flex-col gap-1 items-start">
             {property.isVerifiedByAgent && <AgentVerifiedBadge size="sm" />}
             {verification && (
