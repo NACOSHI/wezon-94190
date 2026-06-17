@@ -112,7 +112,8 @@ export const PropertyBookingDialog: React.FC<PropertyBookingDialogProps> = ({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto pb-24 sm:pb-6">
+
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               Réserver ce logement
@@ -302,8 +303,25 @@ export const PropertyBookingDialog: React.FC<PropertyBookingDialogProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Sticky mobile reserve bar (Airbnb pattern) */}
+          <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur border-t border-border px-4 py-3 flex items-center justify-between gap-3 shadow-lg">
+            <div className="flex flex-col">
+              <CurrencyDisplay amount={total} priceClassName="text-base font-bold" />
+              <span className="text-[10px] text-muted-foreground">total · {nights} nuit{nights > 1 ? 's' : ''}</span>
+            </div>
+            <Button
+              size="sm"
+              className="flex-1 bg-gradient-to-r from-primary to-accent"
+              onClick={handleStandardBooking}
+            >
+              <Zap className="h-4 w-4 mr-1.5" />
+              Réserver
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
+
 
       {/* Family Booking Dialog */}
       <BookForFamily
