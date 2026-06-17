@@ -127,6 +127,8 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
       <Card 
         className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer luxury-card"
         onClick={() => setIsBookingOpen(true)}
+        onMouseEnter={prefetchImage}
+        onTouchStart={prefetchImage}
       >
         <div className="relative">
           <LazyImage
