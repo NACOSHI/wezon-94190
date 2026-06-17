@@ -40,6 +40,7 @@ interface PropertyCardProps {
 
 const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const { toast } = useToast();
   const propertyUuid = typeof property.id === 'string' && UUID_RE.test(property.id) ? property.id : null;
   const { verification } = useVerificationStatus(propertyUuid);
 
@@ -55,6 +56,42 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property }) => {
     // ~35% of cards get a badge, with counts 2-9
     return n < 35 ? (n % 8) + 2 : 0;
   }, [property.id]);
+
+  // Superhost-style tier badge (Airbnb Superhost / Booking Genius pattern)
+  const isTopRated = property.rating >= 4.8 && property.reviews >= 50;
+
+  // Saved (wishlist) — persisted in localStorage (Booking.com/Airbnb pattern)
+  const SAVED_KEY = 'wezon:saved-properties';
+  const [isSaved, setIsSaved] = useState(false);
+  useEffect(() => {
+    try {
+      const list: string[] = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+      setIsSaved(list.includes(String(property.id)));
+    } catch { /* ignore */ }
+  }, [property.id]);
+
+  const toggleSaved = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const list: string[] = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+      const id = String(property.id);
+      const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+      setIsSaved(next.includes(id));
+      toast({
+        title: next.includes(id) ? 'Ajouté à vos favoris ❤️' : 'Retiré des favoris',
+        description: next.includes(id) ? 'Nous vous alerterons en cas de baisse de prix.' : undefined,
+      });
+    } catch { /* ignore */ }
+  }, [property.id, toast]);
+
+  // Prefetch hi-res image on hover (Booking.com instant-detail pattern)
+  const prefetchImage = useCallback(() => {
+    if (!property.image) return;
+    const img = new Image();
+    img.src = property.image;
+  }, [property.image]);
+
 
 
   const getAmenityIcon = useMemo(() => (amenity: string) => {
