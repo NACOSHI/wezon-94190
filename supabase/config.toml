@@ -83,3 +83,6 @@ verify_jwt = false
 
 [functions.transactional-email]
 verify_jwt = false
+
+[functions.translate-batch]
+verify_jwt = false
