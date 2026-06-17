@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { speak } from "@/lib/speech";
 
 interface VoiceMessage {
   id: string;
@@ -116,19 +117,13 @@ const VoiceAssistant = () => {
   };
 
   const speakResponse = (text: string) => {
-    if (synthRef.current && text) {
-      setIsSpeaking(true);
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = currentLanguage === 'fr' ? 'fr-FR' : 'en-US';
-      utterance.rate = 0.9;
-      utterance.pitch = 1;
-      
-      utterance.onend = () => {
-        setIsSpeaking(false);
-      };
-
-      synthRef.current.speak(utterance);
-    }
+    if (!text) return;
+    setIsSpeaking(true);
+    speak(text, {
+      lang: currentLanguage,
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const startListening = () => {
