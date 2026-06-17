@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from './MultiLanguageSupport';
+import { speak } from '@/lib/speech';
 
 interface Message {
   id: string;
