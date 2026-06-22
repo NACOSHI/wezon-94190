@@ -59,6 +59,13 @@ const DiasporaMembership = lazy(() => import("./pages/DiasporaMembership"));
 const ThankYouCapture = lazy(() => import("./pages/ThankYouCapture"));
 const AcceptTerms = lazy(() => import("./pages/AcceptTerms"));
 
+// === LITE VERSION (removable) ===
+// To exclude the lite version at publish time:
+// 1. Delete src/lite/
+// 2. Remove this import and the {liteRoutes} usage below.
+import { liteRoutes } from "./lite/routes";
+// === END LITE VERSION ===
+
 // Lazy loaded components used as pages
 const HostImageUpload = lazy(() => import("./components/HostImageUpload"));
 const AvailabilityCheckSystem = lazy(() => import("./components/AvailabilityCheckSystem"));
@@ -269,6 +276,10 @@ const App = () => (
                         <Suspense fallback={<PageLoaderFallback />}><ThankYouCapture /></Suspense>
                       } />
                       
+                      {/* === LITE VERSION (removable) === */}
+                      {liteRoutes}
+                      {/* === END LITE VERSION === */}
+
                       <Route path="*" element={<NotFound />} />
                     </Routes>
                     <SOSWrapper />
