@@ -16,6 +16,9 @@ import {
   Shield,
   Star,
   Users,
+  Heart,
+  Zap,
+  Lock,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
