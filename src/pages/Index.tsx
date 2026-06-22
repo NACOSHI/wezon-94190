@@ -16,6 +16,9 @@ import {
   Shield,
   Star,
   Users,
+  Heart,
+  Zap,
+  Lock,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -58,19 +61,23 @@ const Index = () => {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-8"
+            className="text-center mb-6"
           >
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2">
-              Où allez-vous ?
+            <h1 className="text-3xl sm:text-4xl font-bold mb-2 leading-tight">
+              L'Afrique de l'Ouest, à portée de main.
             </h1>
-            <p className="text-muted-foreground mb-6">
-              Choisissez un service pour commencer
+            <p className="text-muted-foreground mb-5">
+              Réservez un logement, une voiture, une table — en toute confiance.
             </p>
             <GlobalSearchBar />
+            <p className="mt-3 text-xs text-muted-foreground flex items-center justify-center gap-1.5">
+              <Lock className="h-3.5 w-3.5 text-primary" />
+              Hôtes vérifiés en personne. Paiement protégé jusqu'à l'arrivée.
+            </p>
           </motion.div>
 
           {/* Trust strip */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-8 text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-5 text-xs sm:text-sm">
             <Badge variant="secondary" className="gap-1.5">
               <Users className="h-3.5 w-3.5" /> 50 000+ voyageurs
             </Badge>
@@ -81,6 +88,37 @@ const Index = () => {
               <Shield className="h-3.5 w-3.5" /> Paiements sécurisés
             </Badge>
           </div>
+
+          {/* Diaspora + Lite quick entries */}
+          <div className="grid grid-cols-2 gap-3 mb-6">
+            <motion.button
+              onClick={() => navigate('/diaspora/membership')}
+              whileTap={{ scale: 0.97 }}
+              className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/20 via-primary/10 to-transparent p-4 text-left flex items-center gap-3 hover:border-primary/60 transition-all"
+            >
+              <div className="w-11 h-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center shrink-0">
+                <Heart className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold leading-tight">Mode Diaspora</p>
+                <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">Prenez soin des vôtres, à distance</p>
+              </div>
+            </motion.button>
+            <motion.button
+              onClick={() => navigate('/lite')}
+              whileTap={{ scale: 0.97 }}
+              className="relative overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/20 via-accent/10 to-transparent p-4 text-left flex items-center gap-3 hover:border-accent/60 transition-all"
+            >
+              <div className="w-11 h-11 rounded-xl bg-accent/20 text-accent-foreground flex items-center justify-center shrink-0">
+                <Zap className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold leading-tight">Version Lite</p>
+                <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">Faible connexion · ultra rapide</p>
+              </div>
+            </motion.button>
+          </div>
+
 
           {/* Service tiles — 2 columns, big */}
           <motion.div
